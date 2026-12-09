@@ -236,6 +236,9 @@ export type WakeEnvelope = {
   text?: string;
 };
 
+type WakeRenderOptions = { timeZone?: string };
+type RenderableWake = string | Pick<WakeEnvelope, "facts" | "ways" | "text">;
+
 /**
  * One family's words: for each kind of its facts, the function that words
  * it from those facts and the wake's ways and text. The compiler holds a
@@ -246,6 +249,7 @@ export type KindWords<F extends { kind: string }> = {
   [K in F["kind"]]: (
     facts: Extract<F, { kind: K }>,
     wake: Pick<WakeEnvelope, "ways" | "text">,
+    options?: WakeRenderOptions,
   ) => string;
 };
 
@@ -318,15 +322,17 @@ export function replyWordsSpan(wake: WakeBody): { from: number; to: number } | u
 
 /**
  * The one renderer: a wake's prose, from its facts and ways, or its text
- * when the row holds prose. Pure and deterministic, so the
- * ledger's copy and the served copy are the same bytes.
+ * when the row holds prose. Deterministic for a given time zone, so the
+ * ledger and the served copy use the same words.
  */
-export function renderWake(wake: string | Pick<WakeEnvelope, "facts" | "ways" | "text">): string {
+export function renderWake(wake: RenderableWake, options?: WakeRenderOptions): string;
+export function renderWake(wake: RenderableWake): string;
+export function renderWake(wake: RenderableWake, options: WakeRenderOptions = {}): string {
   if (typeof wake === "string") return wake;
   const facts = wake.facts;
   if (!facts) return wake.text ?? "";
   try {
-    return renderFacts(facts, wake);
+    return renderFacts(facts, wake, options);
   } catch {
     // A known kind whose facts are not the shape this build words - a row
     // an older build queued, or a malformed one - is served as data, never
@@ -336,10 +342,10 @@ export function renderWake(wake: string | Pick<WakeEnvelope, "facts" | "ways" | 
 }
 
 const CARRIER_WORDS: KindWords<CarrierFacts> = {
-  "responses-cancelled": (facts, wake) =>
-    `${typeof facts.guidance === "string" ? facts.guidance : renderWake({ facts: facts.guidance, ways: wake.ways })}\n\nThe first mate cancelled response requests ${facts.requests.join(", ")}. Their history remains; do not submit new answers for those requests.`,
-  "response-request": (facts, wake) =>
-    `${typeof facts.guidance === "string" ? facts.guidance : renderWake({ facts: facts.guidance, ways: wake.ways })}\n\nResponse requested: ${facts.requestId}. In ${appTool("report")}.responses name request_id, a stable response_id, and status answered or not-yet-answered. The report text is your exact response. Submission saves it and queues the first mate immediately, even while work continues. Ordinary reports do not answer this request. When the answer belongs in your card's thread, write it there with ${appTool("reply")} and response instead: that line is your response and the captain's answer, which the first mate does not repeat; an interim line is neither.`,
+  "responses-cancelled": (facts, wake, options) =>
+    `${typeof facts.guidance === "string" ? facts.guidance : renderWake({ facts: facts.guidance, ways: wake.ways }, options)}\n\nThe first mate cancelled response requests ${facts.requests.join(", ")}. Their history remains; do not submit new answers for those requests.`,
+  "response-request": (facts, wake, options) =>
+    `${typeof facts.guidance === "string" ? facts.guidance : renderWake({ facts: facts.guidance, ways: wake.ways }, options)}\n\nResponse requested: ${facts.requestId}. In ${appTool("report")}.responses name request_id, a stable response_id, and status answered or not-yet-answered. The report text is your exact response. Submission saves it and queues the first mate immediately, even while work continues. Ordinary reports do not answer this request. When the answer belongs in your card's thread, write it there with ${appTool("reply")} and response instead: that line is your response and the captain's answer, which the first mate does not repeat; an interim line is neither.`,
   "captain-turn": (facts) =>
     `[user]\n${typedWords(facts.words)}${facts.imagesDropped ? `\n\n${ATTACHMENTS_DROPPED_NOTE}` : ""}${
       facts.through ? `\n\n(${CAPTAIN_WORDS_FROM_THE_COMMAND})` : ""
@@ -350,11 +356,11 @@ const CARRIER_WORDS: KindWords<CarrierFacts> = {
         ? `\n\n${morePicturesFirstmateHint((facts.attachments?.length ?? 0) - TURN_IMAGES_MAX)}`
         : ""
     }`,
-  "attachments-kept": (facts, wake) =>
+  "attachments-kept": (facts, wake, options) =>
     `${
       typeof facts.guidance === "string"
         ? facts.guidance
-        : renderWake({ facts: facts.guidance, ...(wake.ways ? { ways: wake.ways } : {}) })
+        : renderWake({ facts: facts.guidance, ...(wake.ways ? { ways: wake.ways } : {}) }, options)
     }${
       // A steer whose every picture's copy was gone keeps only the line saying so.
       facts.attachments.length ? `\n\n[attached: ${attachmentWords(facts.attachments)}]` : "\n"
@@ -371,17 +377,17 @@ const CARRIER_WORDS: KindWords<CarrierFacts> = {
         ? `\n${referencedFilesLines(facts.referencedFiles, facts.taskMachine)}`
         : ""
     }`,
-  "kept-merge-guidance": (facts, wake) =>
+  "kept-merge-guidance": (facts, wake, options) =>
     `${
       typeof facts.guidance === "string"
         ? facts.guidance
-        : renderWake({ facts: facts.guidance, ...(wake.ways ? { ways: wake.ways } : {}) })
+        : renderWake({ facts: facts.guidance, ...(wake.ways ? { ways: wake.ways } : {}) }, options)
     }\n\n${guidanceMarkNote(facts.mark)}`,
-  "attachments-dropped": (facts, wake) =>
+  "attachments-dropped": (facts, wake, options) =>
     `${ATTACHMENTS_DROPPED_NOTE}\n\n${
       typeof facts.guidance === "string"
         ? facts.guidance
-        : renderWake({ facts: facts.guidance, ...(wake.ways ? { ways: wake.ways } : {}) })
+        : renderWake({ facts: facts.guidance, ...(wake.ways ? { ways: wake.ways } : {}) }, options)
     }`,
 };
 
@@ -399,15 +405,20 @@ const WAKE_WORDS: KindWords<WakeFacts> = {
   ...NOTICE_WORDS,
 };
 
-function renderFacts(facts: WakeFacts, wake: Pick<WakeEnvelope, "ways" | "text">): string {
+function renderFacts(
+  facts: WakeFacts,
+  wake: Pick<WakeEnvelope, "ways" | "text">,
+  options: WakeRenderOptions,
+): string {
   // A kind this build does not know - a row a newer build queued - is
   // still served: its text if it carries one, else its facts as data.
   if (!Object.hasOwn(WAKE_WORDS, facts.kind)) return wake.text ?? unknownWake(facts, wake.ways);
   const words = WAKE_WORDS[facts.kind] as (
     facts: WakeFacts,
     wake: Pick<WakeEnvelope, "ways" | "text">,
+    options: WakeRenderOptions,
   ) => string;
-  return words(facts, wake);
+  return words(facts, wake, options);
 }
 
 export type DrainedWake = {

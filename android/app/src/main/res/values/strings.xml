@@ -1410,6 +1410,10 @@
     <string name="commandUsageWrappedWords">wrapped, share, picture, year in review, post</string>
     <string name="commandViewerSavePicture">Save what the viewer shows</string>
     <string name="commandViewerSavePictureWords">download, picture, image, file, pdf, video, viewer</string>
+    <string name="commandViewsLeft">Show the view on the left</string>
+    <string name="commandViewsLeftWords">list, stack, conversation, view, left</string>
+    <string name="commandViewsRight">Show the view on the right</string>
+    <string name="commandViewsRightWords">list, stack, conversation, view, right</string>
     <string name="commandWhatsNewShow">Show what\'s new</string>
     <string name="commandWhatsNewShowWords">release, notes, changes, version</string>
     <string name="composerContinueWriting">Continue writing</string>
@@ -4340,7 +4344,9 @@
     <string name="secretsApprovalSecrets">Secrets</string>
     <string name="secretsApprovalSends">Sends to</string>
     <string name="secretsApprovalTaskMany">%1$s with these secrets, running any script</string>
+    <string name="secretsApprovalTaskManyOn">%2$s on %1$s with these secrets, running any script</string>
     <string name="secretsApprovalTaskOne">%1$s with this secret, running any script</string>
+    <string name="secretsApprovalTaskOneOn">%2$s on %1$s with this secret, running any script</string>
     <string name="secretsApprovalTitleApp">Give %1$s to Infinitary?</string>
     <string name="secretsApprovalTitleProgram">Give %2$s to %1$s?</string>
     <string name="secretsApprovalTitleProgramOne">Give the %1$s to %2$s?</string>
@@ -5413,6 +5419,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. Saving moves it here, and “%2$s” will have no key.</string>
     <string name="settingsKeyboardFree">No other command uses it.</string>
     <string name="settingsKeyboardHeading">Keyboard</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">switches workspaces</string>
     <string name="settingsKeyboardNoKey">No key</string>
     <string name="settingsKeyboardNoMatch">No command matches</string>
     <string name="settingsKeyboardNotTyping">When not typing</string>
@@ -5979,7 +5986,9 @@
     <string name="settingsSecretsAdd">Add secret</string>
     <string name="settingsSecretsAddedWithProgram">Added with the program</string>
     <string name="settingsSecretsAllowedForItsTask">Allowed for its task</string>
+    <string name="settingsSecretsAllowedForItsTaskOn">Allowed for its task on %1$s</string>
     <string name="settingsSecretsAllowedForTaskRow">%1$s may use it for “%2$s”</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">%2$s on %1$s may use it for “%3$s”</string>
     <string name="settingsSecretsBackupNote">Save an encrypted copy and a separate recovery key. Keep them apart: anyone with both can read the saved values. There is no key reset.</string>
     <string name="settingsSecretsBroughtFrom">Brought from %1$s</string>
     <string name="settingsSecretsCancel">Cancel</string>
@@ -6982,7 +6991,6 @@
         <item quantity="one">%1$s put aside</item>
         <item quantity="other">%1$s put aside</item>
     </plurals>
-    <string name="uiCardListBack">Back to list</string>
     <plurals name="uiCardListCount">
         <item quantity="one">%1$s card</item>
         <item quantity="other">%1$s cards</item>
@@ -7006,6 +7014,7 @@
     <string name="uiCardStackPrevious">Previous card</string>
     <string name="uiCardStackShowNew">Show the next new card</string>
     <string name="uiCardTaskRecord">Task record</string>
+    <string name="uiCardViews">Views</string>
     <string name="uiConsentNotNow">Not now</string>
     <string name="uiFileViewerNextPage">Next page</string>
     <string name="uiFileViewerNotViewable">This file is not a PDF, recording, picture or sound the viewer can show. Save it to open it.</string>
@@ -7087,6 +7096,7 @@
         <item quantity="one">· %1$s skipped</item>
         <item quantity="other">· %1$s skipped</item>
     </plurals>
+    <string name="uiTaskFactsPriority">Priority</string>
     <string name="uiTaskFactsProgress">Progress</string>
     <string name="uiTaskFactsProject">Project</string>
     <string name="uiTaskFactsReadDaysBefore">read %1$sd before</string>
@@ -7099,12 +7109,18 @@
     <string name="uiTaskFactsShowEarlier">Show earlier · %1$s</string>
     <string name="uiTaskFactsSkipped">skipped</string>
     <string name="uiTaskFactsTask">Task</string>
+    <string name="uiTaskPriorityHigh">High</string>
+    <string name="uiTaskPriorityLow">Low</string>
+    <string name="uiTaskPriorityUrgent">Urgent</string>
     <string name="uiTaskResourceRun">Run</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">first in line · %2$s processor and %1$s GB free</item>
         <item quantity="other">first in line · %2$s processors and %1$s GB free</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">high priority</string>
+    <string name="uiTaskResourceRunLow">low priority</string>
     <string name="uiTaskResourceRunUnavailable">Run status unavailable on %1$s</string>
+    <string name="uiTaskResourceRunUrgent">urgent</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="one">waited %1$s minute</item>
         <item quantity="other">waited %1$s minutes</item>

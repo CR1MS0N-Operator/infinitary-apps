@@ -1196,6 +1196,10 @@
 "commandUsageWrappedWords" = "wrapped, 共有, 画像, 年間まとめ, 投稿";
 "commandViewerSavePicture" = "ビューアの表示内容を保存";
 "commandViewerSavePictureWords" = "ダウンロード, 画像, ピクチャ, ファイル, PDF, ビデオ, ビューア";
+"commandViewsLeft" = "左の表示に切り替える";
+"commandViewsLeftWords" = "リスト, スタック, 会話, 表示, 左";
+"commandViewsRight" = "右の表示に切り替える";
+"commandViewsRightWords" = "リスト, スタック, 会話, 表示, 右";
 "commandWhatsNewShow" = "新機能を表示";
 "commandWhatsNewShowWords" = "リリース, ノート, 変更, バージョン";
 "composerContinueWriting" = "入力を続ける";
@@ -3690,7 +3694,9 @@
 "secretsApprovalSecrets" = "シークレット";
 "secretsApprovalSends" = "送信先";
 "secretsApprovalTaskMany" = "これらのシークレットを使う %1$@。どのスクリプトでも";
+"secretsApprovalTaskManyOn" = "%1$@ でこれらのシークレットを使う %2$@。どのスクリプトでも";
 "secretsApprovalTaskOne" = "このシークレットを使う %1$@。どのスクリプトでも";
+"secretsApprovalTaskOneOn" = "%1$@ でこのシークレットを使う %2$@。どのスクリプトでも";
 "secretsApprovalTitleApp" = "%1$@ を Infinitary に渡しますか？";
 "secretsApprovalTitleProgram" = "%2$@ を %1$@ に渡しますか？";
 "secretsApprovalTitleProgramOne" = "%1$@ を %2$@ に渡しますか？";
@@ -4675,6 +4681,7 @@
 "settingsKeyboardClashMovesNoKey" = "%1$@。保存するとこちらに移り、「%2$@」にはキーがなくなります。";
 "settingsKeyboardFree" = "ほかのコマンドでは使われていません。";
 "settingsKeyboardHeading" = "キーボード";
+"settingsKeyboardJobSwitchesWorkspaces" = "ワークスペースを切り替えます";
 "settingsKeyboardNoKey" = "キーなし";
 "settingsKeyboardNoMatch" = "一致するコマンドはありません";
 "settingsKeyboardNotTyping" = "入力中以外";
@@ -5185,7 +5192,9 @@
 "settingsSecretsAdd" = "シークレットを追加";
 "settingsSecretsAddedWithProgram" = "プログラムと一緒に追加";
 "settingsSecretsAllowedForItsTask" = "そのタスクで許可済み";
+"settingsSecretsAllowedForItsTaskOn" = "%1$@ でそのタスクに許可済み";
 "settingsSecretsAllowedForTaskRow" = "%1$@ は「%2$@」で使えます";
+"settingsSecretsAllowedForTaskRowOn" = "%1$@ の %2$@ は「%3$@」で使えます";
 "settingsSecretsBackupNote" = "暗号化したコピーと、それとは別の復元キーを保存します。2つは別々に保管してください：両方を持つ人は誰でも保存された値を読めます。キーのリセットはできません。";
 "settingsSecretsBroughtFrom" = "%1$@ から取り込み";
 "settingsSecretsCancel" = "キャンセル";
@@ -6116,7 +6125,6 @@
 "uiCardKindDecision" = "判断";
 "uiCardKindNote" = "お知らせ";
 "uiCardKindTask" = "タスク";
-"uiCardListBack" = "リストに戻る";
 "uiCardListLabel" = "対応を待つカード";
 "uiCardListShow" = "リスト";
 "uiCardListStack" = "スタック";
@@ -6132,6 +6140,7 @@
 "uiCardStackPrevious" = "前のカード";
 "uiCardStackShowNew" = "次の新着カードを表示";
 "uiCardTaskRecord" = "タスクの記録";
+"uiCardViews" = "表示";
 "uiConsentNotNow" = "今はしない";
 "uiFileViewerNextPage" = "次のページ";
 "uiFileViewerNotViewable" = "このファイルは、ビューアで表示できる PDF、録画、画像、サウンドではありません。保存して開いてください。";
@@ -6201,6 +6210,7 @@
 "uiTaskFactsOpen" = "開く";
 "uiTaskFactsPlanCount" = "%1$@/%2$@";
 "uiTaskFactsPlanDotsName" = "進捗：%2$@件中%1$@件完了";
+"uiTaskFactsPriority" = "優先度";
 "uiTaskFactsProgress" = "進捗";
 "uiTaskFactsProject" = "プロジェクト";
 "uiTaskFactsReadDaysBefore" = "%1$@日前に取得";
@@ -6213,8 +6223,14 @@
 "uiTaskFactsShowEarlier" = "以前の項目を表示 · %1$@";
 "uiTaskFactsSkipped" = "スキップ";
 "uiTaskFactsTask" = "タスク";
+"uiTaskPriorityHigh" = "高";
+"uiTaskPriorityLow" = "低";
+"uiTaskPriorityUrgent" = "緊急";
 "uiTaskResourceRun" = "実行";
+"uiTaskResourceRunHigh" = "優先度高";
+"uiTaskResourceRunLow" = "優先度低";
 "uiTaskResourceRunUnavailable" = "%1$@ の実行状況を取得できません";
+"uiTaskResourceRunUrgent" = "緊急";
 "uiTaskResourceRunWaitedUnderMinute" = "待機 1 分未満";
 "uiTaskResourceUse" = "使用";
 "uiVoiceAbandon" = "破棄";

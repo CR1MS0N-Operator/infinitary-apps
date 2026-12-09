@@ -479,7 +479,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
             ["build", "Manual request · Build (Linux)"],
           ],
     );
-    // INF-8593: parts 2 to 4 start beside the others on every change, each
+    // INF-8593 and INF-10719: parts 2 to 8 start beside the others on every change, each
     // finding the change's base, installing and counting the parts; a change
     // of one part ends each there. A request starts none.
     const counting = (part: number) => partCount?.run?.replace('"$PART"', String(part));

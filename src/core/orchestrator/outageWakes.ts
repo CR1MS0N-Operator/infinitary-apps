@@ -8,6 +8,7 @@
  */
 
 import type { CutOffClass } from "@shared/authFailure";
+import { formatServedLocalTime } from "../prompts/timeZone";
 import type { KindWords, TypedWake, WakeFacts, WakeTask } from "./wakes";
 
 /** The facts of the honest retry's and the cut-off wakes. */
@@ -393,7 +394,7 @@ function cutOffCause(facts: Pick<CutOffFacts, "class" | "provider">): string {
  * a timer (the cut-off contract). A fresh sign-in into the same account is
  * not such a fact for a refusal.
  */
-function cutOffWayBack(facts: CutOffFacts): string {
+function cutOffWayBack(facts: CutOffFacts, timeZone?: string): string {
   switch (facts.class) {
     case "refused":
       return `until a different ${facts.provider} account is signed in, its app is updated, or the captain asks to try again`;
@@ -403,10 +404,12 @@ function cutOffWayBack(facts: CutOffFacts): string {
       if (facts.model)
         // i18n-exempt: served to the first mate, never shown to a person
         return `until a reading shows usage credits again or it resets${
-          facts.resetsAt !== undefined ? ` at ${new Date(facts.resetsAt).toISOString()}` : ""
+          facts.resetsAt !== undefined
+            ? ` at ${formatServedLocalTime(facts.resetsAt, timeZone)}`
+            : ""
         }`;
       return facts.resetsAt !== undefined
-        ? `before it resets at ${new Date(facts.resetsAt).toISOString()}`
+        ? `before it resets at ${formatServedLocalTime(facts.resetsAt, timeZone)}`
         : "before it resets";
   }
 }
@@ -423,9 +426,9 @@ export const OUTAGE_WORDS: KindWords<OutageFacts> = {
     `[fm-op] ${facts.crewmate ?? `The crewmate on ${facts.key}`} on task ${facts.task.id} "${facts.task.title}" is held: ${facts.computer ?? "the app"} ${CRASH_HELD_WORDS}, so its turn may be what takes it down, such as a build or test that uses up the computer's memory. The host stopped running that turn and keeps its guidance; nothing is lost, and the other crewmates carry on. Answer it one way: steer_crewmate with new words that avoid what brought it down; update_task task ${facts.key} unstick restart, to continue in a fresh conversation from its brief and record${facts.moveTo ? `; or update_task task ${facts.key} unstick move, to move it to ${facts.moveTo}${facts.provider ? ` off ${facts.provider}` : ""}` : ""}. If ${facts.computer ?? "the app"} stops under its turn again before a turn ends, you hear again. Until you answer it counts as idle.`,
   "outage-recovered": (facts) =>
     `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" is answering again after ${facts.failures} failed tries at the provider; its guidance went through.`,
-  "provider-cut-off": (facts) =>
+  "provider-cut-off": (facts, _wake, options) =>
     (facts.tasks.length > 0 || !facts.moving?.length
-      ? `[fm-op] ${cutOffOpening(facts)}: ${tasksText(facts.tasks)}. Their guidance is kept, and nothing is sent to ${facts.model ?? facts.provider} ${cutOffWayBack(facts)}; you will hear when it answers again. Nothing moves a crewmate to another model on its own: to go on sooner, spawn a follow-up on another model.`
+      ? `[fm-op] ${cutOffOpening(facts)}: ${tasksText(facts.tasks)}. Their guidance is kept, and nothing is sent to ${facts.model ?? facts.provider} ${cutOffWayBack(facts, options?.timeZone)}; you will hear when it answers again. Nothing moves a crewmate to another model on its own: to go on sooner, spawn a follow-up on another model.`
       : `[fm-op] ${cutOffCause(facts)}.`) + movingWords(facts),
   "provider-back": (facts) =>
     facts.tasks.length > 0

@@ -14117,6 +14117,11 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "priority": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 3
+                          },
                           "reason": {
                             "type": "string",
                             "enum": [
@@ -108155,6 +108160,9 @@
                 },
                 "task": {
                   "type": "string"
+                },
+                "computer": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -108960,6 +108968,9 @@
                   }
                 },
                 "task": {
+                  "type": "string"
+                },
+                "computer": {
                   "type": "string"
                 }
               },
@@ -110248,6 +110259,9 @@
                   }
                 },
                 "task": {
+                  "type": "string"
+                },
+                "computer": {
                   "type": "string"
                 }
               },
@@ -132456,6 +132470,10 @@
                     "type": "null"
                   }
                 ]
+              },
+              "inPlace": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
@@ -138454,6 +138472,10 @@
                       "saved": {
                         "type": "boolean",
                         "const": true
+                      },
+                      "kept": {
+                        "type": "string",
+                        "minLength": 1
                       },
                       "once": {
                         "type": "string",
@@ -156641,6 +156663,11 @@
                             "type": "integer",
                             "minimum": 0,
                             "maximum": 9007199254740991
+                          },
+                          "priority": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 3
                           },
                           "reason": {
                             "type": "string",
@@ -174840,6 +174867,18 @@
                     "type": "string",
                     "minLength": 1
                   }
+                },
+                "priorities": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  }
                 }
               },
               "required": [
@@ -174897,6 +174936,11 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 9007199254740991
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
                   },
                   "reason": {
                     "type": "string",

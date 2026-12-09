@@ -90,7 +90,8 @@ Then choose:
 - **Only this time** gives the secret to this run only.
 - **Allow for this task** gives it to this run, and lets the same program, such as python3, use the same secret again for that task with any arguments or script.
   It lasts until the task closes, Infinitary restarts, you replace the secret, or you press **End access** on the secret's row in Settings → Secrets.
-  It is offered only on your computer, and never for a secret set to ask every time.
+  It is offered only in the window of the computer your first mate is on, and never for a secret set to ask every time.
+  When the program runs on another computer that runs work, it covers that program's runs from that task on that computer only, and the line beside the button names the computer.
 - **Always allow** gives it to this run and saves this exact run, for any task: the same program, files, arguments and folder.
   A run inside a task's working copy is saved by its place in the project, so another task of the same project can run it unchanged.
   Anything different asks again.

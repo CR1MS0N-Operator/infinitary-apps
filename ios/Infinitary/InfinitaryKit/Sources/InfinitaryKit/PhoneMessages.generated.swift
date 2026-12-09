@@ -1254,6 +1254,10 @@ public enum PhoneMessages {
     public static func `commandUsageWrappedWords`() -> String { PhoneWords.format("commandUsageWrappedWords", []) }
     public static func `commandViewerSavePicture`() -> String { PhoneWords.format("commandViewerSavePicture", []) }
     public static func `commandViewerSavePictureWords`() -> String { PhoneWords.format("commandViewerSavePictureWords", []) }
+    public static func `commandViewsLeft`() -> String { PhoneWords.format("commandViewsLeft", []) }
+    public static func `commandViewsLeftWords`() -> String { PhoneWords.format("commandViewsLeftWords", []) }
+    public static func `commandViewsRight`() -> String { PhoneWords.format("commandViewsRight", []) }
+    public static func `commandViewsRightWords`() -> String { PhoneWords.format("commandViewsRightWords", []) }
     public static func `commandWhatsNewShow`() -> String { PhoneWords.format("commandWhatsNewShow", []) }
     public static func `commandWhatsNewShowWords`() -> String { PhoneWords.format("commandWhatsNewShowWords", []) }
     public static func `composerContinueWriting`() -> String { PhoneWords.format("composerContinueWriting", []) }
@@ -3857,7 +3861,9 @@ public enum PhoneMessages {
     public static func `secretsApprovalSecrets`() -> String { PhoneWords.format("secretsApprovalSecrets", []) }
     public static func `secretsApprovalSends`() -> String { PhoneWords.format("secretsApprovalSends", []) }
     public static func `secretsApprovalTaskMany`(`program`: String) -> String { PhoneWords.format("secretsApprovalTaskMany", [`program`]) }
+    public static func `secretsApprovalTaskManyOn`(`computer`: String, `program`: String) -> String { PhoneWords.format("secretsApprovalTaskManyOn", [`computer`, `program`]) }
     public static func `secretsApprovalTaskOne`(`program`: String) -> String { PhoneWords.format("secretsApprovalTaskOne", [`program`]) }
+    public static func `secretsApprovalTaskOneOn`(`computer`: String, `program`: String) -> String { PhoneWords.format("secretsApprovalTaskOneOn", [`computer`, `program`]) }
     public static func `secretsApprovalTitleApp`(`secrets`: String) -> String { PhoneWords.format("secretsApprovalTitleApp", [`secrets`]) }
     public static func `secretsApprovalTitleProgram`(`program`: String, `secrets`: String) -> String { PhoneWords.format("secretsApprovalTitleProgram", [`program`, `secrets`]) }
     public static func `secretsApprovalTitleProgramOne`(`name`: String, `program`: String) -> String { PhoneWords.format("secretsApprovalTitleProgramOne", [`name`, `program`]) }
@@ -4864,6 +4870,7 @@ public enum PhoneMessages {
     public static func `settingsKeyboardClashMovesNoKey`(`clash`: String, `command`: String) -> String { PhoneWords.format("settingsKeyboardClashMovesNoKey", [`clash`, `command`]) }
     public static func `settingsKeyboardFree`() -> String { PhoneWords.format("settingsKeyboardFree", []) }
     public static func `settingsKeyboardHeading`() -> String { PhoneWords.format("settingsKeyboardHeading", []) }
+    public static func `settingsKeyboardJobSwitchesWorkspaces`() -> String { PhoneWords.format("settingsKeyboardJobSwitchesWorkspaces", []) }
     public static func `settingsKeyboardNoKey`() -> String { PhoneWords.format("settingsKeyboardNoKey", []) }
     public static func `settingsKeyboardNoMatch`() -> String { PhoneWords.format("settingsKeyboardNoMatch", []) }
     public static func `settingsKeyboardNotTyping`() -> String { PhoneWords.format("settingsKeyboardNotTyping", []) }
@@ -5388,7 +5395,9 @@ public enum PhoneMessages {
     public static func `settingsSecretsAdd`() -> String { PhoneWords.format("settingsSecretsAdd", []) }
     public static func `settingsSecretsAddedWithProgram`() -> String { PhoneWords.format("settingsSecretsAddedWithProgram", []) }
     public static func `settingsSecretsAllowedForItsTask`() -> String { PhoneWords.format("settingsSecretsAllowedForItsTask", []) }
+    public static func `settingsSecretsAllowedForItsTaskOn`(`computer`: String) -> String { PhoneWords.format("settingsSecretsAllowedForItsTaskOn", [`computer`]) }
     public static func `settingsSecretsAllowedForTaskRow`(`program`: String, `task`: String) -> String { PhoneWords.format("settingsSecretsAllowedForTaskRow", [`program`, `task`]) }
+    public static func `settingsSecretsAllowedForTaskRowOn`(`computer`: String, `program`: String, `task`: String) -> String { PhoneWords.format("settingsSecretsAllowedForTaskRowOn", [`computer`, `program`, `task`]) }
     public static func `settingsSecretsBackupNote`() -> String { PhoneWords.format("settingsSecretsBackupNote", []) }
     public static func `settingsSecretsBroughtFrom`(`tool`: String) -> String { PhoneWords.format("settingsSecretsBroughtFrom", [`tool`]) }
     public static func `settingsSecretsCancel`() -> String { PhoneWords.format("settingsSecretsCancel", []) }
@@ -6337,7 +6346,6 @@ public enum PhoneMessages {
     public static func `uiCardKindNote`() -> String { PhoneWords.format("uiCardKindNote", []) }
     public static func `uiCardKindTask`() -> String { PhoneWords.format("uiCardKindTask", []) }
     public static func `uiCardListAside`(`count`: Int) -> String { PhoneWords.format("uiCardListAside", [`count`]) }
-    public static func `uiCardListBack`() -> String { PhoneWords.format("uiCardListBack", []) }
     public static func `uiCardListCount`(`count`: Int) -> String { PhoneWords.format("uiCardListCount", [`count`]) }
     public static func `uiCardListLabel`() -> String { PhoneWords.format("uiCardListLabel", []) }
     public static func `uiCardListShow`() -> String { PhoneWords.format("uiCardListShow", []) }
@@ -6355,6 +6363,7 @@ public enum PhoneMessages {
     public static func `uiCardStackPrevious`() -> String { PhoneWords.format("uiCardStackPrevious", []) }
     public static func `uiCardStackShowNew`() -> String { PhoneWords.format("uiCardStackShowNew", []) }
     public static func `uiCardTaskRecord`() -> String { PhoneWords.format("uiCardTaskRecord", []) }
+    public static func `uiCardViews`() -> String { PhoneWords.format("uiCardViews", []) }
     public static func `uiConsentNotNow`() -> String { PhoneWords.format("uiConsentNotNow", []) }
     public static func `uiFileViewerNextPage`() -> String { PhoneWords.format("uiFileViewerNextPage", []) }
     public static func `uiFileViewerNotViewable`() -> String { PhoneWords.format("uiFileViewerNotViewable", []) }
@@ -6427,6 +6436,7 @@ public enum PhoneMessages {
     public static func `uiTaskFactsPlanCount`(`done`: String, `total`: String) -> String { PhoneWords.format("uiTaskFactsPlanCount", [`done`, `total`]) }
     public static func `uiTaskFactsPlanDotsName`(`done`: String, `total`: String) -> String { PhoneWords.format("uiTaskFactsPlanDotsName", [`done`, `total`]) }
     public static func `uiTaskFactsPlanSkipped`(`count`: Int) -> String { PhoneWords.format("uiTaskFactsPlanSkipped", [`count`]) }
+    public static func `uiTaskFactsPriority`() -> String { PhoneWords.format("uiTaskFactsPriority", []) }
     public static func `uiTaskFactsProgress`() -> String { PhoneWords.format("uiTaskFactsProgress", []) }
     public static func `uiTaskFactsProject`() -> String { PhoneWords.format("uiTaskFactsProject", []) }
     public static func `uiTaskFactsReadDaysBefore`(`days`: String) -> String { PhoneWords.format("uiTaskFactsReadDaysBefore", [`days`]) }
@@ -6439,9 +6449,15 @@ public enum PhoneMessages {
     public static func `uiTaskFactsShowEarlier`(`count`: String) -> String { PhoneWords.format("uiTaskFactsShowEarlier", [`count`]) }
     public static func `uiTaskFactsSkipped`() -> String { PhoneWords.format("uiTaskFactsSkipped", []) }
     public static func `uiTaskFactsTask`() -> String { PhoneWords.format("uiTaskFactsTask", []) }
+    public static func `uiTaskPriorityHigh`() -> String { PhoneWords.format("uiTaskPriorityHigh", []) }
+    public static func `uiTaskPriorityLow`() -> String { PhoneWords.format("uiTaskPriorityLow", []) }
+    public static func `uiTaskPriorityUrgent`() -> String { PhoneWords.format("uiTaskPriorityUrgent", []) }
     public static func `uiTaskResourceRun`() -> String { PhoneWords.format("uiTaskResourceRun", []) }
     public static func `uiTaskResourceRunFree`(`memory`: String, `processors`: Int) -> String { PhoneWords.format("uiTaskResourceRunFree", [`memory`, `processors`]) }
+    public static func `uiTaskResourceRunHigh`() -> String { PhoneWords.format("uiTaskResourceRunHigh", []) }
+    public static func `uiTaskResourceRunLow`() -> String { PhoneWords.format("uiTaskResourceRunLow", []) }
     public static func `uiTaskResourceRunUnavailable`(`computer`: String) -> String { PhoneWords.format("uiTaskResourceRunUnavailable", [`computer`]) }
+    public static func `uiTaskResourceRunUrgent`() -> String { PhoneWords.format("uiTaskResourceRunUrgent", []) }
     public static func `uiTaskResourceRunWaited`(`minutes`: Int) -> String { PhoneWords.format("uiTaskResourceRunWaited", [`minutes`]) }
     public static func `uiTaskResourceRunWaitedUnderMinute`() -> String { PhoneWords.format("uiTaskResourceRunWaitedUnderMinute", []) }
     public static func `uiTaskResourceUse`() -> String { PhoneWords.format("uiTaskResourceUse", []) }
@@ -7871,6 +7887,10 @@ extension PhoneWords {
         "commandUsageWrappedWords": [],
         "commandViewerSavePicture": [],
         "commandViewerSavePictureWords": [],
+        "commandViewsLeft": [],
+        "commandViewsLeftWords": [],
+        "commandViewsRight": [],
+        "commandViewsRightWords": [],
         "commandWhatsNewShow": [],
         "commandWhatsNewShowWords": [],
         "composerContinueWriting": [],
@@ -10474,7 +10494,9 @@ extension PhoneWords {
         "secretsApprovalSecrets": [],
         "secretsApprovalSends": [],
         "secretsApprovalTaskMany": ["program"],
+        "secretsApprovalTaskManyOn": ["computer", "program"],
         "secretsApprovalTaskOne": ["program"],
+        "secretsApprovalTaskOneOn": ["computer", "program"],
         "secretsApprovalTitleApp": ["secrets"],
         "secretsApprovalTitleProgram": ["program", "secrets"],
         "secretsApprovalTitleProgramOne": ["name", "program"],
@@ -11481,6 +11503,7 @@ extension PhoneWords {
         "settingsKeyboardClashMovesNoKey": ["clash", "command"],
         "settingsKeyboardFree": [],
         "settingsKeyboardHeading": [],
+        "settingsKeyboardJobSwitchesWorkspaces": [],
         "settingsKeyboardNoKey": [],
         "settingsKeyboardNoMatch": [],
         "settingsKeyboardNotTyping": [],
@@ -12005,7 +12028,9 @@ extension PhoneWords {
         "settingsSecretsAdd": [],
         "settingsSecretsAddedWithProgram": [],
         "settingsSecretsAllowedForItsTask": [],
+        "settingsSecretsAllowedForItsTaskOn": ["computer"],
         "settingsSecretsAllowedForTaskRow": ["program", "task"],
+        "settingsSecretsAllowedForTaskRowOn": ["computer", "program", "task"],
         "settingsSecretsBackupNote": [],
         "settingsSecretsBroughtFrom": ["tool"],
         "settingsSecretsCancel": [],
@@ -12954,7 +12979,6 @@ extension PhoneWords {
         "uiCardKindNote": [],
         "uiCardKindTask": [],
         "uiCardListAside": ["count"],
-        "uiCardListBack": [],
         "uiCardListCount": ["count"],
         "uiCardListLabel": [],
         "uiCardListShow": [],
@@ -12972,6 +12996,7 @@ extension PhoneWords {
         "uiCardStackPrevious": [],
         "uiCardStackShowNew": [],
         "uiCardTaskRecord": [],
+        "uiCardViews": [],
         "uiConsentNotNow": [],
         "uiFileViewerNextPage": [],
         "uiFileViewerNotViewable": [],
@@ -13044,6 +13069,7 @@ extension PhoneWords {
         "uiTaskFactsPlanCount": ["done", "total"],
         "uiTaskFactsPlanDotsName": ["done", "total"],
         "uiTaskFactsPlanSkipped": ["count"],
+        "uiTaskFactsPriority": [],
         "uiTaskFactsProgress": [],
         "uiTaskFactsProject": [],
         "uiTaskFactsReadDaysBefore": ["days"],
@@ -13056,9 +13082,15 @@ extension PhoneWords {
         "uiTaskFactsShowEarlier": ["count"],
         "uiTaskFactsSkipped": [],
         "uiTaskFactsTask": [],
+        "uiTaskPriorityHigh": [],
+        "uiTaskPriorityLow": [],
+        "uiTaskPriorityUrgent": [],
         "uiTaskResourceRun": [],
         "uiTaskResourceRunFree": ["memory", "processors"],
+        "uiTaskResourceRunHigh": [],
+        "uiTaskResourceRunLow": [],
         "uiTaskResourceRunUnavailable": ["computer"],
+        "uiTaskResourceRunUrgent": [],
         "uiTaskResourceRunWaited": ["minutes"],
         "uiTaskResourceRunWaitedUnderMinute": [],
         "uiTaskResourceUse": [],

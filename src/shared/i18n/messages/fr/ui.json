@@ -17,7 +17,6 @@
     "many": "{count} mises de côté",
     "other": "{count} mises de côté"
   },
-  "uiCardListBack": "Revenir à la liste",
   "uiCardListCount": {
     "plural": "count",
     "one": "{count} carte",
@@ -45,6 +44,7 @@
   "uiCardStackPrevious": "Carte précédente",
   "uiCardStackShowNew": "Afficher la carte nouvelle suivante",
   "uiCardTaskRecord": "Fiche de la tâche",
+  "uiCardViews": "Vues",
   "uiConsentNotNow": "Pas maintenant",
   "uiFileViewerNextPage": "Page suivante",
   "uiFileViewerNotViewable": "Ce fichier n’est ni un PDF, ni un enregistrement, ni une image, ni un son que la visionneuse peut montrer. Enregistre-le pour l’ouvrir.",
@@ -132,6 +132,7 @@
     "many": "· {count} ignorées",
     "other": "· {count} ignorées"
   },
+  "uiTaskFactsPriority": "Priorité",
   "uiTaskFactsProgress": "Avancement",
   "uiTaskFactsProject": "Projet",
   "uiTaskFactsReadDaysBefore": "lu {days} j avant",
@@ -144,6 +145,9 @@
   "uiTaskFactsShowEarlier": "Afficher les précédentes · {count}",
   "uiTaskFactsSkipped": "ignorée",
   "uiTaskFactsTask": "Tâche",
+  "uiTaskPriorityHigh": "Haute",
+  "uiTaskPriorityLow": "Basse",
+  "uiTaskPriorityUrgent": "Urgente",
   "uiTaskResourceRun": "Exécution",
   "uiTaskResourceRunFree": {
     "plural": "processors",
@@ -151,7 +155,10 @@
     "many": "premier dans la file · {processors} processeurs et {memory} Go libres",
     "other": "premier dans la file · {processors} processeurs et {memory} Go libres"
   },
+  "uiTaskResourceRunHigh": "priorité haute",
+  "uiTaskResourceRunLow": "priorité basse",
   "uiTaskResourceRunUnavailable": "État d’exécution indisponible sur {computer}",
+  "uiTaskResourceRunUrgent": "urgente",
   "uiTaskResourceRunWaited": {
     "plural": "minutes",
     "one": "attend depuis {minutes} minute",

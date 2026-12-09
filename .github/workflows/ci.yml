@@ -449,10 +449,11 @@ jobs:
   # The parts past the first of the tests a change reaches, one machine per
   # part (INF-5493): a change to the shared orchestrator and forge files
   # reached 334 files, which one machine ran in about 20 minutes and, on a
-  # slower one, not inside the step's 30. Parts 2 to 4
+  # slower one, not inside the step's 30. Parts 2 to 8
   # (scripts/unit-repeats.ts, REACH_PARTS_AT_ONCE) start beside the first,
   # with no `needs` (INF-8593's velocity review, the captain's pick "Start
-  # later test parts together with part 1"): each finds the change's base,
+  # later test parts together with part 1", and INF-10719's, "start
+  # branch-check parts 5 to 8 with 2 to 4"): each finds the change's base,
   # installs and counts the parts itself, and ends there when the version
   # needs fewer, about a minute, as a change whose tests hold under 240
   # measured seconds does (REACH_PART_FLOOR). It skips with
@@ -467,7 +468,7 @@ jobs:
       # Every part runs, so one push shows each failing reader.
       fail-fast: false
       matrix:
-        part: [2, 3, 4]
+        part: [2, 3, 4, 5, 6, 7, 8]
     steps:
       # The code checks' two checkout steps, which say why.
       - *pull-request-checkout

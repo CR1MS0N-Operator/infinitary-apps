@@ -118,6 +118,7 @@ import { type OpenLocalDoor, openLocalDoor } from "./localDoor";
 import { FIRST_REQUEST_ID, OrderTooLongError } from "./orderFrame";
 import { answerPair } from "./pairRequest";
 import { reposFor } from "./projectFileCompatibility";
+import { readBody } from "./requestBody";
 import { checkWhileWaiting, REQUEST_CHECKS_IDLE_MS } from "./requestChecks";
 
 /** A phone says how long its catch-up took (`catch-up-shown.md`). */
@@ -140,7 +141,7 @@ const SECRETS_PAGE: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>(
 const LOCAL_DOOR_NAME = "Infinitary local door";
 
 import { resultText } from "./heldAnswers";
-import { Outbox } from "./outbox";
+import { type FrameAbout, Outbox } from "./outbox";
 import { holdStaged, readRequest } from "./stagedText";
 import { actionReadsFor, withoutUnreadActions } from "./taskAllow";
 import {
@@ -278,26 +279,6 @@ const asksLightBoard = (args: unknown): boolean =>
   Array.isArray(args) && (args[0] as { closed?: unknown } | null)?.closed === false;
 
 /**
- * A request's body as text, read without iterating, so a body that grows
- * past the cap without a length (chunked) is answered 413 (null) rather
- * than reset; undefined when the request failed.
- */
-function readBody(request: IncomingMessage): Promise<string | null | undefined> {
-  return new Promise((resolve) => {
-    const chunks: Buffer[] = [];
-    let size = 0;
-    request.on("data", (chunk: Buffer) => {
-      if (size > PAIR_BODY_MAX_BYTES) return;
-      size += chunk.length;
-      if (size > PAIR_BODY_MAX_BYTES) resolve(null);
-      else chunks.push(chunk);
-    });
-    request.once("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
-    request.once("error", () => resolve(undefined));
-  });
-}
-
-/**
  * The home's side of the connection (docs/connection.md): the core's
  * requests and pushes served to paired devices over WebSocket. Like the
  * desktop adapter it names no channel - it forwards whatever the contract
@@ -313,7 +294,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   // for the one order that waits in the outbox (`whenClear`) and pushes.
   const pacing = {
     pieceBytes: options.pieceBytes ?? 4 * 1024,
-    aheadMs: options.aheadMs ?? 2_000,
+    aheadTrips: options.aheadTrips ?? 2,
     aheadBytes: Math.floor(maxBufferedBytes / 2),
   };
   const onProblem = options.onProblem ?? ((text) => console.warn(`[connection] ${text}`));
@@ -507,18 +488,18 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       perMessageDeflate: false,
       maxPayload: CONNECTION_MAX_FRAME_BYTES,
     });
-    const send = (client: Client, frame: string) => {
+    const send = (client: Client, frame: string, about?: FrameAbout) => {
       if (client.closing || client.ws.readyState !== WebSocket.OPEN) return;
       if (behind(client)) {
         cut(client, CONNECTION_CLOSE.behind, "behind");
         return;
       }
-      client.out.send(frame);
+      client.out.send(frame, undefined, about);
     };
     /** A frame of a phone's catch-up, counted toward it; then, once all is written, its answer. */
-    const sendCatchUp = (client: Client, frame: string) => {
+    const sendCatchUp = (client: Client, frame: string, about?: FrameAbout) => {
       client.catchUp?.sent(frame);
-      send(client, frame);
+      send(client, frame, about);
     };
     const settleCatchUp = (client: Client) =>
       client.out.whenAnswered((answered) => client.catchUp?.end(answered));
@@ -537,13 +518,15 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         if (mode === "none") continue;
         const spelled = channelIn(channel, client.spelling);
         if (mode === "live") {
-          send(client, JSON.stringify({ t: "live", channel: spelled, payload }));
+          send(client, JSON.stringify({ t: "live", channel: spelled, payload }), "live");
           continue;
         }
         // A view from before the change reads only numbered pushes: the newest
         // number again moves its cursor nowhere, so a replay still has no hole.
-        if (journal.seq > 0)
-          send(client, JSON.stringify({ t: "push", seq: journal.seq, channel: spelled, payload }));
+        const { seq } = journal;
+        const about = { seq, channel, spelling: client.spelling };
+        if (seq > 0)
+          send(client, JSON.stringify({ t: "push", seq, channel: spelled, payload }), about);
       }
     };
     // Never throws into the core's emit. A push that cannot be written would
@@ -589,6 +572,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
                 client.actionReads,
                 client.unreadLook,
               ),
+              { seq: entry.seq, channel, spelling: client.spelling },
             );
       } catch (error) {
         onProblem(`could not send ${channel}: ${(error as Error).message}`);
@@ -619,7 +603,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         channel: channelIn("inf:browser:frame", client.spelling),
         payload: frame,
       });
-      client.out.send(text, () => {
+      client.out.live(text, () => {
         if (client.pictures.get(frame.taskId) !== slot) return;
         client.pictures.delete(frame.taskId);
         if (slot.next) showLive(client, slot.next);
@@ -806,6 +790,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           ...changeLists(homeChanges),
         }),
       );
+      const { spelling } = client;
       for (const { entry, replaced } of missed ?? [])
         sendCatchUp(
           client,
@@ -819,6 +804,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
                 client.actionReads,
                 client.unreadLook,
               ),
+          { seq: entry.seq, channel: replaced ? REPLACED_PUSH_CHANNEL : entry.channel, spelling },
         );
       client.welcomed = true;
       if (client.catchUp && !client.catchUp.waiting) settleCatchUp(client);
@@ -868,7 +854,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           reloadWeights.set(frame.channel, wholeBytes);
         if (outcome.ok && frame.channel === "inf:tasks:board" && asksLightBoard(frame.args))
           lightBoardWeight = wholeBytes;
-        send(client, text);
+        send(client, text, "result");
         if (client.catchUp?.answered(frame.channel, text)) settleCatchUp(client);
       };
       if (refused) return reply({ ok: false, error: refused });
@@ -1472,7 +1458,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         (client) =>
           new Promise<void>((resolve) => {
             try {
-              client.out.send(
+              client.out.live(
                 JSON.stringify({
                   t: "live",
                   channel: channelIn(channel, client.spelling),
@@ -1608,7 +1594,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       const [, channel, payload] = args;
       const windows = windowAsked.sendTo(run?.clients, args);
       for (const client of windows)
-        client.out.send(
+        client.out.live(
           JSON.stringify({ t: "live", channel: channelIn(channel, client.spelling), payload }),
         );
       return windows.length > 0;

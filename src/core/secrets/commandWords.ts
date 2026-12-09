@@ -62,7 +62,7 @@ export const SECRETS_CHECK_WORDS = {
   decision: {
     ask: "This run passed every check. Inject it with its reason to raise the captain's approval card; nothing has been asked yet.",
     allow:
-      "This run passed every check, and a saved decision already allows it: inject runs it without a card.",
+      "This run passed every check, and a saved decision or this task's Allow for this task already allows it: inject runs it without a card.",
     never:
       "This run passed every check, but a saved decision never gives a secret it names: inject is refused. When the work needs it, say so in your report.",
   } satisfies Record<Exclude<UseCheck, { problem: UseCheckProblem }>["decision"], string>,

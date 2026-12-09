@@ -1196,6 +1196,10 @@
 "commandUsageWrappedWords" = "wrapped, compartilhar, imagem, retrospectiva, publicar";
 "commandViewerSavePicture" = "Salvar o que o visualizador mostra";
 "commandViewerSavePictureWords" = "baixar, imagem, foto, arquivo, pdf, vídeo, visualizador";
+"commandViewsLeft" = "Mostrar a visualização à esquerda";
+"commandViewsLeftWords" = "lista, pilha, conversa, visualização, esquerda";
+"commandViewsRight" = "Mostrar a visualização à direita";
+"commandViewsRightWords" = "lista, pilha, conversa, visualização, direita";
 "commandWhatsNewShow" = "Mostrar as novidades";
 "commandWhatsNewShowWords" = "lançamento, notas, novidades, alterações, versão";
 "composerContinueWriting" = "Continuar escrevendo";
@@ -3690,7 +3694,9 @@
 "secretsApprovalSecrets" = "Segredos";
 "secretsApprovalSends" = "Envia para";
 "secretsApprovalTaskMany" = "%1$@ com estes segredos, rodando qualquer script";
+"secretsApprovalTaskManyOn" = "%2$@ em %1$@ com estes segredos, rodando qualquer script";
 "secretsApprovalTaskOne" = "%1$@ com este segredo, rodando qualquer script";
+"secretsApprovalTaskOneOn" = "%2$@ em %1$@ com este segredo, rodando qualquer script";
 "secretsApprovalTitleApp" = "Dar %1$@ ao Infinitary?";
 "secretsApprovalTitleProgram" = "Dar %2$@ a %1$@?";
 "secretsApprovalTitleProgramOne" = "Dar %1$@ a %2$@?";
@@ -4675,6 +4681,7 @@
 "settingsKeyboardClashMovesNoKey" = "%1$@. Salvar move a tecla para cá, e “%2$@” fica sem tecla.";
 "settingsKeyboardFree" = "Nenhum outro comando a usa.";
 "settingsKeyboardHeading" = "Teclado";
+"settingsKeyboardJobSwitchesWorkspaces" = "alterna entre áreas de trabalho";
 "settingsKeyboardNoKey" = "Sem tecla";
 "settingsKeyboardNoMatch" = "Nenhum comando corresponde";
 "settingsKeyboardNotTyping" = "Quando não estiver digitando";
@@ -5185,7 +5192,9 @@
 "settingsSecretsAdd" = "Adicionar segredo";
 "settingsSecretsAddedWithProgram" = "Adicionado com o programa";
 "settingsSecretsAllowedForItsTask" = "Permitido para a tarefa";
+"settingsSecretsAllowedForItsTaskOn" = "Permitido para a tarefa em %1$@";
 "settingsSecretsAllowedForTaskRow" = "%1$@ pode usá-lo em “%2$@”";
+"settingsSecretsAllowedForTaskRowOn" = "%2$@ em %1$@ pode usá-lo em “%3$@”";
 "settingsSecretsBackupNote" = "Salve uma cópia criptografada e uma chave de recuperação separada. Guarde as duas em lugares diferentes: quem tiver ambas pode ler os valores salvos. Não há como redefinir a chave.";
 "settingsSecretsBroughtFrom" = "Trazido de %1$@";
 "settingsSecretsCancel" = "Cancelar";
@@ -6116,7 +6125,6 @@
 "uiCardKindDecision" = "Decisão";
 "uiCardKindNote" = "Nota";
 "uiCardKindTask" = "Tarefa";
-"uiCardListBack" = "Voltar à lista";
 "uiCardListLabel" = "Cartões esperando por você";
 "uiCardListShow" = "Lista";
 "uiCardListStack" = "Pilha";
@@ -6132,6 +6140,7 @@
 "uiCardStackPrevious" = "Cartão anterior";
 "uiCardStackShowNew" = "Mostrar o próximo cartão novo";
 "uiCardTaskRecord" = "Registro da tarefa";
+"uiCardViews" = "Visualizações";
 "uiConsentNotNow" = "Agora não";
 "uiFileViewerNextPage" = "Próxima página";
 "uiFileViewerNotViewable" = "Este arquivo não é um PDF, gravação, imagem ou som que o visualizador consiga mostrar. Salve-o para abri-lo.";
@@ -6201,6 +6210,7 @@
 "uiTaskFactsOpen" = "Abrir";
 "uiTaskFactsPlanCount" = "%1$@ de %2$@";
 "uiTaskFactsPlanDotsName" = "Progresso: %1$@ de %2$@ concluídos";
+"uiTaskFactsPriority" = "Prioridade";
 "uiTaskFactsProgress" = "Progresso";
 "uiTaskFactsProject" = "Projeto";
 "uiTaskFactsReadDaysBefore" = "lido %1$@ d antes";
@@ -6213,8 +6223,14 @@
 "uiTaskFactsShowEarlier" = "Mostrar anteriores · %1$@";
 "uiTaskFactsSkipped" = "pulado";
 "uiTaskFactsTask" = "Tarefa";
+"uiTaskPriorityHigh" = "Alta";
+"uiTaskPriorityLow" = "Baixa";
+"uiTaskPriorityUrgent" = "Urgente";
 "uiTaskResourceRun" = "Execução";
+"uiTaskResourceRunHigh" = "prioridade alta";
+"uiTaskResourceRunLow" = "prioridade baixa";
 "uiTaskResourceRunUnavailable" = "Status da execução indisponível em %1$@";
+"uiTaskResourceRunUrgent" = "urgente";
 "uiTaskResourceRunWaitedUnderMinute" = "esperando há menos de um minuto";
 "uiTaskResourceUse" = "Uso";
 "uiVoiceAbandon" = "Abandonar";

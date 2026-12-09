@@ -1196,6 +1196,10 @@
 "commandUsageWrappedWords" = "wrapped, поделиться, изображение, итоги года, пост";
 "commandViewerSavePicture" = "Сохранить то, что показывает просмотр";
 "commandViewerSavePictureWords" = "скачать, картинка, изображение, файл, pdf, видео, просмотр";
+"commandViewsLeft" = "Показать вид слева";
+"commandViewsLeftWords" = "список, стопка, разговор, вид, слева";
+"commandViewsRight" = "Показать вид справа";
+"commandViewsRightWords" = "список, стопка, разговор, вид, справа";
 "commandWhatsNewShow" = "Показать, что нового";
 "commandWhatsNewShowWords" = "выпуск, заметки, изменения, версия";
 "composerContinueWriting" = "Продолжить писать";
@@ -3690,7 +3694,9 @@
 "secretsApprovalSecrets" = "Секреты";
 "secretsApprovalSends" = "Куда отправляет";
 "secretsApprovalTaskMany" = "Программа %1$@ с этими секретами, выполняющая любой скрипт";
+"secretsApprovalTaskManyOn" = "Программа %2$@ на компьютере %1$@ с этими секретами, выполняющая любой скрипт";
 "secretsApprovalTaskOne" = "Программа %1$@ с этим секретом, выполняющая любой скрипт";
+"secretsApprovalTaskOneOn" = "Программа %2$@ на компьютере %1$@ с этим секретом, выполняющая любой скрипт";
 "secretsApprovalTitleApp" = "Передать %1$@ приложению Infinitary?";
 "secretsApprovalTitleProgram" = "Передать %2$@ программе %1$@?";
 "secretsApprovalTitleProgramOne" = "Передать %1$@ программе %2$@?";
@@ -4675,6 +4681,7 @@
 "settingsKeyboardClashMovesNoKey" = "%1$@. Сохранение перенесёт это сочетание сюда, и у команды «%2$@» не останется клавиши.";
 "settingsKeyboardFree" = "Другие команды это сочетание не используют.";
 "settingsKeyboardHeading" = "Клавиатура";
+"settingsKeyboardJobSwitchesWorkspaces" = "переключает рабочие столы";
 "settingsKeyboardNoKey" = "Нет клавиши";
 "settingsKeyboardNoMatch" = "Нет подходящих команд";
 "settingsKeyboardNotTyping" = "Не во время набора";
@@ -5185,7 +5192,9 @@
 "settingsSecretsAdd" = "Добавить секрет";
 "settingsSecretsAddedWithProgram" = "Добавлен вместе с программой";
 "settingsSecretsAllowedForItsTask" = "Разрешено для своей задачи";
+"settingsSecretsAllowedForItsTaskOn" = "Разрешено для своей задачи на компьютере %1$@";
 "settingsSecretsAllowedForTaskRow" = "%1$@ может использовать его для задачи «%2$@»";
+"settingsSecretsAllowedForTaskRowOn" = "%2$@ на компьютере %1$@ может использовать его для задачи «%3$@»";
 "settingsSecretsBackupNote" = "Сохраните зашифрованную копию и отдельный ключ восстановления. Храните их порознь: любой, у кого есть и то и другое, может прочитать сохранённые значения. Сбросить ключ нельзя.";
 "settingsSecretsBroughtFrom" = "Источник: %1$@";
 "settingsSecretsCancel" = "Отменить";
@@ -6116,7 +6125,6 @@
 "uiCardKindDecision" = "Решение";
 "uiCardKindNote" = "Заметка";
 "uiCardKindTask" = "Задача";
-"uiCardListBack" = "Назад к списку";
 "uiCardListLabel" = "Карточки, которые ждут вас";
 "uiCardListShow" = "Список";
 "uiCardListStack" = "Стопка";
@@ -6132,6 +6140,7 @@
 "uiCardStackPrevious" = "Предыдущая карточка";
 "uiCardStackShowNew" = "Показать следующую новую карточку";
 "uiCardTaskRecord" = "Журнал задачи";
+"uiCardViews" = "Виды";
 "uiConsentNotNow" = "Не сейчас";
 "uiFileViewerNextPage" = "Следующая страница";
 "uiFileViewerNotViewable" = "Этот файл не PDF, не запись, не изображение и не звук, которые может показать просмотр. Сохраните его, чтобы открыть.";
@@ -6201,6 +6210,7 @@
 "uiTaskFactsOpen" = "Открыть";
 "uiTaskFactsPlanCount" = "%1$@ из %2$@";
 "uiTaskFactsPlanDotsName" = "Прогресс: выполнено %1$@ из %2$@";
+"uiTaskFactsPriority" = "Приоритет";
 "uiTaskFactsProgress" = "Прогресс";
 "uiTaskFactsProject" = "Проект";
 "uiTaskFactsReadDaysBefore" = "данные за %1$@ д до выбора";
@@ -6213,8 +6223,14 @@
 "uiTaskFactsShowEarlier" = "Показать более ранние · %1$@";
 "uiTaskFactsSkipped" = "пропущено";
 "uiTaskFactsTask" = "Задача";
+"uiTaskPriorityHigh" = "Высокий";
+"uiTaskPriorityLow" = "Низкий";
+"uiTaskPriorityUrgent" = "Срочно";
 "uiTaskResourceRun" = "Запуск";
+"uiTaskResourceRunHigh" = "высокий приоритет";
+"uiTaskResourceRunLow" = "низкий приоритет";
 "uiTaskResourceRunUnavailable" = "Состояние запуска недоступно на компьютере %1$@";
+"uiTaskResourceRunUrgent" = "срочно";
 "uiTaskResourceRunWaitedUnderMinute" = "ожидание: меньше минуты";
 "uiTaskResourceUse" = "Потребление";
 "uiVoiceAbandon" = "Отменить";

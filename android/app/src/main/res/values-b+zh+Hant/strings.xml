@@ -1357,6 +1357,10 @@
     <string name="commandUsageWrappedWords">wrapped, 分享, 圖片, 年度回顧, 發布</string>
     <string name="commandViewerSavePicture">儲存檢視器顯示的內容</string>
     <string name="commandViewerSavePictureWords">下載, 圖片, 影像, 檔案, pdf, 影片, 檢視器</string>
+    <string name="commandViewsLeft">顯示左側的檢視</string>
+    <string name="commandViewsLeftWords">清單, 卡片堆, 對話, 檢視, 左</string>
+    <string name="commandViewsRight">顯示右側的檢視</string>
+    <string name="commandViewsRightWords">清單, 卡片堆, 對話, 檢視, 右</string>
     <string name="commandWhatsNewShow">顯示新功能</string>
     <string name="commandWhatsNewShowWords">發布, 說明, 變更, 版本</string>
     <string name="composerContinueWriting">繼續輸入</string>
@@ -4178,7 +4182,9 @@
     <string name="secretsApprovalSecrets">機密</string>
     <string name="secretsApprovalSends">傳送到</string>
     <string name="secretsApprovalTaskMany">使用這些機密的 %1$s，可執行任何指令碼</string>
+    <string name="secretsApprovalTaskManyOn">%1$s 上使用這些機密的 %2$s，可執行任何指令碼</string>
     <string name="secretsApprovalTaskOne">使用此機密的 %1$s，可執行任何指令碼</string>
+    <string name="secretsApprovalTaskOneOn">%1$s 上使用此機密的 %2$s，可執行任何指令碼</string>
     <string name="secretsApprovalTitleApp">把 %1$s 交給 Infinitary？</string>
     <string name="secretsApprovalTitleProgram">將 %2$s 交給 %1$s？</string>
     <string name="secretsApprovalTitleProgramOne">將 %1$s 交給 %2$s？</string>
@@ -5229,6 +5235,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s。儲存後它會移到這裡，「%2$s」將沒有按鍵。</string>
     <string name="settingsKeyboardFree">沒有其他指令使用它。</string>
     <string name="settingsKeyboardHeading">鍵盤</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">切換工作區</string>
     <string name="settingsKeyboardNoKey">沒有按鍵</string>
     <string name="settingsKeyboardNoMatch">沒有符合的指令</string>
     <string name="settingsKeyboardNotTyping">沒在打字時</string>
@@ -5781,7 +5788,9 @@
     <string name="settingsSecretsAdd">新增機密</string>
     <string name="settingsSecretsAddedWithProgram">隨程式一起新增</string>
     <string name="settingsSecretsAllowedForItsTask">已為其任務允許</string>
+    <string name="settingsSecretsAllowedForItsTaskOn">已在 %1$s 上為其任務允許</string>
     <string name="settingsSecretsAllowedForTaskRow">%1$s 可在「%2$s」中使用</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">%1$s 上的 %2$s 可在「%3$s」中使用</string>
     <string name="settingsSecretsBackupNote">儲存一份加密副本和另外存放的復原金鑰。請把兩者分開保管：同時擁有兩者的人就能讀取儲存的值。金鑰無法重設。</string>
     <string name="settingsSecretsBroughtFrom">從 %1$s 匯入</string>
     <string name="settingsSecretsCancel">取消</string>
@@ -6766,7 +6775,6 @@
     <plurals name="uiCardListAside">
         <item quantity="other">已擱置 %1$s 張</item>
     </plurals>
-    <string name="uiCardListBack">返回清單</string>
     <plurals name="uiCardListCount">
         <item quantity="other">%1$s 張卡片</item>
     </plurals>
@@ -6788,6 +6796,7 @@
     <string name="uiCardStackPrevious">上一張卡片</string>
     <string name="uiCardStackShowNew">顯示下一張新卡片</string>
     <string name="uiCardTaskRecord">任務紀錄</string>
+    <string name="uiCardViews">檢視</string>
     <string name="uiConsentNotNow">暫時不要</string>
     <string name="uiFileViewerNextPage">下一頁</string>
     <string name="uiFileViewerNotViewable">這個檔案不是檢視器能顯示的 PDF、錄製內容、圖片或聲音。請儲存後再開啟。</string>
@@ -6866,6 +6875,7 @@
     <plurals name="uiTaskFactsPlanSkipped">
         <item quantity="other">· 略過 %1$s 項</item>
     </plurals>
+    <string name="uiTaskFactsPriority">優先順序</string>
     <string name="uiTaskFactsProgress">進度</string>
     <string name="uiTaskFactsProject">專案</string>
     <string name="uiTaskFactsReadDaysBefore">選擇前 %1$s 天讀取</string>
@@ -6878,11 +6888,17 @@
     <string name="uiTaskFactsShowEarlier">顯示較早的項目 · %1$s</string>
     <string name="uiTaskFactsSkipped">已略過</string>
     <string name="uiTaskFactsTask">任務</string>
+    <string name="uiTaskPriorityHigh">高</string>
+    <string name="uiTaskPriorityLow">低</string>
+    <string name="uiTaskPriorityUrgent">緊急</string>
     <string name="uiTaskResourceRun">執行</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="other">排在最前 · 閒置 %2$s 個處理器和 %1$s GB</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">高優先順序</string>
+    <string name="uiTaskResourceRunLow">低優先順序</string>
     <string name="uiTaskResourceRunUnavailable">無法取得 %1$s 上的執行狀態</string>
+    <string name="uiTaskResourceRunUrgent">緊急</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="other">已等待 %1$s 分鐘</item>
     </plurals>

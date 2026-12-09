@@ -1622,6 +1622,10 @@
     <string name="commandUsageWrappedWords">wrapped, مشاركة, صورة, حصاد العام, نشر</string>
     <string name="commandViewerSavePicture">حفظ ما يعرضه العارض</string>
     <string name="commandViewerSavePictureWords">تنزيل, صورة, ملف, pdf, فيديو, عارض</string>
+    <string name="commandViewsLeft">إظهار العرض على اليسار</string>
+    <string name="commandViewsLeftWords">قائمة, كومة, محادثة, عرض, يسار</string>
+    <string name="commandViewsRight">إظهار العرض على اليمين</string>
+    <string name="commandViewsRightWords">قائمة, كومة, محادثة, عرض, يمين</string>
     <string name="commandWhatsNewShow">عرض ما الجديد</string>
     <string name="commandWhatsNewShowWords">إصدار, ملاحظات, تغييرات, نسخة</string>
     <string name="composerContinueWriting">متابعة الكتابة</string>
@@ -4988,7 +4992,9 @@
     <string name="secretsApprovalSecrets">الأسرار</string>
     <string name="secretsApprovalSends">يرسل إلى</string>
     <string name="secretsApprovalTaskMany">%1$s مع هذه الأسرار، مهما كان البرنامج النصي</string>
+    <string name="secretsApprovalTaskManyOn">%2$s على %1$s مع هذه الأسرار، مهما كان البرنامج النصي</string>
     <string name="secretsApprovalTaskOne">%1$s مع هذا السر، مهما كان البرنامج النصي</string>
+    <string name="secretsApprovalTaskOneOn">%2$s على %1$s مع هذا السر، مهما كان البرنامج النصي</string>
     <string name="secretsApprovalTitleApp">هل تعطي %1$s إلى Infinitary؟</string>
     <string name="secretsApprovalTitleProgram">هل تعطي %2$s إلى %1$s؟</string>
     <string name="secretsApprovalTitleProgramOne">هل تعطي %1$s إلى %2$s؟</string>
@@ -6149,6 +6155,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. الحفظ ينقله إلى هنا، ولن يبقى لـ «%2$s» أي مفتاح.</string>
     <string name="settingsKeyboardFree">لا يستخدمه أي أمر آخر.</string>
     <string name="settingsKeyboardHeading">لوحة المفاتيح</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">يبدّل مساحات العمل</string>
     <string name="settingsKeyboardNoKey">بلا مفتاح</string>
     <string name="settingsKeyboardNoMatch">لا يطابق أي أمر</string>
     <string name="settingsKeyboardNotTyping">في غير أثناء الكتابة</string>
@@ -6771,7 +6778,9 @@
     <string name="settingsSecretsAdd">إضافة سر</string>
     <string name="settingsSecretsAddedWithProgram">أُضيف مع البرنامج</string>
     <string name="settingsSecretsAllowedForItsTask">مسموح لمهمته</string>
+    <string name="settingsSecretsAllowedForItsTaskOn">مسموح لمهمته على %1$s</string>
     <string name="settingsSecretsAllowedForTaskRow">يمكن لـ %1$s استخدامه في «%2$s»</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">يمكن لـ %2$s على %1$s استخدامه في «%3$s»</string>
     <string name="settingsSecretsBackupNote">احفظ نسخة مشفّرة ومفتاح استرداد منفصلًا. أبقهما منفصلين: يستطيع أي شخص يملكهما معًا قراءة القيم المحفوظة. لا يمكن إعادة تعيين المفتاح.</string>
     <string name="settingsSecretsBroughtFrom">جُلب من %1$s</string>
     <string name="settingsSecretsCancel">إلغاء</string>
@@ -7846,7 +7855,6 @@
         <item quantity="many">%1$s موضوعة جانبًا</item>
         <item quantity="other">%1$s موضوعة جانبًا</item>
     </plurals>
-    <string name="uiCardListBack">العودة إلى القائمة</string>
     <plurals name="uiCardListCount">
         <item quantity="zero">%1$s بطاقة</item>
         <item quantity="one">بطاقة واحدة</item>
@@ -7878,6 +7886,7 @@
     <string name="uiCardStackPrevious">البطاقة السابقة</string>
     <string name="uiCardStackShowNew">عرض البطاقة الجديدة التالية</string>
     <string name="uiCardTaskRecord">سجل المهمة</string>
+    <string name="uiCardViews">طرق العرض</string>
     <string name="uiConsentNotNow">ليس الآن</string>
     <string name="uiFileViewerNextPage">الصفحة التالية</string>
     <string name="uiFileViewerNotViewable">هذا الملف ليس ملف PDF أو تسجيلًا أو صورة أو صوتًا يستطيع العارض عرضه. احفظه لتفتحه.</string>
@@ -7971,6 +7980,7 @@
         <item quantity="many">· تم تخطي %1$s</item>
         <item quantity="other">· تم تخطي %1$s</item>
     </plurals>
+    <string name="uiTaskFactsPriority">الأولوية</string>
     <string name="uiTaskFactsProgress">التقدّم</string>
     <string name="uiTaskFactsProject">المشروع</string>
     <string name="uiTaskFactsReadDaysBefore">قُرئ قبل %1$s ي</string>
@@ -7983,6 +7993,9 @@
     <string name="uiTaskFactsShowEarlier">عرض الأقدم · %1$s</string>
     <string name="uiTaskFactsSkipped">متخطّى</string>
     <string name="uiTaskFactsTask">المهمة</string>
+    <string name="uiTaskPriorityHigh">عالية</string>
+    <string name="uiTaskPriorityLow">منخفضة</string>
+    <string name="uiTaskPriorityUrgent">عاجلة</string>
     <string name="uiTaskResourceRun">التشغيل</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="zero">الأول في الدور · المتاح: %2$s معالج و%1$s غيغابايت</item>
@@ -7992,7 +8005,10 @@
         <item quantity="many">الأول في الدور · المتاح: %2$s معالج و%1$s غيغابايت</item>
         <item quantity="other">الأول في الدور · المتاح: %2$s معالج و%1$s غيغابايت</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">أولوية عالية</string>
+    <string name="uiTaskResourceRunLow">أولوية منخفضة</string>
     <string name="uiTaskResourceRunUnavailable">حالة التشغيل غير متاحة على %1$s</string>
+    <string name="uiTaskResourceRunUrgent">عاجلة</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="zero">ينتظر منذ %1$s دقيقة</item>
         <item quantity="one">ينتظر منذ دقيقة واحدة</item>

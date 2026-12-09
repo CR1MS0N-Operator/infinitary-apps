@@ -7,7 +7,7 @@ source:
   "#which-project-a-card-is-about":
     "18593b55bd1241fb"
   "#the-list":
-    "849a894a786ac0a8"
+    "0e3838dbc6218dd8"
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
@@ -68,10 +68,11 @@ Aponte para um projeto, ou chegue a ele com Tab, para ver o resumo; clicar nele 
 
 ## A lista {#the-list}
 
-Para ver todos os cartões em espera de uma vez, pressione **Lista** à esquerda dos números dos cartões, ou ⇧⌘U (Ctrl+Shift+U no Linux e no Windows).
+Para ver todos os cartões em espera de uma vez, pressione **Lista** no seletor de visualizações à esquerda dos números dos cartões, ou ⇧⌘U (Ctrl+Shift+U no Linux e no Windows).
+O seletor tem três partes, **Lista**, **Pilha** e **Conversa**, e destaca a visualização que você vê; ⌥⌘← e ⌥⌘→ mostram a visualização à esquerda ou à direita dela.
 Cada cartão vira uma linha, na mesma ordem da pilha, com o tipo, a chave da tarefa, o título e quando chegou; um ponto azul marca um cartão que você ainda não leu, e um ponto laranja marca um cujo tripulante está trabalhando agora (substituindo o ponto azul enquanto o título continua claro e em negrito).
 Pressione uma linha, ou vá até ela com ↑ e ↓ e pressione Enter, para abrir o cartão.
-Depois que você responde ou deixa o cartão de lado, a lista volta com o próximo cartão selecionado; Esc ou **Voltar à lista** volta sem responder.
+Depois que você responde ou deixa o cartão de lado, a lista volta com o próximo cartão selecionado; Esc ou **Lista** no seletor volta sem responder.
 Sob o ponteiro, uma linha oferece **Deixar de lado**, e uma nota oferece também a própria marca, para você resolvê-la sem abrir.
 O sinal de menos no canto superior direito da barra de título da lista deixa todos os cartões de lado de uma vez, como faz ⌥⇧⌘M (Ctrl+Alt+Shift+M no Linux e no Windows), para liberar o meio da janela.
 Os cartões deixados de lado ficam recolhidos no fim da lista.

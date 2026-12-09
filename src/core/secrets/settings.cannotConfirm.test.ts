@@ -275,7 +275,9 @@ describe("Secrets on a computer that cannot confirm the person and has no approv
     await f.click(SECRETS_WORDS.task, first.card());
     await expect.poll(first.state).toBe("completed");
     f.cannotConfirm();
-    expect(await f.command.check(run)).toMatchObject({ decision: "ask" });
+    // The pre-check answers allow for a run the allowance covers, as the run needs no card
+    // (docs/secrets.md, "The crew's pre-check").
+    expect(await f.command.check(run)).toMatchObject({ decision: "allow" });
     const raised = f.cards.length;
     const again = await f.deploy(run, "deploy-again");
     await expect.poll(again.state).toBe("completed");

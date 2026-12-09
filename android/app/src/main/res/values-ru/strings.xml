@@ -1516,6 +1516,10 @@
     <string name="commandUsageWrappedWords">wrapped, поделиться, изображение, итоги года, пост</string>
     <string name="commandViewerSavePicture">Сохранить то, что показывает просмотр</string>
     <string name="commandViewerSavePictureWords">скачать, картинка, изображение, файл, pdf, видео, просмотр</string>
+    <string name="commandViewsLeft">Показать вид слева</string>
+    <string name="commandViewsLeftWords">список, стопка, разговор, вид, слева</string>
+    <string name="commandViewsRight">Показать вид справа</string>
+    <string name="commandViewsRightWords">список, стопка, разговор, вид, справа</string>
     <string name="commandWhatsNewShow">Показать, что нового</string>
     <string name="commandWhatsNewShowWords">выпуск, заметки, изменения, версия</string>
     <string name="composerContinueWriting">Продолжить писать</string>
@@ -4664,7 +4668,9 @@
     <string name="secretsApprovalSecrets">Секреты</string>
     <string name="secretsApprovalSends">Куда отправляет</string>
     <string name="secretsApprovalTaskMany">Программа %1$s с этими секретами, выполняющая любой скрипт</string>
+    <string name="secretsApprovalTaskManyOn">Программа %2$s на компьютере %1$s с этими секретами, выполняющая любой скрипт</string>
     <string name="secretsApprovalTaskOne">Программа %1$s с этим секретом, выполняющая любой скрипт</string>
+    <string name="secretsApprovalTaskOneOn">Программа %2$s на компьютере %1$s с этим секретом, выполняющая любой скрипт</string>
     <string name="secretsApprovalTitleApp">Передать %1$s приложению Infinitary?</string>
     <string name="secretsApprovalTitleProgram">Передать %2$s программе %1$s?</string>
     <string name="secretsApprovalTitleProgramOne">Передать %1$s программе %2$s?</string>
@@ -5781,6 +5787,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. Сохранение перенесёт это сочетание сюда, и у команды «%2$s» не останется клавиши.</string>
     <string name="settingsKeyboardFree">Другие команды это сочетание не используют.</string>
     <string name="settingsKeyboardHeading">Клавиатура</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">переключает рабочие столы</string>
     <string name="settingsKeyboardNoKey">Нет клавиши</string>
     <string name="settingsKeyboardNoMatch">Нет подходящих команд</string>
     <string name="settingsKeyboardNotTyping">Не во время набора</string>
@@ -6375,7 +6382,9 @@
     <string name="settingsSecretsAdd">Добавить секрет</string>
     <string name="settingsSecretsAddedWithProgram">Добавлен вместе с программой</string>
     <string name="settingsSecretsAllowedForItsTask">Разрешено для своей задачи</string>
+    <string name="settingsSecretsAllowedForItsTaskOn">Разрешено для своей задачи на компьютере %1$s</string>
     <string name="settingsSecretsAllowedForTaskRow">%1$s может использовать его для задачи «%2$s»</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">%2$s на компьютере %1$s может использовать его для задачи «%3$s»</string>
     <string name="settingsSecretsBackupNote">Сохраните зашифрованную копию и отдельный ключ восстановления. Храните их порознь: любой, у кого есть и то и другое, может прочитать сохранённые значения. Сбросить ключ нельзя.</string>
     <string name="settingsSecretsBroughtFrom">Источник: %1$s</string>
     <string name="settingsSecretsCancel">Отменить</string>
@@ -7414,7 +7423,6 @@
         <item quantity="many">%1$s в стороне</item>
         <item quantity="other">%1$s в стороне</item>
     </plurals>
-    <string name="uiCardListBack">Назад к списку</string>
     <plurals name="uiCardListCount">
         <item quantity="one">%1$s карточка</item>
         <item quantity="few">%1$s карточки</item>
@@ -7442,6 +7450,7 @@
     <string name="uiCardStackPrevious">Предыдущая карточка</string>
     <string name="uiCardStackShowNew">Показать следующую новую карточку</string>
     <string name="uiCardTaskRecord">Журнал задачи</string>
+    <string name="uiCardViews">Виды</string>
     <string name="uiConsentNotNow">Не сейчас</string>
     <string name="uiFileViewerNextPage">Следующая страница</string>
     <string name="uiFileViewerNotViewable">Этот файл не PDF, не запись, не изображение и не звук, которые может показать просмотр. Сохраните его, чтобы открыть.</string>
@@ -7529,6 +7538,7 @@
         <item quantity="many">· пропущено: %1$s</item>
         <item quantity="other">· пропущено: %1$s</item>
     </plurals>
+    <string name="uiTaskFactsPriority">Приоритет</string>
     <string name="uiTaskFactsProgress">Прогресс</string>
     <string name="uiTaskFactsProject">Проект</string>
     <string name="uiTaskFactsReadDaysBefore">данные за %1$s д до выбора</string>
@@ -7541,6 +7551,9 @@
     <string name="uiTaskFactsShowEarlier">Показать более ранние · %1$s</string>
     <string name="uiTaskFactsSkipped">пропущено</string>
     <string name="uiTaskFactsTask">Задача</string>
+    <string name="uiTaskPriorityHigh">Высокий</string>
+    <string name="uiTaskPriorityLow">Низкий</string>
+    <string name="uiTaskPriorityUrgent">Срочно</string>
     <string name="uiTaskResourceRun">Запуск</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">первый в очереди · свободно: %2$s процессор и %1$s ГБ</item>
@@ -7548,7 +7561,10 @@
         <item quantity="many">первый в очереди · свободно: %2$s процессоров и %1$s ГБ</item>
         <item quantity="other">первый в очереди · свободно: %2$s процессора и %1$s ГБ</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">высокий приоритет</string>
+    <string name="uiTaskResourceRunLow">низкий приоритет</string>
     <string name="uiTaskResourceRunUnavailable">Состояние запуска недоступно на компьютере %1$s</string>
+    <string name="uiTaskResourceRunUrgent">срочно</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="one">ожидание: %1$s минута</item>
         <item quantity="few">ожидание: %1$s минуты</item>

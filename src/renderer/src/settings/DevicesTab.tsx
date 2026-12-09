@@ -218,6 +218,8 @@ function HomeDevicesTab() {
   const [deviceTailscales, setDeviceTailscales] = useState<Record<string, DeviceTailscale>>({});
   const [deviceTailscaleBusy, setDeviceTailscaleBusy] = useState<Record<string, boolean>>({});
   const deviceTailscalePushes = useRef(0);
+  // A list read applies only when no device list was pushed while it was out: that push is newer.
+  const devicesPushes = useRef(0);
   const tailscalePushes = useRef(0);
   const [removing, setRemoving] = useState<string | null>(null);
   // A card's button that arrived to turn a switch off: its question opens on that row.
@@ -344,10 +346,11 @@ function HomeDevicesTab() {
   // A refused read leaves this computer's row out of the list, so it stands alone until one answers.
   const [listUnread, setListUnread] = useState(false);
   const refresh = useCallback(() => {
+    const pushes = devicesPushes.current;
     void window.infinitary.devices.list().then(
       (listed) => {
         setListUnread(false);
-        updateDevices(listed);
+        if (devicesPushes.current === pushes) updateDevices(listed);
       },
       () => setListUnread(true),
     );
@@ -373,7 +376,10 @@ function HomeDevicesTab() {
       () => undefined,
     );
     void window.infinitary.devices.signIns().then(setSignIns, () => undefined);
-    const offDevices = window.infinitary.devices.onDevices(updateDevices);
+    const offDevices = window.infinitary.devices.onDevices((next) => {
+      devicesPushes.current += 1;
+      updateDevices(next);
+    });
     // This Mac's network moves while the tab is open, and the row follows.
     const offAddresses = window.infinitary.devices.onAddresses(setAddresses);
     const offTailscale = window.infinitary.devices.onTailscale((status) => {
@@ -969,10 +975,11 @@ function HomeDevicesTab() {
       );
     } else {
       const gone = arrival.remove;
+      const pushes = devicesPushes.current;
       void window.infinitary.devices.list().then(
         (listed) => {
           if (!takeArrival()) return;
-          updateDevices(listed);
+          if (devicesPushes.current === pushes) updateDevices(listed);
           const device = listed.find((entry) => entry.id === gone);
           setSelected(device?.id ?? null);
           if (device && deviceRunsWork(device.kind) && !device.inReach) setRemoving(device.id);

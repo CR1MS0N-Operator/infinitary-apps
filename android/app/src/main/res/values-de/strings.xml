@@ -1410,6 +1410,10 @@
     <string name="commandUsageWrappedWords">wrapped, teilen, Bild, Jahresrückblick, posten</string>
     <string name="commandViewerSavePicture">Sichern, was der Betrachter zeigt</string>
     <string name="commandViewerSavePictureWords">Download, Bild, Foto, Datei, PDF, Video, Betrachter</string>
+    <string name="commandViewsLeft">Die Ansicht links zeigen</string>
+    <string name="commandViewsLeftWords">Liste, Stapel, Unterhaltung, Ansicht, links</string>
+    <string name="commandViewsRight">Die Ansicht rechts zeigen</string>
+    <string name="commandViewsRightWords">Liste, Stapel, Unterhaltung, Ansicht, rechts</string>
     <string name="commandWhatsNewShow">Neuigkeiten anzeigen</string>
     <string name="commandWhatsNewShowWords">Versionshinweise, Neuigkeiten, Änderungen, Version</string>
     <string name="composerContinueWriting">Weiterschreiben</string>
@@ -4340,7 +4344,9 @@
     <string name="secretsApprovalSecrets">Geheimnisse</string>
     <string name="secretsApprovalSends">Sendet an</string>
     <string name="secretsApprovalTaskMany">%1$s mit diesen Geheimnissen, mit jedem Skript</string>
+    <string name="secretsApprovalTaskManyOn">%2$s auf %1$s mit diesen Geheimnissen, mit jedem Skript</string>
     <string name="secretsApprovalTaskOne">%1$s mit diesem Geheimnis, mit jedem Skript</string>
+    <string name="secretsApprovalTaskOneOn">%2$s auf %1$s mit diesem Geheimnis, mit jedem Skript</string>
     <string name="secretsApprovalTitleApp">%1$s an Infinitary geben?</string>
     <string name="secretsApprovalTitleProgram">%2$s an %1$s geben?</string>
     <string name="secretsApprovalTitleProgramOne">%1$s an %2$s geben?</string>
@@ -5413,6 +5419,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. Beim Speichern wandert sie hierher, und „%2$s“ hat dann keine Taste mehr.</string>
     <string name="settingsKeyboardFree">Kein anderer Befehl nutzt sie.</string>
     <string name="settingsKeyboardHeading">Tastatur</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">wechselt den Arbeitsbereich</string>
     <string name="settingsKeyboardNoKey">Keine Taste</string>
     <string name="settingsKeyboardNoMatch">Kein Befehl passt</string>
     <string name="settingsKeyboardNotTyping">Außer beim Tippen</string>
@@ -5979,7 +5986,9 @@
     <string name="settingsSecretsAdd">Geheimnis hinzufügen</string>
     <string name="settingsSecretsAddedWithProgram">Mit dem Programm hinzugefügt</string>
     <string name="settingsSecretsAllowedForItsTask">Für ihre Aufgabe erlaubt</string>
+    <string name="settingsSecretsAllowedForItsTaskOn">Für ihre Aufgabe auf %1$s erlaubt</string>
     <string name="settingsSecretsAllowedForTaskRow">%1$s darf es für „%2$s“ nutzen</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">%2$s auf %1$s darf es für „%3$s“ nutzen</string>
     <string name="settingsSecretsBackupNote">Sichere eine verschlüsselte Kopie und einen separaten Wiederherstellungsschlüssel. Bewahre sie getrennt auf: Wer beides hat, kann die gespeicherten Werte lesen. Der Schlüssel lässt sich nicht zurücksetzen.</string>
     <string name="settingsSecretsBroughtFrom">Übernommen aus %1$s</string>
     <string name="settingsSecretsCancel">Abbrechen</string>
@@ -6982,7 +6991,6 @@
         <item quantity="one">%1$s beiseitegelegt</item>
         <item quantity="other">%1$s beiseitegelegt</item>
     </plurals>
-    <string name="uiCardListBack">Zurück zur Liste</string>
     <plurals name="uiCardListCount">
         <item quantity="one">%1$s Karte</item>
         <item quantity="other">%1$s Karten</item>
@@ -7006,6 +7014,7 @@
     <string name="uiCardStackPrevious">Vorherige Karte</string>
     <string name="uiCardStackShowNew">Nächste neue Karte anzeigen</string>
     <string name="uiCardTaskRecord">Aufgabenprotokoll</string>
+    <string name="uiCardViews">Ansichten</string>
     <string name="uiConsentNotNow">Nicht jetzt</string>
     <string name="uiFileViewerNextPage">Nächste Seite</string>
     <string name="uiFileViewerNotViewable">Diese Datei ist kein PDF, keine Aufnahme, kein Bild und kein Ton, den der Betrachter zeigen kann. Sichere sie, um sie zu öffnen.</string>
@@ -7087,6 +7096,7 @@
         <item quantity="one">· %1$s übersprungen</item>
         <item quantity="other">· %1$s übersprungen</item>
     </plurals>
+    <string name="uiTaskFactsPriority">Priorität</string>
     <string name="uiTaskFactsProgress">Fortschritt</string>
     <string name="uiTaskFactsProject">Projekt</string>
     <string name="uiTaskFactsReadDaysBefore">%1$s Tg. vorher gelesen</string>
@@ -7099,12 +7109,18 @@
     <string name="uiTaskFactsShowEarlier">Früheres anzeigen · %1$s</string>
     <string name="uiTaskFactsSkipped">übersprungen</string>
     <string name="uiTaskFactsTask">Aufgabe</string>
+    <string name="uiTaskPriorityHigh">Hoch</string>
+    <string name="uiTaskPriorityLow">Niedrig</string>
+    <string name="uiTaskPriorityUrgent">Dringend</string>
     <string name="uiTaskResourceRun">Lauf</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">als Nächster an der Reihe · %2$s Prozessor und %1$s GB frei</item>
         <item quantity="other">als Nächster an der Reihe · %2$s Prozessoren und %1$s GB frei</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">hohe Priorität</string>
+    <string name="uiTaskResourceRunLow">niedrige Priorität</string>
     <string name="uiTaskResourceRunUnavailable">Laufstatus auf %1$s nicht verfügbar</string>
+    <string name="uiTaskResourceRunUrgent">dringend</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="one">wartet seit %1$s Minute</item>
         <item quantity="other">wartet seit %1$s Minuten</item>

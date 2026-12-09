@@ -70,7 +70,6 @@ function heldHeading(entry: StackEntry): { key: string; title: string; task: str
   if (entry.recordTaskId) return of(m.uiCardTaskRecord(), entry.recordTaskId);
   if (entry.browserTaskId) return of(m.cardBrowserWord(), entry.browserTaskId);
   if (entry.crewmateTaskId) return of(m.taskTabCrewmate(), entry.crewmateTaskId);
-  if (entry.conversation) return of(m.shellConversationHeading(), undefined);
   if (entry.panelCard) return of(entry.panelCard.title, undefined);
   return of(entry.title || m.cardPastMeta(), undefined);
 }

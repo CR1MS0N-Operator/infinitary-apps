@@ -367,8 +367,9 @@ describe("renderWake", () => {
       tasks,
     );
     expect(spent.facts).toMatchObject({ resetsAt: Date.parse("2026-09-27T18:00:00Z") });
-    expect(renderWake(spent)).toContain(paused);
-    expect(renderWake(spent)).toContain("before it resets at 2026-09-27T18:00:00.000Z;");
+    const spentWords = renderWake(spent, { timeZone: "America/Los_Angeles" });
+    expect(spentWords).toContain(paused);
+    expect(spentWords).toContain("before it resets at Sun, Sep 27, 11:00 AM PDT;");
     expect(
       providerCutOffWake(account, { class: "refused", since: 5, resetsAt: 9 }, tasks).facts,
     ).not.toHaveProperty("resetsAt");

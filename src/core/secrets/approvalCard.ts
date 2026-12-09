@@ -283,7 +283,11 @@ export function secretApprovalBody(
   const choices = [
     choice(SECRETS_WORDS.once, words.once, "once"),
     lasting && forTask && run.kind === "program"
-      ? choice(SECRETS_WORDS.task, words.task(runner, many), "lasting")
+      ? choice(
+          SECRETS_WORDS.task,
+          run.computer ? words.taskOn(runner, many, run.computer) : words.task(runner, many),
+          "lasting",
+        )
       : "",
     !lasting
       ? ""

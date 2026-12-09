@@ -11,7 +11,7 @@ source:
   "#copy-a-value":
     "1cc54d3483dc7550"
   "#allow-a-use":
-    "fa2b398d3cc45f71"
+    "b30feafe695be6d4"
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
@@ -121,7 +121,8 @@ Depois escolha:
 - **Só desta vez** dá o segredo só para esta execução.
 - **Permitir nesta tarefa** dá o segredo para esta execução e deixa o mesmo programa, como o python3, usar o mesmo segredo de novo nessa tarefa, com quaisquer argumentos ou script.
   Isso vale até a tarefa fechar, o Infinitary reiniciar, você substituir o segredo ou clicar em **Encerrar acesso** na linha do segredo em Ajustes → Segredos.
-  Só aparece no seu computador, e nunca para um segredo configurado para perguntar toda vez.
+  Só aparece na janela do computador onde está seu imediato, e nunca para um segredo configurado para perguntar toda vez.
+  Quando o programa roda em outro computador que executa trabalho, vale só para as execuções desse programa a partir dessa tarefa nesse computador, e a linha ao lado do botão diz o nome do computador.
 - **Sempre permitir** dá o segredo para esta execução e salva esta execução exata, para qualquer tarefa: o mesmo programa, os mesmos arquivos, argumentos e pasta.
   Uma execução dentro da cópia de trabalho de uma tarefa é salva pelo lugar dela no projeto, então outra tarefa do mesmo projeto pode executá-la sem mudanças.
   Qualquer coisa diferente pergunta de novo.

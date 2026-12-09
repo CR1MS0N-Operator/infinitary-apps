@@ -10,6 +10,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -65,7 +66,6 @@ import { cardFace } from "../../design/cards/drawingFaces";
 import { LogReader, type ViewerLog } from "../../design/cards/LogReader";
 import type { ViewerDemo } from "../../design/cards/PictureViewer";
 import { CARD_MAX_HEIGHT } from "../../design/cards/ResponseCard";
-import { fixedKeys } from "../../design/core/fixedKeys";
 import { focusWithRing } from "../../design/focus";
 import {
   FRAME_WATCHDOG_INTERVAL_MS,
@@ -79,13 +79,17 @@ import { oncePressesHeard, pressesSoFar } from "../presses";
 import { firstTabbable, lastTabbable } from "../regions";
 import { foldRails, useShellLayout } from "../shellLayout";
 import {
+  type CenterView,
+  CONVERSATION_ENTRY_ID,
   cardFindable,
+  conversationShown,
+  conversationStageEntry,
   dismissalSuccessor,
   isHeldEntry,
-  LIST_LEAST,
   listLines,
   listRests,
   newCardIndex,
+  offeredViews,
   pagedIndex,
   type StackEntry,
   stackOf,
@@ -108,6 +112,7 @@ import {
 } from "./entryView";
 import { entryCrewmateWorking, entryWorking } from "./entryWorking";
 import type { StackedCardProps } from "./StackedCard";
+import { listSlides, slideList, useViewTurn, viewStageMove } from "./viewTurn";
 
 /** Depth's one move: the stack's page duration, for its scale and its fade alike. */
 const DEPTH_EASE = "opacity var(--dur-page) var(--ease-out), scale var(--dur-page) var(--ease-out)";
@@ -235,6 +240,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const minimizeAllKeys = useCommandKeys("cards.minimize-all");
   const findKeys = useCommandKeys("cards.find");
   const viewKeys = useCommandKeys("cards.view");
+  const conversationKeys = useCommandKeys("firstmate.reply");
   const finding = useCardFind((s) => s.open);
   const putEveryCardAside = useShellStore((s) => s.putEveryCardAside);
   const cards = useShellStore((s) => s.cards);
@@ -281,16 +287,24 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const closeHeldEntry = useShellStore((s) => s.closeHeldEntry);
   const shown = stackOf({ cards, heldBackCardIds, records });
   const index = Math.min(cardIndex, shown.length - 1);
-  const card = shown[index];
+  // The conversation, a view of the stage of its own (docs/renderer.md, "The
+  // center views"), is drawn as an entry of the stage while it is shown, in
+  // front of the stack's, which the pager still counts.
+  const conversation = useShellStore((s) => s.conversation);
+  const conversationOn = conversationShown({ conversation });
+  const conversationEntry = useMemo(
+    () => (conversation && conversationOn ? conversationStageEntry(conversation) : undefined),
+    [conversation, conversationOn],
+  );
+  const card = conversationEntry ?? shown[index];
   // The list view (docs/renderer.md, "The list view"): the list rests on the
   // stage, the shown entry its lit row, until a row opens in front of it.
   // The stage stays mounted under it, unseen and out of reach.
   const cardView = useShellStore((s) => s.cardView);
   const listOpen = useShellStore((s) => s.listOpen);
   const listView = cardView === "list";
-  const listing = card !== undefined && listRests({ cardView, listOpen });
-  const showList = useShellStore((s) => s.showList);
-  const setCardView = useShellStore((s) => s.setCardView);
+  const listing = card !== undefined && listRests({ cardView, listOpen, conversation });
+  const showView = useShellStore((s) => s.showView);
   const lightListRow = useShellStore((s) => s.lightListRow);
   const openListRow = useShellStore((s) => s.openListRow);
   const focusCard = useShellStore((s) => s.focusCard);
@@ -391,9 +405,14 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // Nothing is prepared behind a hidden window, and preparing marks nothing
   // read and changes no rail.
   const windowShown = useWindowShown();
-  const successor = card ? dismissalSuccessor(shown, index, unreadCardIds) : undefined;
+  // The conversation prepares no successor, nor is one: it draws its rounds as it opens.
+  const successor =
+    card && !conversationOn
+      ? dismissalSuccessor(shown, index, unreadCardIds, conversation)
+      : undefined;
   const refused = successor ? unpreparable(successor, windowShown) : null;
-  const candidate = successor && refused === null ? successor : undefined;
+  const candidate =
+    successor && refused === null && !successor.conversation ? successor : undefined;
   const candidateId = candidate?.id;
   const candidateReplies = candidate !== undefined && cardTakesReplies(candidate);
   useEffect(() => {
@@ -487,6 +506,17 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     // Keep Info populated only for this task’s tab visit; leaving it disposes the document.
     selectedTask ? `record:${selectedTask}` : null,
   );
+  // The view on the stage, and the stamped change that brought it
+  // (`ViewMove`): only the change its own action made plays its motion.
+  const viewMove = useShellStore((s) => s.viewMove);
+  const center: CenterView | null = !card
+    ? null
+    : conversationOn
+      ? "conversation"
+      : listing
+        ? "list"
+        : "stack";
+  const viewTurn = useViewTurn(center, viewMove);
   const moves = useRef(new Map<string, StageMove>());
   for (const key of moves.current.keys())
     if (key !== stage.outgoing?.key) moves.current.delete(key);
@@ -495,13 +525,14 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     outgoingEntry?.recordTaskId ?? outgoingEntry?.crewmateTaskId ?? outgoingEntry?.browserTaskId;
   const pendingMove = useRef<StageMove>({ kind: "swap" });
   pendingMove.current = outgoingEntry
-    ? pagerStageMove(
+    ? (viewStageMove(viewTurn, outgoingEntry, card) ??
+      pagerStageMove(
         outgoingEntry.id,
         shown,
         selection,
         turned.current,
         selectedTask !== undefined && selectedTask === previousTask,
-      )
+      ))
     : { kind: "swap" };
 
   // Which document each mounted slot last drew, at which width: the shown
@@ -694,6 +725,11 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     : -1;
   const departed = stage.outgoing !== null && outgoingIndex < 0;
   if (departed) departedKey.current = stage.outgoing?.key ?? null;
+  // The conversation is no entry of the stack, so it leaves as a departure,
+  // without waiting for the card it gives way to; that card then plays the
+  // view's move when it appears, as a held page does.
+  const conversationLeft = useRef(false);
+  conversationLeft.current = departed && stage.outgoing?.id === CONVERSATION_ENTRY_ID;
   // The number previews the latest selection; the unread cues describe the
   // drawing a person can still read until the stage starts its reveal.
   const heldIndex = heldPagerIndex(stage.revealed, outgoingIndex);
@@ -757,6 +793,26 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       if (revealFlight.current === opened) revealFlight.current = null;
     };
   }, [visibleKey]);
+  // A change to or from the resting list slides the list and the stage
+  // past each other; a stage coming in waits for its entry to be ready.
+  const listRef = useRef<HTMLDivElement>(null);
+  const sliding = listSlides(viewTurn);
+  const listSlide = useRef<{ id: number; reveal: () => void } | null>(null);
+  const viewTurnId = viewTurn?.id;
+  // One slide per change of view, whatever else draws meanwhile.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: keyed on the change's id
+  useLayoutEffect(() => {
+    if (!viewTurn || !listSlides(viewTurn)) return;
+    const played = slideList(viewTurn, listRef.current, shellRef.current);
+    listSlide.current = { id: viewTurn.id, reveal: played.reveal };
+    return () => {
+      played.stop();
+      if (listSlide.current?.id === viewTurn.id) listSlide.current = null;
+    };
+  }, [viewTurnId]);
+  useLayoutEffect(() => {
+    if (stage.revealed && viewTurnId !== undefined) listSlide.current?.reveal();
+  }, [stage.revealed, viewTurnId]);
   const emptied = !card && stage.outgoing ? stage.outgoing.key : null;
   const emptiedRef = useRef(onEmptied);
   emptiedRef.current = onEmptied;
@@ -784,7 +840,13 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     }
     const move = moves.current.get(key) ?? pendingMove.current;
     moves.current.set(key, move);
-    const comes = leaving && !incomingReady.current ? incomingHeld.current : null;
+    const comes =
+      leaving && !incomingReady.current
+        ? (incomingHeld.current ??
+          (conversationLeft.current && (move.kind === "page" || move.kind === "depth")
+            ? (shownSlot.current ?? null)
+            : null))
+        : null;
     const opened = cardId ?? null;
     if (comes) {
       forward.current = { key: comes, move };
@@ -1066,6 +1128,11 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const page = (dir: 1 | -1) => {
     // The resting list's arrows light the next row, and open nothing.
     if (listing) return lightListRow(pagedIndex(index, shown.length, dir));
+    // From the conversation an arrow steps to the stack, at the entry it held.
+    if (conversationOn) {
+      turned.current = null;
+      return dir === 1 ? nextCard() : prevCard();
+    }
     const to = shown[pagedIndex(index, shown.length, dir)]?.id;
     turned.current = to ? { to, dir } : null;
     if (dir === 1) nextCard();
@@ -1180,24 +1247,34 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
         .filter((entry) => entryCrewmateWorking(entry, crewActivity))
         .map((entry) => entry.id)
     : [];
-  // The switch beside the pager, named for where a press goes. It shows
-  // wherever the pager does, and on an entry open in front of the list.
-  // With one entry waiting both views show it open, and the switch hides with the pager.
+  // The switch beside the pager (design skill CardStack, "The view
+  // switch"): a segment per view the stage offers, the one on it lit. The
+  // list's and the stack's segment name ⇧⌘U's key where it goes, and the
+  // conversation's the key that opens it.
   const viewSwitch: CardViewSwitch | undefined =
-    !card || shown.length < LIST_LEAST
-      ? undefined
-      : listing
-        ? { to: "stack", onPress: () => setCardView("stack"), keys: viewKeys }
-        : listView
-          ? { to: "back", onPress: showList, keys: fixedKeys("Escape") }
-          : { to: "list", onPress: () => setCardView("list"), keys: viewKeys };
+    card && center
+      ? {
+          current: center,
+          views: offeredViews({ cards, heldBackCardIds, records }).map((to) => ({
+            view: to,
+            onPress: () => showView(to),
+            keys:
+              to === "conversation"
+                ? conversationKeys
+                : to === (listView ? "stack" : "list")
+                  ? viewKeys
+                  : undefined,
+          })),
+        }
+      : undefined;
   // Depth (design skill CardStack, "The list view"): the stage steps back
   // behind the resting list with the stack's own scale and fade, held where
   // it was so the card comes forward from the same place. Durations at zero
-  // make each move a cut; nothing waits for one.
+  // make each move a cut; nothing waits for one. A slide to or from the list
+  // (`slideList`) moves both itself, so neither eases into its place.
   const depth = (back: boolean, width: CSSProperties["width"], cut = false): CSSProperties =>
-    back && cut
-      ? { ...depth(true, width), transition: "none" }
+    cut
+      ? { ...depth(back, width), transition: "none" }
       : back
         ? {
             position: "absolute",
@@ -1279,10 +1356,10 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           nextKeys={nextKeys}
           newKeys={newKeys}
           viewSwitch={viewSwitch}
-          listing={listing}
+          listing={listing || conversationOn}
         >
           {lines && card && (
-            <div style={depth(!listing, listWidth)}>
+            <div ref={listRef} data-card-list-stage="" style={depth(!listing, listWidth, sliding)}>
               <CardList
                 entries={lines.entries}
                 aside={lines.aside}
@@ -1312,7 +1389,15 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             aria-hidden={listing ? true : undefined}
             onPointerDownCapture={presentation.pressGeometry}
             onFocusCapture={presentation.cancelGeometry}
-            style={lines ? depth(listing, layerView.width, cardId !== frontId.current) : undefined}
+            style={
+              lines
+                ? depth(
+                    listing,
+                    layerView.width,
+                    sliding || (listing && cardId !== frontId.current),
+                  )
+                : undefined
+            }
           >
             {slotRoles(stage).map(({ id, key, role }) => {
               const held =
@@ -1374,8 +1459,11 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
                       peeks through exactly the same opacity and lifetime. */}
                   <CardPeeks
                     count={shown.length}
-                    // A card opened from the list stands alone in front of it.
-                    style={maximized || listView ? { display: "none" } : undefined}
+                    // A card opened from the list stands alone in front of
+                    // it, and the conversation is no entry of the stack.
+                    style={
+                      maximized || listView || entry.conversation ? { display: "none" } : undefined
+                    }
                   />
                   {/* Always provided, so a prepared entry promoted in place keeps its tree. */}
                   <CardSizeContext.Provider

@@ -16,6 +16,8 @@ import {
   type LoadSnapshot,
   loadDemandSchema,
   loadOrders,
+  loadPriority,
+  NORMAL_PRIORITY,
 } from "@shared/load";
 import {
   RESOURCE_MAX_AGE_MS,
@@ -71,7 +73,10 @@ const MIB = 1024 ** 2;
  * How long a run that fits may start ahead of a bigger run first in line,
  * counted from when that run became first (INF-9271, the captain's 5 minutes).
  * After it nothing passes, so the bigger run waits at most this plus the
- * passing runs' lengths. In memory only: a restart never restarts a window.
+ * passing runs' lengths. Only a run of the first run's own priority passes it
+ * (INF-10591, the captain's "only runs of its own priority pass it"); a first
+ * run a more urgent arrival put back keeps the window time it used. In memory
+ * only: a restart never restarts a window.
  */
 export const PASSING_WINDOW_MS = 5 * 60_000;
 /**
@@ -116,6 +121,8 @@ export type LoadJournalEntry = {
   pressure?: string;
   running?: number;
   ahead?: number;
+  /** The run's task priority when it is not normal (2): 0 urgent, 1 high, 3 low. */
+  priority?: number;
   /** A passing admission: the hold first in line that it started ahead of. */
   passed?: string;
   residentBytes?: number;
@@ -261,7 +268,7 @@ export class LoadLine {
   /**
    * Places of waiting runs that left because their group or caller ended, until
    * `until` on this host lifetime's clock: their join time, and their passing
-   * window's start when they were first in line.
+   * window's start when they had been first in line.
    */
   private kept: {
     taskId: string;
@@ -287,8 +294,23 @@ export class LoadLine {
   /** Holds their task is cancelling: whichever pass sees the group end first, it keeps no place. */
   private readonly cancelling = new Set<string>();
   private blocked: string | undefined;
-  /** The run first in line and when it became first, on this host lifetime's monotonic clock. */
+  /**
+   * The run first in line and when its passing window started, on this host
+   * lifetime's monotonic clock: when it became first, less the window time it
+   * used before a more urgent run put it back.
+   */
   private front: { id: string; since: number } | undefined;
+  /**
+   * Window time used by waiting runs that were first in line and are no longer,
+   * because a more urgent run joined ahead of them or their priority fell.
+   * Infinity is a window already over, as a restart leaves one.
+   */
+  private readonly used = new Map<string, number>();
+  /**
+   * The waiting runs this line restored from its saved holds, in saved order,
+   * until its priorities are known: the runs that could have been first in line.
+   */
+  private restored: readonly { id: string; taskId: string }[] | undefined;
   /** What the line had to give when it last compared the run first in line and it did not fit. */
   private room: { id: string; free: LoadDemand } | undefined;
   private failure: unknown;
@@ -313,6 +335,11 @@ export class LoadLine {
        */
       jobs?: LoadJobs;
       overridden?: (taskId: string) => boolean;
+      /**
+       * The task's priority, 0 urgent to 3 low, read on every pass: waiting runs
+       * start by it, then by join time. Unknown, or anything but 0 to 3, is normal (2).
+       */
+      priority?: (taskId: string) => number | undefined;
       /**
        * Whether the task's move off this computer waits for a safe pause: its
        * waiting runs leave the line and its claims are refused, so the command
@@ -357,10 +384,44 @@ export class LoadLine {
         this.held = dated;
       }
     }
-    const first = this.held.find((held) => held.state === "waiting");
-    // Its window may already have passed before the restart; it gets no new one.
-    if (first) this.front = { id: first.id, since: -Infinity };
+    this.restored = this.held
+      .filter((held) => held.state === "waiting")
+      .map((held) => ({ id: held.id, taskId: held.taskId }));
+    this.spendRestoredWindows();
     this.watch();
+  }
+
+  /**
+   * The priorities this line reads are now its home's: a computer that runs work
+   * ranks every run as normal until its home's first order names them, so the
+   * restart rule runs again with the priorities it names, once.
+   */
+  prioritiesArrived(): void {
+    if (!this.restored) return;
+    this.spendRestoredWindows();
+    this.restored = undefined;
+  }
+
+  /**
+   * Any run that could have been first in line before the restart, the first
+   * restored waiting run of each priority, may already have used its window;
+   * none gets a new one. Each is picked among every restored run, including
+   * those that started or left since, so a run that only became first after
+   * the restart keeps the window it has.
+   */
+  private spendRestoredWindows(): void {
+    const levels = new Set<number>();
+    for (const { id, taskId } of this.restored ?? []) {
+      const level = this.priorityOf(taskId);
+      if (levels.has(level)) continue;
+      levels.add(level);
+      const held = this.held.find((other) => other.id === id);
+      if (held?.state !== "waiting") continue;
+      // markFront keeps the front's window as now less its start, so the front's start moves instead.
+      if (this.front?.id === held.id) this.front = { id: held.id, since: -Infinity };
+      else this.used.set(held.id, Infinity);
+    }
+    this.markFront();
   }
 
   get active(): boolean {
@@ -509,13 +570,19 @@ export class LoadLine {
 
   snapshot(): LoadSnapshot {
     this.check();
-    let waiting = 0;
     const wall = this.wallNow();
     // A wall clock set back reads as no wait yet, never a negative one.
     const elapsed = (at: number) => Math.max(0, Math.floor(wall - at));
     const age = (held: Held) => (held.joined === undefined ? {} : { ageMs: elapsed(held.joined) });
     const unavailable = this.capacity();
     const memory = this.observation()?.value.memory;
+    const priorities = this.priorities();
+    const order = this.ordered(priorities);
+    const place = new Map(order.map((held, index) => [held.id, index]));
+    const level = (held: Held) => {
+      const priority = priorities.get(held.taskId) ?? NORMAL_PRIORITY;
+      return priority === NORMAL_PRIORITY ? {} : { priority };
+    };
     return {
       runs: this.held.map((held): LoadRun => {
         if (held.state === "running") {
@@ -525,6 +592,7 @@ export class LoadLine {
             demand: held.demand,
             state: held.state,
             ahead: 0,
+            ...level(held),
             ...age(held),
             ...(held.admitted === undefined ? {} : { runningMs: elapsed(held.admitted) }),
           };
@@ -536,17 +604,18 @@ export class LoadLine {
             taskId: held.taskId,
             demand: held.demand,
             state: held.state,
-            ahead: waiting,
+            ahead: order.filter((other) => this.ranksBefore(other, held, priorities)).length,
+            ...level(held),
             reason: "unavailable",
             ...age(held),
           };
-        const ahead = waiting++;
+        const ahead = place.get(held.id) ?? 0;
         const reason =
           memory && pressureBlocksAdmission(memory)
             ? "pressure"
             : unavailable === null
               ? "unavailable"
-              : waiting > 1
+              : ahead > 0
                 ? "line"
                 : "capacity";
         return {
@@ -555,6 +624,7 @@ export class LoadLine {
           demand: held.demand,
           state: held.state,
           ahead,
+          ...level(held),
           reason,
           ...(reason === "capacity" && this.room?.id === held.id ? { free: this.room.free } : {}),
           ...age(held),
@@ -783,21 +853,22 @@ export class LoadLine {
                 other.joined !== undefined &&
                 other.joined > (place.joined ?? 0),
             );
-      this.commit(at < 0 ? [...others, held] : others.toSpliced(at, 0, held));
       // Its passing window goes on from where it stopped, never starting again.
-      if (
-        place?.since !== undefined &&
-        this.held.find((held) => held.state === "waiting")?.id === held.id
-      )
-        this.front = { id: held.id, since: place.since };
+      if (place?.since !== undefined) this.used.set(held.id, this.now() - place.since);
+      this.commit(at < 0 ? [...others, held] : others.toSpliced(at, 0, held));
+      const priority = this.priorityOf(taskId);
       this.journal({
         event: "wait",
         taskId,
         hold: held.id,
         demand,
-        ahead: this.held
-          .slice(0, this.held.indexOf(held))
-          .filter((other) => other.state === "waiting").length,
+        ...(priority === NORMAL_PRIORITY ? {} : { priority }),
+        ahead: this.held.filter(
+          (other) =>
+            other.state === "waiting" &&
+            !this.uncollected.has(other.id) &&
+            this.ranksBefore(other, held),
+        ).length,
         // i18n-exempt: a journal line for reading later, never shown in the window
         ...(place ? { why: "it took back the place its earlier wait kept" } : {}),
       });
@@ -1118,14 +1189,18 @@ export class LoadLine {
     let room: { id: string; free: LoadDemand } | undefined;
     const entries: Omit<LoadJournalEntry, "at">[] = [];
     const pressure = this.observation()?.value.memory.memoryPressure;
+    const priorities = this.priorities();
+    let frontPriority = NORMAL_PRIORITY;
     const compared = (): LoadDemand | null =>
       remaining === null
         ? null
         : running === 0
           ? { cpu: round(remaining.cpu), memoryBytes: installed }
           : { cpu: round(remaining.cpu), memoryBytes: Math.floor(remaining.memoryBytes) };
-    const next = this.held.map((held): Held => {
-      if (held.state === "running" || this.uncollected.has(held.id)) return held;
+    const started = new Map<string, number>();
+    // Most urgent first, then in the order they joined; a running run is never in this order.
+    for (const held of this.ordered(priorities)) {
+      const priority = priorities.get(held.taskId) ?? NORMAL_PRIORITY;
       const overridden = this.options.overridden?.(held.taskId) === true;
       const measured =
         remaining !== null &&
@@ -1133,10 +1208,11 @@ export class LoadLine {
         held.demand.cpu <= remaining.cpu &&
         held.demand.memoryBytes <= remaining.memoryBytes;
       // Behind a blocked front only measured room counts: the lone-run rule is the front's.
+      // Only a run of the front's own priority passes it; a less urgent one never does.
       const fits =
         remaining !== null &&
         (front !== undefined
-          ? frontPassing && measured
+          ? frontPassing && measured && priority === frontPriority
           : running === 0
             ? held.demand.memoryBytes <= installed
             : measured);
@@ -1144,6 +1220,7 @@ export class LoadLine {
         taskId: held.taskId,
         hold: held.id,
         demand: held.demand,
+        ...(priority === NORMAL_PRIORITY ? {} : { priority }),
         capacity: compared(),
         ...(pressure ? { pressure } : {}),
         running,
@@ -1151,8 +1228,13 @@ export class LoadLine {
       if (!overridden && !fits) {
         if (front === undefined) {
           front = held.id;
+          frontPriority = priority;
+          // A run that becomes first in this pass, because the first started, has the
+          // window time it used before a more urgent run put it back, or none.
           frontPassing =
-            this.front?.id === held.id ? this.now() - this.front.since < PASSING_WINDOW_MS : true;
+            this.front?.id === held.id
+              ? this.now() - this.front.since < PASSING_WINDOW_MS
+              : (this.used.get(held.id) ?? 0) < PASSING_WINDOW_MS;
           const passingRule: "window" | "closed" = frontPassing ? "window" : "closed";
           // Uncovered startup charges can push the room below zero; none is free then.
           if (entry.capacity)
@@ -1172,7 +1254,7 @@ export class LoadLine {
               ...(entry.capacity !== null ? { passing: passingRule } : {}),
             });
         }
-        return held;
+        continue;
       }
       entries.push({
         ...entry,
@@ -1185,9 +1267,14 @@ export class LoadLine {
         remaining.memoryBytes -= held.demand.memoryBytes;
       }
       running++;
-      return { ...held, state: "running", admitted: this.wallNow() };
-    });
-    this.commit(next);
+      started.set(held.id, this.wallNow());
+    }
+    this.commit(
+      this.held.map((held): Held => {
+        const admitted = started.get(held.id);
+        return admitted === undefined ? held : { ...held, state: "running", admitted };
+      }),
+    );
     const now = this.now();
     for (const held of this.held) {
       if (held.state !== "running") continue;
@@ -1243,13 +1330,61 @@ export class LoadLine {
     }
   }
 
-  /** A run that became first in line starts its passing window now. */
+  /**
+   * A run that became first in line starts its passing window now, less any
+   * window time it used before a more urgent run put it back; a first run put
+   * back keeps the time it used until it is first again, starts or leaves.
+   */
   private markFront(): void {
-    const first = this.held.find(
-      (held) => held.state === "waiting" && !this.uncollected.has(held.id),
-    );
+    const order = this.ordered();
+    const waiting = new Set(order.map((held) => held.id));
+    for (const id of this.used.keys()) if (!waiting.has(id)) this.used.delete(id);
+    const first = order[0];
     if (first?.id === this.front?.id) return;
-    this.front = first ? { id: first.id, since: this.now() } : undefined;
+    const now = this.now();
+    if (this.front && waiting.has(this.front.id))
+      this.used.set(this.front.id, now - this.front.since);
+    if (!first) {
+      this.front = undefined;
+      return;
+    }
+    this.front = { id: first.id, since: now - (this.used.get(first.id) ?? 0) };
+    this.used.delete(first.id);
+  }
+
+  /** Each held task's priority, read once for one pass. */
+  private priorities(): Map<string, number> {
+    const priorities = new Map<string, number>();
+    for (const held of this.held)
+      if (!priorities.has(held.taskId)) priorities.set(held.taskId, this.priorityOf(held.taskId));
+    return priorities;
+  }
+
+  private priorityOf(taskId: string): number {
+    return loadPriority(this.options.priority?.(taskId));
+  }
+
+  /**
+   * The waiting runs in line, in the order they may start: most urgent first,
+   * then in their saved order, which is the order they joined.
+   */
+  private ordered(priorities = this.priorities()): Held[] {
+    return this.held
+      .filter((held) => held.state === "waiting" && !this.uncollected.has(held.id))
+      .map((held, index) => ({
+        held,
+        index,
+        priority: priorities.get(held.taskId) ?? NORMAL_PRIORITY,
+      }))
+      .sort((a, b) => a.priority - b.priority || a.index - b.index)
+      .map(({ held }) => held);
+  }
+
+  /** Whether `a` starts ahead of `b`: more urgent, or as urgent and saved earlier. */
+  private ranksBefore(a: Held, b: Held, priorities = this.priorities()): boolean {
+    const first = priorities.get(a.taskId) ?? this.priorityOf(a.taskId);
+    const second = priorities.get(b.taskId) ?? this.priorityOf(b.taskId);
+    return first < second || (first === second && this.held.indexOf(a) < this.held.indexOf(b));
   }
 
   /**
@@ -1277,14 +1412,22 @@ export class LoadLine {
       this.exited.delete(held.id);
       this.journaledExits.delete(held.id);
       this.baselines.delete(held.id);
-      if (keep && held.state === "waiting" && !this.cancelling.has(held.id))
+      if (keep && held.state === "waiting" && !this.cancelling.has(held.id)) {
+        const usedBefore = this.used.get(held.id);
+        const since =
+          this.front?.id === held.id
+            ? this.front.since
+            : usedBefore === undefined
+              ? undefined
+              : now - usedBefore;
         this.kept.push({
           taskId: held.taskId,
           demand: held.demand,
           ...(held.joined === undefined ? {} : { joined: held.joined }),
-          ...(this.front?.id === held.id ? { since: this.front.since } : {}),
+          ...(since === undefined ? {} : { since }),
           until: this.now() + KEPT_PLACE_MS,
         });
+      }
       this.journal({
         event: "release",
         taskId: held.taskId,
@@ -1407,19 +1550,21 @@ export function loadWaitWords(): string {
 }
 
 /**
- * The line of a computer that runs work, which keeps the overrides and moving
- * tasks its home sent in the last `inf:computer:load` order and answers that
+ * The line of a computer that runs work, which keeps the overrides, moving
+ * tasks and task priorities its home sent in the last `inf:computer:load` order and answers that
  * order with its line facts (src/core/helper/run.ts).
  */
 export function workLoadLine(
-  options: Omit<ConstructorParameters<typeof LoadLine>[0], "overridden" | "moving">,
+  options: Omit<ConstructorParameters<typeof LoadLine>[0], "overridden" | "moving" | "priority">,
 ): { line: LoadLine; answer: (args: unknown) => LoadSnapshot } {
   let overrides = new Set<string>();
   let moving = new Set<string>();
+  let priorities = new Map<string, number>();
   const line = new LoadLine({
     ...options,
     overridden: (taskId) => overrides.has(taskId),
     moving: (taskId) => moving.has(taskId),
+    priority: (taskId) => priorities.get(taskId),
   });
   return {
     line,
@@ -1428,6 +1573,9 @@ export function workLoadLine(
       overrides = new Set(request.overrides);
       // A home without the moving list sends none: nothing moves off here for it.
       moving = new Set(request.moving);
+      // A home without priorities sends none: every task here reads as normal.
+      priorities = new Map(Object.entries(request.priorities ?? {}));
+      line.prioritiesArrived();
       line.reconsider();
       return line.snapshot();
     },

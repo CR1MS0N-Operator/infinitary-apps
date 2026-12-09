@@ -45196,6 +45196,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `download, picture, image, file, pdf, video, viewer`;
   }
+  function commandViewsLeft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار العرض على اليسار`;
+      case "de":
+        return `Die Ansicht links zeigen`;
+      case "es":
+        return `Mostrar la vista de la izquierda`;
+      case "fr":
+        return `Afficher la vue de gauche`;
+      case "ja":
+        return `左の表示に切り替える`;
+      case "ko":
+        return `왼쪽 보기 표시`;
+      case "pt-BR":
+        return `Mostrar a visualização à esquerda`;
+      case "ru":
+        return `Показать вид слева`;
+      case "vi":
+        return `Hiện chế độ xem bên trái`;
+      case "zh-Hans":
+        return `显示左侧的视图`;
+      case "zh-Hant":
+        return `顯示左側的檢視`;
+      case "en-XA":
+        return `[Šĥöŵ ţĥé ṽîéŵ öñ ţĥé ļéƒţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show the view on the left‬`;
+    }
+    return `Show the view on the left`;
+  }
+  function commandViewsLeftWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قائمة, كومة, محادثة, عرض, يسار`;
+      case "de":
+        return `Liste, Stapel, Unterhaltung, Ansicht, links`;
+      case "es":
+        return `lista, pila, conversación, vista, izquierda`;
+      case "fr":
+        return `liste, pile, conversation, vue, gauche`;
+      case "ja":
+        return `リスト, スタック, 会話, 表示, 左`;
+      case "ko":
+        return `목록, 스택, 대화, 보기, 왼쪽`;
+      case "pt-BR":
+        return `lista, pilha, conversa, visualização, esquerda`;
+      case "ru":
+        return `список, стопка, разговор, вид, слева`;
+      case "vi":
+        return `danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, trái`;
+      case "zh-Hans":
+        return `列表, 卡片堆, 对话, 视图, 左`;
+      case "zh-Hant":
+        return `清單, 卡片堆, 對話, 檢視, 左`;
+      case "en-XA":
+        return `[ļîšţ, šţáçķ, çöñṽéŕšáţîöñ, ṽîéŵ, ļéƒţ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮list, stack, conversation, view, left‬`;
+    }
+    return `list, stack, conversation, view, left`;
+  }
+  function commandViewsRight() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار العرض على اليمين`;
+      case "de":
+        return `Die Ansicht rechts zeigen`;
+      case "es":
+        return `Mostrar la vista de la derecha`;
+      case "fr":
+        return `Afficher la vue de droite`;
+      case "ja":
+        return `右の表示に切り替える`;
+      case "ko":
+        return `오른쪽 보기 표시`;
+      case "pt-BR":
+        return `Mostrar a visualização à direita`;
+      case "ru":
+        return `Показать вид справа`;
+      case "vi":
+        return `Hiện chế độ xem bên phải`;
+      case "zh-Hans":
+        return `显示右侧的视图`;
+      case "zh-Hant":
+        return `顯示右側的檢視`;
+      case "en-XA":
+        return `[Šĥöŵ ţĥé ṽîéŵ öñ ţĥé ŕîĝĥţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show the view on the right‬`;
+    }
+    return `Show the view on the right`;
+  }
+  function commandViewsRightWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قائمة, كومة, محادثة, عرض, يمين`;
+      case "de":
+        return `Liste, Stapel, Unterhaltung, Ansicht, rechts`;
+      case "es":
+        return `lista, pila, conversación, vista, derecha`;
+      case "fr":
+        return `liste, pile, conversation, vue, droite`;
+      case "ja":
+        return `リスト, スタック, 会話, 表示, 右`;
+      case "ko":
+        return `목록, 스택, 대화, 보기, 오른쪽`;
+      case "pt-BR":
+        return `lista, pilha, conversa, visualização, direita`;
+      case "ru":
+        return `список, стопка, разговор, вид, справа`;
+      case "vi":
+        return `danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, phải`;
+      case "zh-Hans":
+        return `列表, 卡片堆, 对话, 视图, 右`;
+      case "zh-Hant":
+        return `清單, 卡片堆, 對話, 檢視, 右`;
+      case "en-XA":
+        return `[ļîšţ, šţáçķ, çöñṽéŕšáţîöñ, ṽîéŵ, ŕîĝĥţ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮list, stack, conversation, view, right‬`;
+    }
+    return `list, stack, conversation, view, right`;
+  }
   function commandWhatsNewShow() {
     switch (currentLanguage()) {
       case "ar":
@@ -95989,6 +96113,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${program2} with these secrets, running any script`;
   }
+  function secretsApprovalTaskManyOn(input2) {
+    const computer = input2.computer;
+    const program2 = input2.program;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${program2} على ${computer} مع هذه الأسرار، مهما كان البرنامج النصي`;
+      case "de":
+        return `${program2} auf ${computer} mit diesen Geheimnissen, mit jedem Skript`;
+      case "es":
+        return `${program2} en ${computer} con estos secretos, con cualquier script`;
+      case "fr":
+        return `${program2} sur ${computer} avec ces secrets, quel que soit le script`;
+      case "ja":
+        return `${computer} でこれらのシークレットを使う ${program2}。どのスクリプトでも`;
+      case "ko":
+        return `${computer}에서 이 비밀 정보들을 쓰는 ${program2}, 어떤 스크립트든`;
+      case "pt-BR":
+        return `${program2} em ${computer} com estes segredos, rodando qualquer script`;
+      case "ru":
+        return `Программа ${program2} на компьютере ${computer} с этими секретами, выполняющая любой скрипт`;
+      case "vi":
+        return `${program2} trên ${computer} cùng các bí mật này, chạy bất kỳ tập lệnh nào`;
+      case "zh-Hans":
+        return `${computer} 上使用这些机密的 ${program2}，可运行任何脚本`;
+      case "zh-Hant":
+        return `${computer} 上使用這些機密的 ${program2}，可執行任何指令碼`;
+      case "en-XA":
+        return `[${program2} öñ ${computer} ŵîţĥ ţĥéšé šéçŕéţš, ŕûññîñĝ áñý šçŕîþţ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${program2}‮ on ‬${computer}‮ with these secrets, running any script‬`;
+    }
+    return `${program2} on ${computer} with these secrets, running any script`;
+  }
   function secretsApprovalTaskOne(input2) {
     const program2 = input2.program;
     switch (currentLanguage()) {
@@ -96020,6 +96177,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${program2}‮ with this secret, running any script‬`;
     }
     return `${program2} with this secret, running any script`;
+  }
+  function secretsApprovalTaskOneOn(input2) {
+    const computer = input2.computer;
+    const program2 = input2.program;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${program2} على ${computer} مع هذا السر، مهما كان البرنامج النصي`;
+      case "de":
+        return `${program2} auf ${computer} mit diesem Geheimnis, mit jedem Skript`;
+      case "es":
+        return `${program2} en ${computer} con este secreto, con cualquier script`;
+      case "fr":
+        return `${program2} sur ${computer} avec ce secret, quel que soit le script`;
+      case "ja":
+        return `${computer} でこのシークレットを使う ${program2}。どのスクリプトでも`;
+      case "ko":
+        return `${computer}에서 이 비밀 정보를 쓰는 ${program2}, 어떤 스크립트든`;
+      case "pt-BR":
+        return `${program2} em ${computer} com este segredo, rodando qualquer script`;
+      case "ru":
+        return `Программа ${program2} на компьютере ${computer} с этим секретом, выполняющая любой скрипт`;
+      case "vi":
+        return `${program2} trên ${computer} cùng bí mật này, chạy bất kỳ tập lệnh nào`;
+      case "zh-Hans":
+        return `${computer} 上使用此机密的 ${program2}，可运行任何脚本`;
+      case "zh-Hant":
+        return `${computer} 上使用此機密的 ${program2}，可執行任何指令碼`;
+      case "en-XA":
+        return `[${program2} öñ ${computer} ŵîţĥ ţĥîš šéçŕéţ, ŕûññîñĝ áñý šçŕîþţ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${program2}‮ on ‬${computer}‮ with this secret, running any script‬`;
+    }
+    return `${program2} on ${computer} with this secret, running any script`;
   }
   function secretsApprovalTitleApp(input2) {
     const secrets = input2.secrets;
@@ -129367,6 +129557,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Keyboard`;
   }
+  function settingsKeyboardJobSwitchesWorkspaces() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبدّل مساحات العمل`;
+      case "de":
+        return `wechselt den Arbeitsbereich`;
+      case "es":
+        return `cambia de espacio de trabajo`;
+      case "fr":
+        return `change d’espace de travail`;
+      case "ja":
+        return `ワークスペースを切り替えます`;
+      case "ko":
+        return `작업 공간을 전환합니다`;
+      case "pt-BR":
+        return `alterna entre áreas de trabalho`;
+      case "ru":
+        return `переключает рабочие столы`;
+      case "vi":
+        return `chuyển không gian làm việc`;
+      case "zh-Hans":
+        return `切换工作区`;
+      case "zh-Hant":
+        return `切換工作區`;
+      case "en-XA":
+        return `[šŵîţçĥéš ŵöŕķšþáçéš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮switches workspaces‬`;
+    }
+    return `switches workspaces`;
+  }
   function settingsKeyboardNoKey() {
     switch (currentLanguage()) {
       case "ar":
@@ -146857,6 +147078,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Allowed for its task`;
   }
+  function settingsSecretsAllowedForItsTaskOn(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسموح لمهمته على ${computer}`;
+      case "de":
+        return `Für ihre Aufgabe auf ${computer} erlaubt`;
+      case "es":
+        return `Permitido para su tarea en ${computer}`;
+      case "fr":
+        return `Autorisé pour sa tâche sur ${computer}`;
+      case "ja":
+        return `${computer} でそのタスクに許可済み`;
+      case "ko":
+        return `${computer}에서 해당 작업에 허용됨`;
+      case "pt-BR":
+        return `Permitido para a tarefa em ${computer}`;
+      case "ru":
+        return `Разрешено для своей задачи на компьютере ${computer}`;
+      case "vi":
+        return `Được cho phép cho tác vụ của nó trên ${computer}`;
+      case "zh-Hans":
+        return `已在 ${computer} 上为其任务允许`;
+      case "zh-Hant":
+        return `已在 ${computer} 上為其任務允許`;
+      case "en-XA":
+        return `[Åļļöŵéð ƒöŕ îţš ţášķ öñ ${computer} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allowed for its task on ‬${computer}`;
+    }
+    return `Allowed for its task on ${computer}`;
+  }
   function settingsSecretsAllowedForTaskRow(input2) {
     const program2 = input2.program;
     const task = input2.task;
@@ -146889,6 +147142,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${program2}‮ may use it for “‬${task}‮”‬`;
     }
     return `${program2} may use it for “${task}”`;
+  }
+  function settingsSecretsAllowedForTaskRowOn(input2) {
+    const computer = input2.computer;
+    const program2 = input2.program;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لـ ${program2} على ${computer} استخدامه في «${task}»`;
+      case "de":
+        return `${program2} auf ${computer} darf es für „${task}“ nutzen`;
+      case "es":
+        return `${program2} en ${computer} puede usarlo para «${task}»`;
+      case "fr":
+        return `${program2} sur ${computer} peut l’utiliser pour « ${task} »`;
+      case "ja":
+        return `${computer} の ${program2} は「${task}」で使えます`;
+      case "ko":
+        return `${computer}의 ${program2}이(가) “${task}”에 사용할 수 있어요`;
+      case "pt-BR":
+        return `${program2} em ${computer} pode usá-lo em “${task}”`;
+      case "ru":
+        return `${program2} на компьютере ${computer} может использовать его для задачи «${task}»`;
+      case "vi":
+        return `${program2} trên ${computer} có thể dùng mục này cho “${task}”`;
+      case "zh-Hans":
+        return `${computer} 上的 ${program2} 可在“${task}”中使用`;
+      case "zh-Hant":
+        return `${computer} 上的 ${program2} 可在「${task}」中使用`;
+      case "en-XA":
+        return `[${program2} öñ ${computer} ɱáý ûšé îţ ƒöŕ “${task}” ~~~~~~~~]`;
+      case "ar-XB":
+        return `${program2}‮ on ‬${computer}‮ may use it for “‬${task}‮”‬`;
+    }
+    return `${program2} on ${computer} may use it for “${task}”`;
   }
   function settingsSecretsBackupNote() {
     switch (currentLanguage()) {
@@ -177993,37 +178280,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} put aside`;
     }
   }
-  function uiCardListBack() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `العودة إلى القائمة`;
-      case "de":
-        return `Zurück zur Liste`;
-      case "es":
-        return `Volver a la lista`;
-      case "fr":
-        return `Revenir à la liste`;
-      case "ja":
-        return `リストに戻る`;
-      case "ko":
-        return `목록으로 돌아가기`;
-      case "pt-BR":
-        return `Voltar à lista`;
-      case "ru":
-        return `Назад к списку`;
-      case "vi":
-        return `Quay lại danh sách`;
-      case "zh-Hans":
-        return `返回列表`;
-      case "zh-Hant":
-        return `返回清單`;
-      case "en-XA":
-        return `[Ɓáçķ ţö ļîšţ ~~~~]`;
-      case "ar-XB":
-        return `‮Back to list‬`;
-    }
-    return `Back to list`;
-  }
   function uiCardListCount(input2) {
     const count = formatNumber(input2.count);
     switch (currentLanguage()) {
@@ -178708,6 +178964,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Task record‬`;
     }
     return `Task record`;
+  }
+  function uiCardViews() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طرق العرض`;
+      case "de":
+        return `Ansichten`;
+      case "es":
+        return `Vistas`;
+      case "fr":
+        return `Vues`;
+      case "ja":
+        return `表示`;
+      case "ko":
+        return `보기`;
+      case "pt-BR":
+        return `Visualizações`;
+      case "ru":
+        return `Виды`;
+      case "vi":
+        return `Chế độ xem`;
+      case "zh-Hans":
+        return `视图`;
+      case "zh-Hant":
+        return `檢視`;
+      case "en-XA":
+        return `[Ṽîéŵš ~~]`;
+      case "ar-XB":
+        return `‮Views‬`;
+    }
+    return `Views`;
   }
   function uiConsentNotNow() {
     switch (currentLanguage()) {
@@ -181203,6 +181490,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `· ${count} skipped`;
     }
   }
+  function uiTaskFactsPriority() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأولوية`;
+      case "de":
+        return `Priorität`;
+      case "es":
+        return `Prioridad`;
+      case "fr":
+        return `Priorité`;
+      case "ja":
+        return `優先度`;
+      case "ko":
+        return `우선순위`;
+      case "pt-BR":
+        return `Prioridade`;
+      case "ru":
+        return `Приоритет`;
+      case "vi":
+        return `Mức ưu tiên`;
+      case "zh-Hans":
+        return `优先级`;
+      case "zh-Hant":
+        return `優先順序`;
+      case "en-XA":
+        return `[Þŕîöŕîţý ~~~]`;
+      case "ar-XB":
+        return `‮Priority‬`;
+    }
+    return `Priority`;
+  }
   function uiTaskFactsProgress() {
     switch (currentLanguage()) {
       case "ar":
@@ -181580,6 +181898,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Task`;
   }
+  function uiTaskPriorityHigh() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عالية`;
+      case "de":
+        return `Hoch`;
+      case "es":
+        return `Alta`;
+      case "fr":
+        return `Haute`;
+      case "ja":
+        return `高`;
+      case "ko":
+        return `높음`;
+      case "pt-BR":
+        return `Alta`;
+      case "ru":
+        return `Высокий`;
+      case "vi":
+        return `Cao`;
+      case "zh-Hans":
+        return `高`;
+      case "zh-Hant":
+        return `高`;
+      case "en-XA":
+        return `[Ĥîĝĥ ~~]`;
+      case "ar-XB":
+        return `‮High‬`;
+    }
+    return `High`;
+  }
+  function uiTaskPriorityLow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `منخفضة`;
+      case "de":
+        return `Niedrig`;
+      case "es":
+        return `Baja`;
+      case "fr":
+        return `Basse`;
+      case "ja":
+        return `低`;
+      case "ko":
+        return `낮음`;
+      case "pt-BR":
+        return `Baixa`;
+      case "ru":
+        return `Низкий`;
+      case "vi":
+        return `Thấp`;
+      case "zh-Hans":
+        return `低`;
+      case "zh-Hant":
+        return `低`;
+      case "en-XA":
+        return `[Ļöŵ ~]`;
+      case "ar-XB":
+        return `‮Low‬`;
+    }
+    return `Low`;
+  }
+  function uiTaskPriorityUrgent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عاجلة`;
+      case "de":
+        return `Dringend`;
+      case "es":
+        return `Urgente`;
+      case "fr":
+        return `Urgente`;
+      case "ja":
+        return `緊急`;
+      case "ko":
+        return `긴급`;
+      case "pt-BR":
+        return `Urgente`;
+      case "ru":
+        return `Срочно`;
+      case "vi":
+        return `Khẩn cấp`;
+      case "zh-Hans":
+        return `紧急`;
+      case "zh-Hant":
+        return `緊急`;
+      case "en-XA":
+        return `[Ûŕĝéñţ ~~]`;
+      case "ar-XB":
+        return `‮Urgent‬`;
+    }
+    return `Urgent`;
+  }
   function uiTaskResourceRun() {
     switch (currentLanguage()) {
       case "ar":
@@ -181722,6 +182133,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `first in line · ${processors} processors and ${memory} GB free`;
     }
   }
+  function uiTaskResourceRunHigh() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أولوية عالية`;
+      case "de":
+        return `hohe Priorität`;
+      case "es":
+        return `prioridad alta`;
+      case "fr":
+        return `priorité haute`;
+      case "ja":
+        return `優先度高`;
+      case "ko":
+        return `우선순위 높음`;
+      case "pt-BR":
+        return `prioridade alta`;
+      case "ru":
+        return `высокий приоритет`;
+      case "vi":
+        return `ưu tiên cao`;
+      case "zh-Hans":
+        return `高优先级`;
+      case "zh-Hant":
+        return `高優先順序`;
+      case "en-XA":
+        return `[ĥîĝĥ þŕîöŕîţý ~~~~~]`;
+      case "ar-XB":
+        return `‮high priority‬`;
+    }
+    return `high priority`;
+  }
+  function uiTaskResourceRunLow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أولوية منخفضة`;
+      case "de":
+        return `niedrige Priorität`;
+      case "es":
+        return `prioridad baja`;
+      case "fr":
+        return `priorité basse`;
+      case "ja":
+        return `優先度低`;
+      case "ko":
+        return `우선순위 낮음`;
+      case "pt-BR":
+        return `prioridade baixa`;
+      case "ru":
+        return `низкий приоритет`;
+      case "vi":
+        return `ưu tiên thấp`;
+      case "zh-Hans":
+        return `低优先级`;
+      case "zh-Hant":
+        return `低優先順序`;
+      case "en-XA":
+        return `[ļöŵ þŕîöŕîţý ~~~~]`;
+      case "ar-XB":
+        return `‮low priority‬`;
+    }
+    return `low priority`;
+  }
   function uiTaskResourceRunUnavailable(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
@@ -181753,6 +182226,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Run status unavailable on ‬${computer}`;
     }
     return `Run status unavailable on ${computer}`;
+  }
+  function uiTaskResourceRunUrgent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عاجلة`;
+      case "de":
+        return `dringend`;
+      case "es":
+        return `urgente`;
+      case "fr":
+        return `urgente`;
+      case "ja":
+        return `緊急`;
+      case "ko":
+        return `긴급`;
+      case "pt-BR":
+        return `urgente`;
+      case "ru":
+        return `срочно`;
+      case "vi":
+        return `khẩn cấp`;
+      case "zh-Hans":
+        return `紧急`;
+      case "zh-Hant":
+        return `緊急`;
+      case "en-XA":
+        return `[ûŕĝéñţ ~~]`;
+      case "ar-XB":
+        return `‮urgent‬`;
+    }
+    return `urgent`;
   }
   function uiTaskResourceRunWaited(input2) {
     const minutes = formatNumber(input2.minutes);
@@ -188677,6 +189181,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandUsageWrappedWords,
     commandViewerSavePicture,
     commandViewerSavePictureWords,
+    commandViewsLeft,
+    commandViewsLeftWords,
+    commandViewsRight,
+    commandViewsRightWords,
     commandWhatsNewShow,
     commandWhatsNewShowWords,
     composerContinueWriting,
@@ -190150,7 +190658,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsApprovalSecrets,
     secretsApprovalSends,
     secretsApprovalTaskMany,
+    secretsApprovalTaskManyOn,
     secretsApprovalTaskOne,
+    secretsApprovalTaskOneOn,
     secretsApprovalTitleApp,
     secretsApprovalTitleProgram,
     secretsApprovalTitleProgramOne,
@@ -191157,6 +191667,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKeyboardClashMovesNoKey,
     settingsKeyboardFree,
     settingsKeyboardHeading,
+    settingsKeyboardJobSwitchesWorkspaces,
     settingsKeyboardNoKey,
     settingsKeyboardNoMatch,
     settingsKeyboardNotTyping,
@@ -191681,7 +192192,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsAdd,
     settingsSecretsAddedWithProgram,
     settingsSecretsAllowedForItsTask,
+    settingsSecretsAllowedForItsTaskOn,
     settingsSecretsAllowedForTaskRow,
+    settingsSecretsAllowedForTaskRowOn,
     settingsSecretsBackupNote,
     settingsSecretsBroughtFrom,
     settingsSecretsCancel,
@@ -192630,7 +193143,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiCardKindNote,
     uiCardKindTask,
     uiCardListAside,
-    uiCardListBack,
     uiCardListCount,
     uiCardListLabel,
     uiCardListShow,
@@ -192648,6 +193160,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiCardStackPrevious,
     uiCardStackShowNew,
     uiCardTaskRecord,
+    uiCardViews,
     uiConsentNotNow,
     uiFileViewerNextPage,
     uiFileViewerNotViewable,
@@ -192720,6 +193233,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskFactsPlanCount,
     uiTaskFactsPlanDotsName,
     uiTaskFactsPlanSkipped,
+    uiTaskFactsPriority,
     uiTaskFactsProgress,
     uiTaskFactsProject,
     uiTaskFactsReadDaysBefore,
@@ -192732,9 +193246,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskFactsShowEarlier,
     uiTaskFactsSkipped,
     uiTaskFactsTask,
+    uiTaskPriorityHigh,
+    uiTaskPriorityLow,
+    uiTaskPriorityUrgent,
     uiTaskResourceRun,
     uiTaskResourceRunFree,
+    uiTaskResourceRunHigh,
+    uiTaskResourceRunLow,
     uiTaskResourceRunUnavailable,
+    uiTaskResourceRunUrgent,
     uiTaskResourceRunWaited,
     uiTaskResourceRunWaitedUnderMinute,
     uiTaskResourceUse,
@@ -194032,6 +194552,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandUsageWrappedWords": [],
     "commandViewerSavePicture": [],
     "commandViewerSavePictureWords": [],
+    "commandViewsLeft": [],
+    "commandViewsLeftWords": [],
+    "commandViewsRight": [],
+    "commandViewsRightWords": [],
     "commandWhatsNewShow": [],
     "commandWhatsNewShowWords": [],
     "composerContinueWriting": [],
@@ -195505,7 +196029,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsApprovalSecrets": [],
     "secretsApprovalSends": [],
     "secretsApprovalTaskMany": ["program"],
+    "secretsApprovalTaskManyOn": ["computer", "program"],
     "secretsApprovalTaskOne": ["program"],
+    "secretsApprovalTaskOneOn": ["computer", "program"],
     "secretsApprovalTitleApp": ["secrets"],
     "secretsApprovalTitleProgram": ["program", "secrets"],
     "secretsApprovalTitleProgramOne": ["name", "program"],
@@ -196512,6 +197038,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKeyboardClashMovesNoKey": ["clash", "command"],
     "settingsKeyboardFree": [],
     "settingsKeyboardHeading": [],
+    "settingsKeyboardJobSwitchesWorkspaces": [],
     "settingsKeyboardNoKey": [],
     "settingsKeyboardNoMatch": [],
     "settingsKeyboardNotTyping": [],
@@ -197036,7 +197563,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsAdd": [],
     "settingsSecretsAddedWithProgram": [],
     "settingsSecretsAllowedForItsTask": [],
+    "settingsSecretsAllowedForItsTaskOn": ["computer"],
     "settingsSecretsAllowedForTaskRow": ["program", "task"],
+    "settingsSecretsAllowedForTaskRowOn": ["computer", "program", "task"],
     "settingsSecretsBackupNote": [],
     "settingsSecretsBroughtFrom": ["tool"],
     "settingsSecretsCancel": [],
@@ -197985,7 +198514,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiCardKindNote": [],
     "uiCardKindTask": [],
     "uiCardListAside": ["count"],
-    "uiCardListBack": [],
     "uiCardListCount": ["count"],
     "uiCardListLabel": [],
     "uiCardListShow": [],
@@ -198003,6 +198531,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiCardStackPrevious": [],
     "uiCardStackShowNew": [],
     "uiCardTaskRecord": [],
+    "uiCardViews": [],
     "uiConsentNotNow": [],
     "uiFileViewerNextPage": [],
     "uiFileViewerNotViewable": [],
@@ -198075,6 +198604,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskFactsPlanCount": ["done", "total"],
     "uiTaskFactsPlanDotsName": ["done", "total"],
     "uiTaskFactsPlanSkipped": ["count"],
+    "uiTaskFactsPriority": [],
     "uiTaskFactsProgress": [],
     "uiTaskFactsProject": [],
     "uiTaskFactsReadDaysBefore": ["days"],
@@ -198087,9 +198617,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskFactsShowEarlier": ["count"],
     "uiTaskFactsSkipped": [],
     "uiTaskFactsTask": [],
+    "uiTaskPriorityHigh": [],
+    "uiTaskPriorityLow": [],
+    "uiTaskPriorityUrgent": [],
     "uiTaskResourceRun": [],
     "uiTaskResourceRunFree": ["memory", "processors"],
+    "uiTaskResourceRunHigh": [],
+    "uiTaskResourceRunLow": [],
     "uiTaskResourceRunUnavailable": ["computer"],
+    "uiTaskResourceRunUrgent": [],
     "uiTaskResourceRunWaited": ["minutes"],
     "uiTaskResourceRunWaitedUnderMinute": [],
     "uiTaskResourceUse": [],
@@ -198719,6 +199255,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       repeat: false,
       risk: "view",
       keys: [{ key: "u", meta: true, shift: true }]
+    },
+    // The stage's views in their row, list, stack and conversation
+    // (docs/renderer.md, "The center views"). On a Ctrl system Ctrl+Alt and
+    // an arrow is the desktop's (`systemChord`), so there they have no key.
+    "views.left": {
+      get label() {
+        return commandViewsLeft();
+      },
+      get searchWords() {
+        return searchWords(commandViewsLeftWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "ArrowLeft", meta: true, alt: true }]
+    },
+    "views.right": {
+      get label() {
+        return commandViewsRight();
+      },
+      get searchWords() {
+        return searchWords(commandViewsRightWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "ArrowRight", meta: true, alt: true }]
     },
     "cards.minimize": {
       get label() {
@@ -199831,6 +200396,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function systemChord(chord, system) {
     if (system === "mac" || !chord.meta && !chord.ctrl) return chord;
     if (chord.ctrl) return null;
+    if (chord.alt && DESKTOP_ARROWS.has(chord.key)) return null;
     return {
       key: chord.key,
       ctrl: true,
@@ -199838,6 +200404,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       ...chord.shift ? { shift: true } : {}
     };
   }
+  const DESKTOP_ARROWS = /* @__PURE__ */ new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
+  [...DESKTOP_ARROWS].map((key) => ({
+    key,
+    ctrl: true,
+    alt: true
+  }));
   function systemKeys(keys, system) {
     if (system === "mac") return keys;
     const pressed2 = [];
@@ -209414,12 +209986,15 @@ ${FRAME_KEYBOARD_SCRIPT}
     cpu: number().finite().positive(),
     memoryBytes: number().int().positive().max(Number.MAX_SAFE_INTEGER)
   });
+  const loadPrioritySchema = number().int().min(0).max(3);
   const loadRunSchema = object({
     id: string().uuid(),
     taskId: string().min(1),
     demand: loadDemandSchema,
     state: _enum(["waiting", "running"]),
     ahead: number().int().nonnegative(),
+    /** Its task's priority when it is not normal (2); absent from an older computer. */
+    priority: loadPrioritySchema.optional(),
     reason: _enum(["line", "capacity", "pressure", "unavailable"]).optional(),
     /** First in line and waiting for room: what the line had to give when it last compared. */
     free: object({
@@ -209444,7 +210019,8 @@ ${FRAME_KEYBOARD_SCRIPT}
       request: tuple([
         object({
           overrides: array(string().min(1)),
-          moving: array(string().min(1)).optional()
+          moving: array(string().min(1)).optional(),
+          priorities: record(string().min(1), loadPrioritySchema).optional()
         })
       ])
     }

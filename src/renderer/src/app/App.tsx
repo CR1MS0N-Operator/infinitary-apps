@@ -34,7 +34,14 @@ import {
 import { applyTheme } from "./preferences";
 import { projectFocus } from "./projectFocus";
 import { followShellCommands } from "./shellCommands";
-import { isHeldEntry, LIST_LEAST, listRests, shownEntry, stackOf } from "./stack";
+import {
+  conversationShown,
+  isHeldEntry,
+  LIST_LEAST,
+  listRests,
+  shownEntry,
+  stackOf,
+} from "./stack";
 import { useShellStore } from "./store";
 import { TopBar } from "./TopBar";
 
@@ -126,9 +133,29 @@ export function App() {
           stage.toggleSize();
           return;
         }
-        // A held view lit on the resting list is a row, not shown: Escape
-        // there means only going back from an entry open in front of the list.
-        if (store.view === "home" && isHeldEntry(shown) && !listRests(store)) {
+        const untaken =
+          !event.defaultPrevented &&
+          !event.isComposing &&
+          !store.recording &&
+          !event.composedPath().some(typingTarget);
+        // The conversation closes on Escape, as a held view hides; the view it
+        // stood over shows again (docs/renderer.md, "The center views").
+        if (store.view === "home" && conversationShown(store)) {
+          if (!cardReadyForCommands(store, shown?.id)) return;
+          store.closeConversation();
+        } else if (
+          // A live card a conversation tile opened goes back to it; a field
+          // keeps its own Escape.
+          store.view === "home" &&
+          shown !== undefined &&
+          !isHeldEntry(shown) &&
+          store.conversation?.opened === shown.id &&
+          untaken
+        ) {
+          store.returnToConversation();
+        } else if (store.view === "home" && isHeldEntry(shown) && !listRests(store)) {
+          // A held view lit on the resting list is a row, not shown: Escape
+          // there means only going back from an entry open in front of the list.
           if (!cardReadyForCommands(store, shown?.id)) return;
           // A panel's card hides on an Escape nothing in it used
           // (docs/ui-plugins.md, "A panel's cards"); one its own field took stays.
@@ -142,10 +169,7 @@ export function App() {
           store.cardView === "list" &&
           store.listOpen &&
           stackOf(store).length >= LIST_LEAST &&
-          !event.defaultPrevented &&
-          !event.isComposing &&
-          !store.recording &&
-          !event.composedPath().some(typingTarget)
+          untaken
         ) {
           store.showList();
         } else if (store.recording) {

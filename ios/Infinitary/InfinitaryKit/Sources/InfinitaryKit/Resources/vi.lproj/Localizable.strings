@@ -1196,6 +1196,10 @@
 "commandUsageWrappedWords" = "wrapped, chia sẻ, ảnh, tổng kết năm, bài đăng";
 "commandViewerSavePicture" = "Lưu nội dung trình xem đang hiển thị";
 "commandViewerSavePictureWords" = "tải xuống, ảnh, hình ảnh, tệp, pdf, video, trình xem";
+"commandViewsLeft" = "Hiện chế độ xem bên trái";
+"commandViewsLeftWords" = "danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, trái";
+"commandViewsRight" = "Hiện chế độ xem bên phải";
+"commandViewsRightWords" = "danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, phải";
 "commandWhatsNewShow" = "Xem có gì mới";
 "commandWhatsNewShowWords" = "phát hành, ghi chú, thay đổi, phiên bản";
 "composerContinueWriting" = "Tiếp tục viết";
@@ -3690,7 +3694,9 @@
 "secretsApprovalSecrets" = "Các bí mật";
 "secretsApprovalSends" = "Gửi tới";
 "secretsApprovalTaskMany" = "%1$@ cùng các bí mật này, chạy bất kỳ tập lệnh nào";
+"secretsApprovalTaskManyOn" = "%2$@ trên %1$@ cùng các bí mật này, chạy bất kỳ tập lệnh nào";
 "secretsApprovalTaskOne" = "%1$@ cùng bí mật này, chạy bất kỳ tập lệnh nào";
+"secretsApprovalTaskOneOn" = "%2$@ trên %1$@ cùng bí mật này, chạy bất kỳ tập lệnh nào";
 "secretsApprovalTitleApp" = "Cấp %1$@ cho Infinitary?";
 "secretsApprovalTitleProgram" = "Cấp %2$@ cho %1$@?";
 "secretsApprovalTitleProgramOne" = "Cấp %1$@ cho %2$@?";
@@ -4675,6 +4681,7 @@
 "settingsKeyboardClashMovesNoKey" = "%1$@. Khi lưu, phím sẽ chuyển sang đây, còn “%2$@” sẽ không có phím nào.";
 "settingsKeyboardFree" = "Không có lệnh nào khác dùng phím này.";
 "settingsKeyboardHeading" = "Bàn phím";
+"settingsKeyboardJobSwitchesWorkspaces" = "chuyển không gian làm việc";
 "settingsKeyboardNoKey" = "Không có phím";
 "settingsKeyboardNoMatch" = "Không có lệnh nào khớp";
 "settingsKeyboardNotTyping" = "Khi không gõ";
@@ -5185,7 +5192,9 @@
 "settingsSecretsAdd" = "Thêm bí mật";
 "settingsSecretsAddedWithProgram" = "Được thêm cùng chương trình";
 "settingsSecretsAllowedForItsTask" = "Được cho phép cho tác vụ của nó";
+"settingsSecretsAllowedForItsTaskOn" = "Được cho phép cho tác vụ của nó trên %1$@";
 "settingsSecretsAllowedForTaskRow" = "%1$@ có thể dùng mục này cho “%2$@”";
+"settingsSecretsAllowedForTaskRowOn" = "%2$@ trên %1$@ có thể dùng mục này cho “%3$@”";
 "settingsSecretsBackupNote" = "Lưu một bản sao đã mã hóa và một khóa khôi phục riêng biệt. Hãy cất giữ tách riêng: bất kỳ ai có cả hai đều có thể đọc các giá trị đã lưu. Không thể đặt lại khóa.";
 "settingsSecretsBroughtFrom" = "Chuyển từ %1$@";
 "settingsSecretsCancel" = "Hủy";
@@ -6116,7 +6125,6 @@
 "uiCardKindDecision" = "Quyết định";
 "uiCardKindNote" = "Ghi chú";
 "uiCardKindTask" = "Tác vụ";
-"uiCardListBack" = "Quay lại danh sách";
 "uiCardListLabel" = "Các thẻ đang chờ bạn";
 "uiCardListShow" = "Danh sách";
 "uiCardListStack" = "Xếp chồng";
@@ -6132,6 +6140,7 @@
 "uiCardStackPrevious" = "Thẻ trước";
 "uiCardStackShowNew" = "Hiện thẻ mới tiếp theo";
 "uiCardTaskRecord" = "Hồ sơ tác vụ";
+"uiCardViews" = "Chế độ xem";
 "uiConsentNotNow" = "Để sau";
 "uiFileViewerNextPage" = "Trang tiếp theo";
 "uiFileViewerNotViewable" = "Tệp này không phải PDF, bản ghi, ảnh hay âm thanh mà trình xem hiển thị được. Hãy lưu để mở nó.";
@@ -6201,6 +6210,7 @@
 "uiTaskFactsOpen" = "Mở";
 "uiTaskFactsPlanCount" = "%1$@ / %2$@";
 "uiTaskFactsPlanDotsName" = "Tiến độ: xong %1$@ / %2$@";
+"uiTaskFactsPriority" = "Mức ưu tiên";
 "uiTaskFactsProgress" = "Tiến độ";
 "uiTaskFactsProject" = "Dự án";
 "uiTaskFactsReadDaysBefore" = "đọc trước đó %1$@ ng";
@@ -6213,8 +6223,14 @@
 "uiTaskFactsShowEarlier" = "Hiện các mục trước · %1$@";
 "uiTaskFactsSkipped" = "đã bỏ qua";
 "uiTaskFactsTask" = "Tác vụ";
+"uiTaskPriorityHigh" = "Cao";
+"uiTaskPriorityLow" = "Thấp";
+"uiTaskPriorityUrgent" = "Khẩn cấp";
 "uiTaskResourceRun" = "Lượt chạy";
+"uiTaskResourceRunHigh" = "ưu tiên cao";
+"uiTaskResourceRunLow" = "ưu tiên thấp";
 "uiTaskResourceRunUnavailable" = "Không có trạng thái lượt chạy trên %1$@";
+"uiTaskResourceRunUrgent" = "khẩn cấp";
 "uiTaskResourceRunWaitedUnderMinute" = "đã chờ dưới một phút";
 "uiTaskResourceUse" = "Mức dùng";
 "uiVoiceAbandon" = "Hủy bỏ";

@@ -1357,6 +1357,10 @@
     <string name="commandUsageWrappedWords">wrapped, 공유, 이미지, 연말 결산, 게시</string>
     <string name="commandViewerSavePicture">보기에 보이는 것 저장</string>
     <string name="commandViewerSavePictureWords">다운로드, 사진, 이미지, 파일, pdf, 비디오, 보기</string>
+    <string name="commandViewsLeft">왼쪽 보기 표시</string>
+    <string name="commandViewsLeftWords">목록, 스택, 대화, 보기, 왼쪽</string>
+    <string name="commandViewsRight">오른쪽 보기 표시</string>
+    <string name="commandViewsRightWords">목록, 스택, 대화, 보기, 오른쪽</string>
     <string name="commandWhatsNewShow">새로운 기능 보기</string>
     <string name="commandWhatsNewShowWords">릴리스, 노트, 변경, 버전</string>
     <string name="composerContinueWriting">계속 쓰기</string>
@@ -4178,7 +4182,9 @@
     <string name="secretsApprovalSecrets">비밀 정보</string>
     <string name="secretsApprovalSends">보낼 곳</string>
     <string name="secretsApprovalTaskMany">이 비밀 정보들을 쓰는 %1$s, 어떤 스크립트든</string>
+    <string name="secretsApprovalTaskManyOn">%1$s에서 이 비밀 정보들을 쓰는 %2$s, 어떤 스크립트든</string>
     <string name="secretsApprovalTaskOne">이 비밀 정보를 쓰는 %1$s, 어떤 스크립트든</string>
+    <string name="secretsApprovalTaskOneOn">%1$s에서 이 비밀 정보를 쓰는 %2$s, 어떤 스크립트든</string>
     <string name="secretsApprovalTitleApp">%1$s을(를) Infinitary에 줄까요?</string>
     <string name="secretsApprovalTitleProgram">%2$s을(를) %1$s에 줄까요?</string>
     <string name="secretsApprovalTitleProgramOne">%1$s을(를) %2$s에 줄까요?</string>
@@ -5229,6 +5235,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. 저장하면 이 키가 여기로 옮겨지고, “%2$s”에는 키가 없게 돼요.</string>
     <string name="settingsKeyboardFree">다른 명령이 쓰지 않는 키예요.</string>
     <string name="settingsKeyboardHeading">키보드</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">작업 공간을 전환합니다</string>
     <string name="settingsKeyboardNoKey">키 없음</string>
     <string name="settingsKeyboardNoMatch">일치하는 명령이 없어요</string>
     <string name="settingsKeyboardNotTyping">입력 중이 아닐 때</string>
@@ -5781,7 +5788,9 @@
     <string name="settingsSecretsAdd">비밀 정보 추가</string>
     <string name="settingsSecretsAddedWithProgram">프로그램과 함께 추가함</string>
     <string name="settingsSecretsAllowedForItsTask">해당 작업에 허용됨</string>
+    <string name="settingsSecretsAllowedForItsTaskOn">%1$s에서 해당 작업에 허용됨</string>
     <string name="settingsSecretsAllowedForTaskRow">%1$s이(가) “%2$s”에 사용할 수 있어요</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">%1$s의 %2$s이(가) “%3$s”에 사용할 수 있어요</string>
     <string name="settingsSecretsBackupNote">암호화된 사본과 별도의 복구 키를 저장하세요. 둘은 따로 보관하세요: 둘 다 가진 사람은 저장된 값을 읽을 수 있어요. 키를 재설정하는 방법은 없어요.</string>
     <string name="settingsSecretsBroughtFrom">%1$s에서 가져옴</string>
     <string name="settingsSecretsCancel">취소</string>
@@ -6766,7 +6775,6 @@
     <plurals name="uiCardListAside">
         <item quantity="other">치워 둔 카드 %1$s개</item>
     </plurals>
-    <string name="uiCardListBack">목록으로 돌아가기</string>
     <plurals name="uiCardListCount">
         <item quantity="other">카드 %1$s개</item>
     </plurals>
@@ -6788,6 +6796,7 @@
     <string name="uiCardStackPrevious">이전 카드</string>
     <string name="uiCardStackShowNew">다음 새 카드 보기</string>
     <string name="uiCardTaskRecord">작업 기록</string>
+    <string name="uiCardViews">보기</string>
     <string name="uiConsentNotNow">나중에</string>
     <string name="uiFileViewerNextPage">다음 페이지</string>
     <string name="uiFileViewerNotViewable">이 파일은 보기에서 보여 줄 수 있는 PDF, 녹화본, 사진, 소리가 아니에요. 저장해서 여세요.</string>
@@ -6866,6 +6875,7 @@
     <plurals name="uiTaskFactsPlanSkipped">
         <item quantity="other">· %1$s개 건너뜀</item>
     </plurals>
+    <string name="uiTaskFactsPriority">우선순위</string>
     <string name="uiTaskFactsProgress">진행</string>
     <string name="uiTaskFactsProject">프로젝트</string>
     <string name="uiTaskFactsReadDaysBefore">%1$s일 전에 읽음</string>
@@ -6878,11 +6888,17 @@
     <string name="uiTaskFactsShowEarlier">이전 항목 보기 · %1$s</string>
     <string name="uiTaskFactsSkipped">건너뜀</string>
     <string name="uiTaskFactsTask">작업</string>
+    <string name="uiTaskPriorityHigh">높음</string>
+    <string name="uiTaskPriorityLow">낮음</string>
+    <string name="uiTaskPriorityUrgent">긴급</string>
     <string name="uiTaskResourceRun">실행</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="other">다음 차례 · 프로세서 %2$s개와 %1$sGB 여유</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">우선순위 높음</string>
+    <string name="uiTaskResourceRunLow">우선순위 낮음</string>
     <string name="uiTaskResourceRunUnavailable">%1$s에서 실행 상태를 알 수 없음</string>
+    <string name="uiTaskResourceRunUrgent">긴급</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="other">%1$s분째 대기 중</item>
     </plurals>

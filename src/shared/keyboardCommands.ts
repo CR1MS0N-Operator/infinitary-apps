@@ -556,6 +556,35 @@ export const KEYBOARD_COMMANDS = {
     risk: "view",
     keys: [{ key: "u", meta: true, shift: true }],
   },
+  // The stage's views in their row, list, stack and conversation
+  // (docs/renderer.md, "The center views"). On a Ctrl system Ctrl+Alt and
+  // an arrow is the desktop's (`systemChord`), so there they have no key.
+  "views.left": {
+    get label() {
+      return m.commandViewsLeft();
+    },
+    get searchWords() {
+      return searchWords(m.commandViewsLeftWords());
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [{ key: "ArrowLeft", meta: true, alt: true }],
+  },
+  "views.right": {
+    get label() {
+      return m.commandViewsRight();
+    },
+    get searchWords() {
+      return searchWords(m.commandViewsRightWords());
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [{ key: "ArrowRight", meta: true, alt: true }],
+  },
   "cards.minimize": {
     get label() {
       return m.commandCardsMinimize();

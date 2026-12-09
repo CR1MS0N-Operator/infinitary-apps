@@ -27,12 +27,18 @@ import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import type { StepRunner } from "../freeze/passSteps";
 import type { AccountVault } from "../pi/accountVault";
 import type { PiAuthService } from "../pi/piAuth";
+import { formatServedLocalTime } from "../prompts/timeZone";
 import type { StandIns } from "../standIns";
 import type { AppDatabase } from "../storage/db";
 import { UsageStore } from "../storage/usageStore";
 import { type QuotaCatalogModel, quotaEntryForPiProvider } from "./auth";
 import { type BudgetAccount, type BudgetCopy, budgetRow } from "./budgetRows";
-import { buildModelsCatalog, effectiveFromProvider, heldReadingNote } from "./catalog";
+import {
+  buildModelsCatalog,
+  effectiveFromProvider,
+  heldReadingNote,
+  limitingResetOf,
+} from "./catalog";
 import { stampSnapshot, stampSwitch } from "./creditsSwitch";
 import { createFixtureRefresh } from "./fixture";
 import { createQuotaHttp } from "./http";
@@ -646,6 +652,7 @@ export type ReaderFacts = {
 export function quotaContextLine(
   snapshot: QuotaSnapshotView | undefined,
   readers?: ReaderFacts,
+  zone?: string,
 ): string {
   const now = Date.now();
   const providers = snapshot?.providers ?? [];
@@ -666,8 +673,12 @@ export function quotaContextLine(
         effective.heldReadingAt !== undefined
           ? ` (${heldReadingNote(effective.heldReadingAt, now)})`
           : "";
+      const resetAt =
+        effective.effectivePercentRemaining <= 0 ? limitingResetOf(provider, now) : undefined;
+      const reset =
+        resetAt === undefined ? "" : ` (resets ${formatServedLocalTime(resetAt, zone)})`;
       return [
-        `${subject} ${Math.round(effective.effectivePercentRemaining)}%${priority}${credits}${held}`,
+        `${subject} ${Math.round(effective.effectivePercentRemaining)}%${priority}${credits}${held}${reset}`,
       ];
     });
   const formatUnread = (subject: string, id: string, detail: string) => {

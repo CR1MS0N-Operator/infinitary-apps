@@ -13,9 +13,10 @@ The Google integration's sign-in, the keys and sign-ins of MCP servers a person 
 Ordinary shells remain unrestricted.
 Task and project context can organize discovery, requests and history, but cannot authenticate a requester.
 It widens secret authority in one place only: the task record's project and working copy decide which copies a saved Always allow covers ("A decision that follows the project"), so a same-user program in another copy of that project can run the same unchanged program, files and arguments.
-One task-sized grant exists, Allow for this task ("Allow for this task"): the person, on this computer and under fresh system confirmation, lets one program use exactly these secrets for one task, with any arguments or script.
+One task-sized grant exists, Allow for this task ("Allow for this task"): the person, in the first mate's computer's own window and under its fresh system confirmation, lets one program use exactly these secrets for one task, with any arguments or script, on the computer the program runs on: the first mate's computer, or one computer that runs work.
 Its task is the app's own channel's word for who asked, never an authenticated identity, so a same-user program holding that task's channel file can use the allowance while it lasts; the person accepts that when they press it.
-It widens what that program may run, never which secrets or which program: the program's own path and content stay bound, while the script, its arguments and the files it reads are not checked.
+It widens what that program may run, never which secrets, which program or which computer: the program's own path and content stay bound, while the script, its arguments and the files it reads are not checked.
+On a computer that runs work, that computer binds the program's path and content and checks them again before the start, as it already must for Only this time, so a yes for a run there trusts that computer as much as one use there does, and no more.
 One protected owner must independently validate the exact recipient and operation against fresh human approval or protected saved rules.
 Protect custody and the authority-producing state, not just an encrypted file.
 The approved recipient receives a value and is trusted with it; this is not arbitrary-program containment or protection against every same-user malicious program, a compromised OS or an administrator.
@@ -56,10 +57,10 @@ No command may turn a reference into an agent-readable value.
 
 Every request is checked before its card, and the crew can run the same checks itself first, so the person fills in nothing (INF-1690's plan, piece 3).
 `check` takes the run `inject` would take, from the same shell folder, without a reason or an intent, and `ProtectedSecrets.check` makes the checks `prepare` makes: every named secret is one the crew can use, the working folder exists, no variable is one a recipient keeps from the host, the program is a file from the working folder or on the search path, and a script's `#!` line names an interpreter that resolves.
-It answers the first failed check as a typed `problem` (`secret`, `folder`, `variable`, `program`, `interpreter`, `unavailable` or `confirmation`, `UseCheckProblem` in `requests.ts`), or the checked run: the program and interpreter by real path, each file argument, the working folder, and the saved decision the exact run meets (`never`, `ask` or `allow`).
+It answers the first failed check as a typed `problem` (`secret`, `folder`, `variable`, `program`, `interpreter`, `unavailable` or `confirmation`, `UseCheckProblem` in `requests.ts`), or the checked run: the program and interpreter by real path, each file argument, the working folder, and the saved decision the exact run meets (`never`, `ask` or `allow`), where an `ask` the asking task's Allow for this task covers answers `allow`, as its use runs with no card, here and on a computer that runs work alike.
 An unknown and a hidden secret answer alike, and an answer names no value.
 It journals, approves, keeps and runs nothing, and removes the private copies it made while checking.
-The channel adds the host's words for the answer (`SECRETS_CHECK_WORDS`, `commandWords.ts`): what failed and what to change, or whether asking raises a card, runs at once under a saved decision, or is refused under a saved Never.
+The channel adds the host's words for the answer (`SECRETS_CHECK_WORDS`, `commandWords.ts`): what failed and what to change, or whether asking raises a card, runs at once under a saved decision or the task's allowance, or is refused under a saved Never.
 An `inject` that failed its checks still raises no card and answers `unavailable`, now with words that say so and point to `check`; its intent stays spent, so the next request takes a new `--id`.
 The older `inf:secrets:rehearse` request evaluates the same way for Settings, which no longer calls it; it goes with the contract's next major.
 
@@ -437,7 +438,7 @@ The skill holds the rules - never run a command that prints a value, never open 
 
 ### Saved decisions
 
-The approval card's answers are Only this time, Allow for this task (only on this computer, for a task's ask), Always allow (Allow for 10 minutes for an eligible read instead) and Not now, drawn as Not now, the lasting allow, Allow for this task, then Only this time, so the refusal stands apart from the allows.
+The approval card's answers are Only this time, Allow for this task (only in this computer's own window, for a task's ask), Always allow (Allow for 10 minutes for an eligible read instead) and Not now, drawn as Not now, the lasting allow, Allow for this task, then Only this time, so the refusal stands apart from the allows.
 A computer that cannot confirm the person (`canConfirm` false, such as a headless start, a Linux install without the polkit action, or a Linux session polkit refuses or that has no polkit authentication agent) offers no allow it cannot carry out, read when the card goes up (`SecretAllowsWhere` in `approvalCard.ts`).
 With an enrolled phone, Mac or Windows PC, the card keeps Only this time and Not now, because that device signs Only this time from the card's own actions, and its fine print says to allow once from those devices, each named by its label (`secretApprovers`), so the person knows which one the use waits on; a press of Only this time in this computer's own window asks the system nothing and brings the card back with that same line.
 An enrolled Mac or Windows PC whose Can control your first mate is off is left out of that list and of the count `SecretAllowsWhere` reads (`ProtectedSecrets.approvers`, which asks `approvesSecretUses` of each key's paired device), because its window is refused; a computer whose only enrolled device is such a computer reads as one no device can allow.
@@ -478,15 +479,17 @@ When a task closes, each use still waiting that only closed tasks asked for ends
 ### Allow for this task
 
 Allow for this task lets the program that runs, the binary itself or the interpreter a script's `#!` line names, use exactly the use's secrets again for that task with any arguments or script (INF-7339's plan, piece 4, the captain's answer).
-It is offered only on this computer, only for a task's ask, and only when no saved rule covers the run, so never for a secret set to ask every time; the phone and another Mac's window show it as a choice made on the computer.
+It is offered only in this computer's own window, under its fresh confirmation, only for a task's ask, and only when no saved rule covers the run, so never for a secret set to ask every time; the phone and another Mac's window show it as a choice made on the computer, and a computer that cannot confirm the person offers no lasting allow ("On a computer that cannot confirm you").
+It covers a run on this computer, or on a computer that runs work whose build lists `secret-task-yes-elsewhere` ("On a computer that runs work"); a computer without that change keeps a card with Only this time and Always allow, since it would run the next run from private copies.
 One press asks the system once (`ProtectedSecrets.confirmTaskUse`), for a proof bound to the use's digest and the task, and grants the allowance once the use is approved (`TaskUses` in `src/core/secrets/taskUses.ts`).
-The allowance is held only in the protected owner's memory and binds the task, the program by real path and content, and each secret at its exact version and record.
+The allowance is held only in the protected owner's memory and binds the task, the computer the program runs on (this one, or a computer that runs work by its device id), the program by real path and content, and each secret at its exact version and record, so a yes for one computer never covers another, and a task moved to another computer asks again.
 Those records are the ones the use prepared and the card showed, still saved by version and revision when the confirmation returns; a secret removed and added again meanwhile, at the same version, grants nothing.
 It ends when the task closes, the app restarts, a secret it covers is replaced or forgotten, Secrets is restored or started over, or the person presses End access on the secret's row.
 The use on the card runs as the exact run it showed; a later run of the same program with the same secrets from that task needs no card and runs the script where it is, so the files beside it load (`prepareRecipient`'s `inPlace`).
 Such a run binds the program and the interpreter by digest and re-checks them before it starts, and it passes every saved rule first, so a Never or an Ask saved later still applies.
 Its script and file arguments are read as they are when it starts: they run in place and are not re-checked, which is the any-script reach the person allowed.
 Each run under it goes to the history as allowed for its task (`forTask`), with no approval line, since the person confirmed it on the earlier card.
+For a run on a computer that runs work, the card's line beside the button, the End access row in Settings and the history name that computer.
 
 ### A decision that follows the project
 
@@ -576,7 +579,7 @@ Its output stays private and is removed with its folder when the use ends; remov
 Opening private output files and rechecking the bound recipient finish before the owner's final synchronous authorization check, with no await between that check and process spawn.
 The operation key a rule names is the digest of these facts, except inside a task's working copy ("A decision that follows the project").
 Sibling files a script reads while it runs and programs the recipient starts are not bound, a recipient's own children may outlive it, and a program that cannot run from a copy cannot be served this way.
-A run under a task's allowance is the exception: its script and file arguments run where they are, as they are when it starts, so a script finds the files beside it ("Allow for this task").
+A run under a task's allowance is the exception, here or on a computer that runs work: its script and file arguments run where they are, as they are when it starts, so a script finds the files beside it ("Allow for this task").
 
 On Windows the same rules hold, with four differences.
 A program (`.exe` or `.com`) runs where it is, because it needs the libraries beside it: it is bound by digest and hashed again right before it starts, and the card says so ("runs where it is and is checked again right before it starts") wherever it is read, by its path's drive letter, rather than claiming nothing the person runs can change it.
@@ -623,6 +626,14 @@ A change before the start ends the use `invalidated`, values never taken within 
 A program keeps running when its task closes, and a report of how it ended counts only until the home hears that its conversation there is gone, so a program that outlives its task almost always records `unknown`; once the home hears that computer closed the task's conversation for good, or that computer restarted, a use whose values were taken and that has not reported ends `unknown`, one started but not taken ends `unavailable`, one still waiting is cancelled, and a take still waiting from before answers `unavailable`.
 The values cross only the authenticated work route, as base64 strings that JavaScript cannot fill with zeros, and the ledger of work requests keeps neither channel.
 The home must be in reach to start a new use: a take that cannot reach the home starts nothing, and the home ends the use when no take arrives.
+
+Allow for this task reaches a run there too (INF-10598's plan, part 1, for the outside request #532), when that computer lists `secret-task-yes-elsewhere`: the work route marks it (`UseComputer.inPlace`, set by `usesForComputer` in `crewToolHooks.ts` from that computer's listed changes, never from the request), and only then does the card offer the button.
+The press is the same as one for a run here: this computer's own window, its fresh confirmation (`confirmTaskUse`), and an allowance that also binds that computer's device id.
+A later use from that task there meets the saved decisions on its computer-bound key first, then the allowance (`allowanceFor` in `prepareElsewhere`), by the program's path and digest that computer bound and the secrets' exact records.
+A covered use is journaled and runs with no card, and the home answers its `inject` with `inPlace: true` beside the receipt.
+That computer then binds the run again in place (`SecretUsesThere.bindInPlace`), starts nothing unless every fact equals the one it sent, takes the values once, and starts the script where it is, so the files beside it load; the program, or a script's interpreter, is checked again right before it starts.
+The crew's pre-check there (`checkElsewhere`) answers `allow` for a run the asking task's allowance covers, as the pre-check here does.
+A computer without the change hears no `inPlace` and keeps today's card.
 
 ## Journal and reconciliation
 

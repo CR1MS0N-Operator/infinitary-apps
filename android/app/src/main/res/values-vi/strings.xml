@@ -1357,6 +1357,10 @@
     <string name="commandUsageWrappedWords">wrapped, chia sẻ, ảnh, tổng kết năm, bài đăng</string>
     <string name="commandViewerSavePicture">Lưu nội dung trình xem đang hiển thị</string>
     <string name="commandViewerSavePictureWords">tải xuống, ảnh, hình ảnh, tệp, pdf, video, trình xem</string>
+    <string name="commandViewsLeft">Hiện chế độ xem bên trái</string>
+    <string name="commandViewsLeftWords">danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, trái</string>
+    <string name="commandViewsRight">Hiện chế độ xem bên phải</string>
+    <string name="commandViewsRightWords">danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, phải</string>
     <string name="commandWhatsNewShow">Xem có gì mới</string>
     <string name="commandWhatsNewShowWords">phát hành, ghi chú, thay đổi, phiên bản</string>
     <string name="composerContinueWriting">Tiếp tục viết</string>
@@ -4178,7 +4182,9 @@
     <string name="secretsApprovalSecrets">Các bí mật</string>
     <string name="secretsApprovalSends">Gửi tới</string>
     <string name="secretsApprovalTaskMany">%1$s cùng các bí mật này, chạy bất kỳ tập lệnh nào</string>
+    <string name="secretsApprovalTaskManyOn">%2$s trên %1$s cùng các bí mật này, chạy bất kỳ tập lệnh nào</string>
     <string name="secretsApprovalTaskOne">%1$s cùng bí mật này, chạy bất kỳ tập lệnh nào</string>
+    <string name="secretsApprovalTaskOneOn">%2$s trên %1$s cùng bí mật này, chạy bất kỳ tập lệnh nào</string>
     <string name="secretsApprovalTitleApp">Cấp %1$s cho Infinitary?</string>
     <string name="secretsApprovalTitleProgram">Cấp %2$s cho %1$s?</string>
     <string name="secretsApprovalTitleProgramOne">Cấp %1$s cho %2$s?</string>
@@ -5229,6 +5235,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. Khi lưu, phím sẽ chuyển sang đây, còn “%2$s” sẽ không có phím nào.</string>
     <string name="settingsKeyboardFree">Không có lệnh nào khác dùng phím này.</string>
     <string name="settingsKeyboardHeading">Bàn phím</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">chuyển không gian làm việc</string>
     <string name="settingsKeyboardNoKey">Không có phím</string>
     <string name="settingsKeyboardNoMatch">Không có lệnh nào khớp</string>
     <string name="settingsKeyboardNotTyping">Khi không gõ</string>
@@ -5781,7 +5788,9 @@
     <string name="settingsSecretsAdd">Thêm bí mật</string>
     <string name="settingsSecretsAddedWithProgram">Được thêm cùng chương trình</string>
     <string name="settingsSecretsAllowedForItsTask">Được cho phép cho tác vụ của nó</string>
+    <string name="settingsSecretsAllowedForItsTaskOn">Được cho phép cho tác vụ của nó trên %1$s</string>
     <string name="settingsSecretsAllowedForTaskRow">%1$s có thể dùng mục này cho “%2$s”</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">%2$s trên %1$s có thể dùng mục này cho “%3$s”</string>
     <string name="settingsSecretsBackupNote">Lưu một bản sao đã mã hóa và một khóa khôi phục riêng biệt. Hãy cất giữ tách riêng: bất kỳ ai có cả hai đều có thể đọc các giá trị đã lưu. Không thể đặt lại khóa.</string>
     <string name="settingsSecretsBroughtFrom">Chuyển từ %1$s</string>
     <string name="settingsSecretsCancel">Hủy</string>
@@ -6766,7 +6775,6 @@
     <plurals name="uiCardListAside">
         <item quantity="other">%1$s đã gác lại</item>
     </plurals>
-    <string name="uiCardListBack">Quay lại danh sách</string>
     <plurals name="uiCardListCount">
         <item quantity="other">%1$s thẻ</item>
     </plurals>
@@ -6788,6 +6796,7 @@
     <string name="uiCardStackPrevious">Thẻ trước</string>
     <string name="uiCardStackShowNew">Hiện thẻ mới tiếp theo</string>
     <string name="uiCardTaskRecord">Hồ sơ tác vụ</string>
+    <string name="uiCardViews">Chế độ xem</string>
     <string name="uiConsentNotNow">Để sau</string>
     <string name="uiFileViewerNextPage">Trang tiếp theo</string>
     <string name="uiFileViewerNotViewable">Tệp này không phải PDF, bản ghi, ảnh hay âm thanh mà trình xem hiển thị được. Hãy lưu để mở nó.</string>
@@ -6866,6 +6875,7 @@
     <plurals name="uiTaskFactsPlanSkipped">
         <item quantity="other">· bỏ qua %1$s</item>
     </plurals>
+    <string name="uiTaskFactsPriority">Mức ưu tiên</string>
     <string name="uiTaskFactsProgress">Tiến độ</string>
     <string name="uiTaskFactsProject">Dự án</string>
     <string name="uiTaskFactsReadDaysBefore">đọc trước đó %1$s ng</string>
@@ -6878,11 +6888,17 @@
     <string name="uiTaskFactsShowEarlier">Hiện các mục trước · %1$s</string>
     <string name="uiTaskFactsSkipped">đã bỏ qua</string>
     <string name="uiTaskFactsTask">Tác vụ</string>
+    <string name="uiTaskPriorityHigh">Cao</string>
+    <string name="uiTaskPriorityLow">Thấp</string>
+    <string name="uiTaskPriorityUrgent">Khẩn cấp</string>
     <string name="uiTaskResourceRun">Lượt chạy</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="other">đứng đầu hàng chờ · còn trống %2$s bộ xử lý và %1$s GB</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">ưu tiên cao</string>
+    <string name="uiTaskResourceRunLow">ưu tiên thấp</string>
     <string name="uiTaskResourceRunUnavailable">Không có trạng thái lượt chạy trên %1$s</string>
+    <string name="uiTaskResourceRunUrgent">khẩn cấp</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="other">đã chờ %1$s phút</item>
     </plurals>

@@ -236,10 +236,11 @@ export type ConnectionOptions = {
    */
   pieceBytes?: number;
   /**
-   * On a faster link, how much of the rate a device's answers measure the
-   * home sends ahead of its answer. Defaults to two seconds' worth.
+   * How many of the link's shortest round trips, at the rate a device's
+   * answers measure, the home sends ahead of its answer. Defaults to two;
+   * zero keeps it to one piece.
    */
-  aheadMs?: number;
+  aheadTrips?: number;
   /** A device with more than this waiting to be sent is cut, and catches up when it returns. */
   maxBufferedBytes?: number;
   /** Where the connection says it could not listen. */

@@ -17,7 +17,6 @@
     "many": "{count} deixados de lado",
     "other": "{count} deixados de lado"
   },
-  "uiCardListBack": "Voltar à lista",
   "uiCardListCount": {
     "plural": "count",
     "one": "{count} cartão",
@@ -45,6 +44,7 @@
   "uiCardStackPrevious": "Cartão anterior",
   "uiCardStackShowNew": "Mostrar o próximo cartão novo",
   "uiCardTaskRecord": "Registro da tarefa",
+  "uiCardViews": "Visualizações",
   "uiConsentNotNow": "Agora não",
   "uiFileViewerNextPage": "Próxima página",
   "uiFileViewerNotViewable": "Este arquivo não é um PDF, gravação, imagem ou som que o visualizador consiga mostrar. Salve-o para abri-lo.",
@@ -132,6 +132,7 @@
     "many": "· {count} pulados",
     "other": "· {count} pulados"
   },
+  "uiTaskFactsPriority": "Prioridade",
   "uiTaskFactsProgress": "Progresso",
   "uiTaskFactsProject": "Projeto",
   "uiTaskFactsReadDaysBefore": "lido {days} d antes",
@@ -144,6 +145,9 @@
   "uiTaskFactsShowEarlier": "Mostrar anteriores · {count}",
   "uiTaskFactsSkipped": "pulado",
   "uiTaskFactsTask": "Tarefa",
+  "uiTaskPriorityHigh": "Alta",
+  "uiTaskPriorityLow": "Baixa",
+  "uiTaskPriorityUrgent": "Urgente",
   "uiTaskResourceRun": "Execução",
   "uiTaskResourceRunFree": {
     "plural": "processors",
@@ -151,7 +155,10 @@
     "many": "primeiro da fila · {processors} processadores e {memory} GB livres",
     "other": "primeiro da fila · {processors} processadores e {memory} GB livres"
   },
+  "uiTaskResourceRunHigh": "prioridade alta",
+  "uiTaskResourceRunLow": "prioridade baixa",
   "uiTaskResourceRunUnavailable": "Status da execução indisponível em {computer}",
+  "uiTaskResourceRunUrgent": "urgente",
   "uiTaskResourceRunWaited": {
     "plural": "minutes",
     "one": "esperando há {minutes} minuto",

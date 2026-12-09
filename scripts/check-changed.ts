@@ -273,7 +273,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
           }`,
     );
   }
-  const needs = checkChangedNeeds(scope);
+  const needs = checkChangedNeeds(scope, files.length);
   const place = needs ? await takeHeavyRunPlace("check-changed", { needs }) : { close() {} };
   try {
     if (scope !== "none") writeCompiledMessages();

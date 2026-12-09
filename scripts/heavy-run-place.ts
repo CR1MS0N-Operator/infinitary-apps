@@ -32,14 +32,27 @@ const VITEST_WORKER_MIB = 1024;
 const VITEST_RUNNER_MIB = 1024;
 
 /**
+ * The most files a full `check:changed` lints and still asks the small place.
+ * Lint time barely grows with the files (the adherence lint took 1.5 s on 1
+ * renderer file and 2.2 s on 150 on the Mac mini; Biome 1.0 s on 200), so the
+ * bound keeps the large place for wide changes, whose incremental typecheck
+ * re-checks more. 40 holds about three changes in four on main (INF-10790).
+ */
+export const FEW_LINT_FILES = 40;
+
+/**
  * Needs for `scripts/check-changed.ts` after choosing its scope (INF-9271 part 1):
  * - `none`: nothing runs, asks nothing.
  * - `typecheck`: warm incremental `tsrs -b` (measured 0.71 s at 1.38 avg processors on the Mac mini), 1 lane.
- * - `full`: 2 lanes within 4 processors (measured 30.75 s at 2.86 avg processors on the Mac mini, 19.6 s at 3.8 on the MacBook Pro), 2 GiB per lane.
+ * - `full` linting at most `FEW_LINT_FILES` files: 1 lane in 2 processors (INF-10790). Four idle
+ *   processors were rarely free beside the runs a batch merge starts, so such a check waited a
+ *   median 3.9 minutes in the Mac mini's line for a run of under a minute.
+ * - `full` linting more: 2 lanes within 4 processors (measured 30.75 s at 2.86 avg processors on
+ *   the Mac mini, 19.6 s at 3.8 on the MacBook Pro), 2 GiB per lane.
  */
-export function checkChangedNeeds(scope: CheckChangedScope): HeavyRunNeeds | undefined {
+export function checkChangedNeeds(scope: CheckChangedScope, lintFiles: number): HeavyRunNeeds | undefined {
   if (scope === "none") return undefined;
-  if (scope === "typecheck") return { processors: 2, memoryMib: 2048 };
+  if (scope === "typecheck" || lintFiles <= FEW_LINT_FILES) return { processors: 2, memoryMib: 2048 };
   return { processors: LOCAL_RUN_MAX_PROCESSORS, memoryMib: 4096 };
 }
 

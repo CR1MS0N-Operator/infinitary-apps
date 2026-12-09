@@ -185,7 +185,7 @@ const CASES: WordsCases<FirstmateOutageWakeKind> = {
         },
       },
       words:
-        '[fm-op] Claude has used up this plan\'s allowance, so the crewmates on it are paused: task 479823ee "Restructure the wakes file". Their guidance is kept, and nothing is sent to Claude before it resets at 2026-11-05T20:32:08.000Z; you will hear when it answers again. Nothing moves a crewmate to another model on its own: to go on sooner, spawn a follow-up on another model.',
+        '[fm-op] Claude has used up this plan\'s allowance, so the crewmates on it are paused: task 479823ee "Restructure the wakes file". Their guidance is kept, and nothing is sent to Claude before it resets at Thu, Nov 5, 12:32 PM PST; you will hear when it answers again. Nothing moves a crewmate to another model on its own: to go on sooner, spawn a follow-up on another model.',
     },
     {
       name: "no headroom with no reset",
@@ -215,7 +215,7 @@ const CASES: WordsCases<FirstmateOutageWakeKind> = {
         },
       },
       words:
-        '[fm-op] Claude needs usage credits for claude-fable-5-2, and they are used up, so the crewmates on that model are paused while its other models serve: task 479823ee "Restructure the wakes file". Their guidance is kept, and nothing is sent to claude-fable-5-2 until a reading shows usage credits again or it resets at 2026-11-05T20:32:08.000Z; you will hear when it answers again. Nothing moves a crewmate to another model on its own: to go on sooner, spawn a follow-up on another model.',
+        '[fm-op] Claude needs usage credits for claude-fable-5-2, and they are used up, so the crewmates on that model are paused while its other models serve: task 479823ee "Restructure the wakes file". Their guidance is kept, and nothing is sent to claude-fable-5-2 until a reading shows usage credits again or it resets at Thu, Nov 5, 12:32 PM PST; you will hear when it answers again. Nothing moves a crewmate to another model on its own: to go on sooner, spawn a follow-up on another model.',
     },
   ],
   "provider-back": [
@@ -249,4 +249,4 @@ const CASES: WordsCases<FirstmateOutageWakeKind> = {
   ],
 };
 
-pinWakeWords("the first mate's outage wakes, byte for byte", CASES);
+pinWakeWords("the first mate's outage wakes, byte for byte", CASES, "America/Los_Angeles");

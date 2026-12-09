@@ -403,6 +403,13 @@ The Subscriptions row says the fact in one line under its meters, then where to 
 Alone the fact routes nothing, picks no account and pauses nothing; the account's Keep going on credits switch below is what lets an account serve on it.
 `src/core/quota/credits.test.ts` reads whole provider answers from `tests/fixtures/quota-credits/`: live Claude and Codex usage readings, the Codex one trimmed of its identity, which also carries its saved resets ("Saved resets" below); the client's pushed readings there are written from its published types.
 
+## Reset times in first mate context
+
+The first mate’s quota line shows a reset time only for a measured account at zero or less and only when the reset is known and still ahead.
+When multiple windows jointly bound a spent allowance, its limiting reset is the latest finite future reset among the spent bounds, not the first window to reset.
+A window for another model or for extra usage does not count toward an account-wide reset.
+A reset is an absolute date and time in the captain’s local zone, with a short zone name, so the timestamp does not tick or change its wording at midnight.
+
 ## Keep going on credits
 
 INF-4104 piece 2.

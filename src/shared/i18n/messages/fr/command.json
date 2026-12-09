@@ -243,6 +243,10 @@
   "commandUsageWrappedWords": "wrapped, partager, image, bilan de l’année, publier",
   "commandViewerSavePicture": "Enregistrer ce que montre la visionneuse",
   "commandViewerSavePictureWords": "télécharger, image, photo, fichier, pdf, vidéo, visionneuse",
+  "commandViewsLeft": "Afficher la vue de gauche",
+  "commandViewsLeftWords": "liste, pile, conversation, vue, gauche",
+  "commandViewsRight": "Afficher la vue de droite",
+  "commandViewsRightWords": "liste, pile, conversation, vue, droite",
   "commandWhatsNewShow": "Afficher les nouveautés",
   "commandWhatsNewShowWords": "version, notes, nouveautés, modifications"
 }

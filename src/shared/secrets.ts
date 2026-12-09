@@ -150,6 +150,8 @@ export const secretTaskAllowanceSchema = z.strictObject({
   secrets: z.array(z.string()),
   /** The task's title, or its key when no title is known. */
   task: z.string(),
+  /** The computer that runs work it covers runs on, by name; absent for this computer. */
+  computer: z.string().optional(),
 });
 export const secretReadPermissionSchema = z.strictObject({
   id: z.string(),
@@ -1047,6 +1049,11 @@ export const SECRET_APPROVAL_CARD_WORDS = {
   /** Allow for this task's line: the program that runs, with these secrets, any arguments. */
   task: (program: string, many: boolean) =>
     many ? m.secretsApprovalTaskMany({ program }) : m.secretsApprovalTaskOne({ program }),
+  /** The same line for a run on a computer that runs work, which the allowance covers only there. */
+  taskOn: (program: string, many: boolean, computer: string) =>
+    many
+      ? m.secretsApprovalTaskManyOn({ program, computer })
+      : m.secretsApprovalTaskOneOn({ program, computer }),
   get read() {
     return m.secretsApprovalRead({ uses: SHORT_READ_USES });
   },

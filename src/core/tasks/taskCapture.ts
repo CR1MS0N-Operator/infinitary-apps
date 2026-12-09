@@ -191,6 +191,10 @@ export class TaskCapture {
   originAbout(id: string): TaskOriginLine | undefined {
     // The walk asks each task's events up to three times; it reads them once.
     const events = new Map<string, TaskEvent[]>();
+    // A crewmate writes the same link for a follow-up it files and for a
+    // program it starts for its own work (`crewmatePrograms.ts`); only the
+    // program carries `shape.program`.
+    const crewFound = (taskId: string) => !this.writer.store.get(taskId)?.shape?.program;
     return originAbout(
       {
         get: (taskId) => this.writer.store.get(taskId),
@@ -210,8 +214,14 @@ export class TaskCapture {
           return this.writer.links
             .listFrom(taskId, "discovered-from")
             .filter((link) => link.actor !== "host" || filedBy.has(link.toId))
+            .filter((link) => link.actor !== "crewmate" || !crewFound(taskId))
             .map((link) => link.toId);
         },
+        foundOn: (taskId) =>
+          this.writer.links
+            .listFrom(taskId, "discovered-from")
+            .filter((link) => link.actor === "crewmate" && crewFound(taskId))
+            .map((link) => link.toId),
         // The app files a merge's step and links it to that merge in one
         // write (`TaskDeliveries.activateAfterMergeSteps`).
         filedAtMerge: (taskId) => this.tasks.graph.mergesThatFiled(taskId).length > 0,

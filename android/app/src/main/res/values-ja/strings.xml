@@ -1357,6 +1357,10 @@
     <string name="commandUsageWrappedWords">wrapped, 共有, 画像, 年間まとめ, 投稿</string>
     <string name="commandViewerSavePicture">ビューアの表示内容を保存</string>
     <string name="commandViewerSavePictureWords">ダウンロード, 画像, ピクチャ, ファイル, PDF, ビデオ, ビューア</string>
+    <string name="commandViewsLeft">左の表示に切り替える</string>
+    <string name="commandViewsLeftWords">リスト, スタック, 会話, 表示, 左</string>
+    <string name="commandViewsRight">右の表示に切り替える</string>
+    <string name="commandViewsRightWords">リスト, スタック, 会話, 表示, 右</string>
     <string name="commandWhatsNewShow">新機能を表示</string>
     <string name="commandWhatsNewShowWords">リリース, ノート, 変更, バージョン</string>
     <string name="composerContinueWriting">入力を続ける</string>
@@ -4178,7 +4182,9 @@
     <string name="secretsApprovalSecrets">シークレット</string>
     <string name="secretsApprovalSends">送信先</string>
     <string name="secretsApprovalTaskMany">これらのシークレットを使う %1$s。どのスクリプトでも</string>
+    <string name="secretsApprovalTaskManyOn">%1$s でこれらのシークレットを使う %2$s。どのスクリプトでも</string>
     <string name="secretsApprovalTaskOne">このシークレットを使う %1$s。どのスクリプトでも</string>
+    <string name="secretsApprovalTaskOneOn">%1$s でこのシークレットを使う %2$s。どのスクリプトでも</string>
     <string name="secretsApprovalTitleApp">%1$s を Infinitary に渡しますか？</string>
     <string name="secretsApprovalTitleProgram">%2$s を %1$s に渡しますか？</string>
     <string name="secretsApprovalTitleProgramOne">%1$s を %2$s に渡しますか？</string>
@@ -5229,6 +5235,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s。保存するとこちらに移り、「%2$s」にはキーがなくなります。</string>
     <string name="settingsKeyboardFree">ほかのコマンドでは使われていません。</string>
     <string name="settingsKeyboardHeading">キーボード</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">ワークスペースを切り替えます</string>
     <string name="settingsKeyboardNoKey">キーなし</string>
     <string name="settingsKeyboardNoMatch">一致するコマンドはありません</string>
     <string name="settingsKeyboardNotTyping">入力中以外</string>
@@ -5781,7 +5788,9 @@
     <string name="settingsSecretsAdd">シークレットを追加</string>
     <string name="settingsSecretsAddedWithProgram">プログラムと一緒に追加</string>
     <string name="settingsSecretsAllowedForItsTask">そのタスクで許可済み</string>
+    <string name="settingsSecretsAllowedForItsTaskOn">%1$s でそのタスクに許可済み</string>
     <string name="settingsSecretsAllowedForTaskRow">%1$s は「%2$s」で使えます</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">%1$s の %2$s は「%3$s」で使えます</string>
     <string name="settingsSecretsBackupNote">暗号化したコピーと、それとは別の復元キーを保存します。2つは別々に保管してください：両方を持つ人は誰でも保存された値を読めます。キーのリセットはできません。</string>
     <string name="settingsSecretsBroughtFrom">%1$s から取り込み</string>
     <string name="settingsSecretsCancel">キャンセル</string>
@@ -6766,7 +6775,6 @@
     <plurals name="uiCardListAside">
         <item quantity="other">脇に置いたカード %1$s枚</item>
     </plurals>
-    <string name="uiCardListBack">リストに戻る</string>
     <plurals name="uiCardListCount">
         <item quantity="other">%1$s枚のカード</item>
     </plurals>
@@ -6788,6 +6796,7 @@
     <string name="uiCardStackPrevious">前のカード</string>
     <string name="uiCardStackShowNew">次の新着カードを表示</string>
     <string name="uiCardTaskRecord">タスクの記録</string>
+    <string name="uiCardViews">表示</string>
     <string name="uiConsentNotNow">今はしない</string>
     <string name="uiFileViewerNextPage">次のページ</string>
     <string name="uiFileViewerNotViewable">このファイルは、ビューアで表示できる PDF、録画、画像、サウンドではありません。保存して開いてください。</string>
@@ -6866,6 +6875,7 @@
     <plurals name="uiTaskFactsPlanSkipped">
         <item quantity="other">· %1$s件スキップ</item>
     </plurals>
+    <string name="uiTaskFactsPriority">優先度</string>
     <string name="uiTaskFactsProgress">進捗</string>
     <string name="uiTaskFactsProject">プロジェクト</string>
     <string name="uiTaskFactsReadDaysBefore">%1$s日前に取得</string>
@@ -6878,11 +6888,17 @@
     <string name="uiTaskFactsShowEarlier">以前の項目を表示 · %1$s</string>
     <string name="uiTaskFactsSkipped">スキップ</string>
     <string name="uiTaskFactsTask">タスク</string>
+    <string name="uiTaskPriorityHigh">高</string>
+    <string name="uiTaskPriorityLow">低</string>
+    <string name="uiTaskPriorityUrgent">緊急</string>
     <string name="uiTaskResourceRun">実行</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="other">次に実行 · 空き %2$s プロセッサ・%1$s GB</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">優先度高</string>
+    <string name="uiTaskResourceRunLow">優先度低</string>
     <string name="uiTaskResourceRunUnavailable">%1$s の実行状況を取得できません</string>
+    <string name="uiTaskResourceRunUrgent">緊急</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="other">%1$s 分待機中</item>
     </plurals>

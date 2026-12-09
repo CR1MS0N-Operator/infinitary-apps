@@ -487,6 +487,7 @@ export class SecretsSettings {
         program: secretProgramName(kept.program.path),
         secrets: kept.secrets.map((secret) => secret.ref),
         task: this.options.taskTitle?.(kept.task) ?? kept.task,
+        ...(kept.computer ? { computer: kept.computer.label } : {}),
       })),
       devices: (authority?.devices ?? []).map(
         ({ device, label, generation, publicKey, paired }) => ({
@@ -1026,7 +1027,8 @@ export class SecretsSettings {
     const names = use.secrets.map((secret) => nameOf(identities, secret.ref));
     const named = secretsNamedWords(names);
     // Allow for this task is offered only where the protected owner marked the
-    // use as eligible: a task's ask, on this computer, under no saved rule.
+    // use as eligible: a task's ask, here or on a computer that runs a covered
+    // run in place, under no saved rule.
     const forTask = owner.protected.describe(request)?.forTask !== undefined;
     const where = await secretAllowsWhere(owner.protected);
     const actions = answersForUse({

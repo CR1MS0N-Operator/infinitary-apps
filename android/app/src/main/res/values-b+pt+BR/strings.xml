@@ -1463,6 +1463,10 @@
     <string name="commandUsageWrappedWords">wrapped, compartilhar, imagem, retrospectiva, publicar</string>
     <string name="commandViewerSavePicture">Salvar o que o visualizador mostra</string>
     <string name="commandViewerSavePictureWords">baixar, imagem, foto, arquivo, pdf, vídeo, visualizador</string>
+    <string name="commandViewsLeft">Mostrar a visualização à esquerda</string>
+    <string name="commandViewsLeftWords">lista, pilha, conversa, visualização, esquerda</string>
+    <string name="commandViewsRight">Mostrar a visualização à direita</string>
+    <string name="commandViewsRightWords">lista, pilha, conversa, visualização, direita</string>
     <string name="commandWhatsNewShow">Mostrar as novidades</string>
     <string name="commandWhatsNewShowWords">lançamento, notas, novidades, alterações, versão</string>
     <string name="composerContinueWriting">Continuar escrevendo</string>
@@ -4502,7 +4506,9 @@
     <string name="secretsApprovalSecrets">Segredos</string>
     <string name="secretsApprovalSends">Envia para</string>
     <string name="secretsApprovalTaskMany">%1$s com estes segredos, rodando qualquer script</string>
+    <string name="secretsApprovalTaskManyOn">%2$s em %1$s com estes segredos, rodando qualquer script</string>
     <string name="secretsApprovalTaskOne">%1$s com este segredo, rodando qualquer script</string>
+    <string name="secretsApprovalTaskOneOn">%2$s em %1$s com este segredo, rodando qualquer script</string>
     <string name="secretsApprovalTitleApp">Dar %1$s ao Infinitary?</string>
     <string name="secretsApprovalTitleProgram">Dar %2$s a %1$s?</string>
     <string name="secretsApprovalTitleProgramOne">Dar %1$s a %2$s?</string>
@@ -5597,6 +5603,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. Salvar move a tecla para cá, e “%2$s” fica sem tecla.</string>
     <string name="settingsKeyboardFree">Nenhum outro comando a usa.</string>
     <string name="settingsKeyboardHeading">Teclado</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">alterna entre áreas de trabalho</string>
     <string name="settingsKeyboardNoKey">Sem tecla</string>
     <string name="settingsKeyboardNoMatch">Nenhum comando corresponde</string>
     <string name="settingsKeyboardNotTyping">Quando não estiver digitando</string>
@@ -6177,7 +6184,9 @@
     <string name="settingsSecretsAdd">Adicionar segredo</string>
     <string name="settingsSecretsAddedWithProgram">Adicionado com o programa</string>
     <string name="settingsSecretsAllowedForItsTask">Permitido para a tarefa</string>
+    <string name="settingsSecretsAllowedForItsTaskOn">Permitido para a tarefa em %1$s</string>
     <string name="settingsSecretsAllowedForTaskRow">%1$s pode usá-lo em “%2$s”</string>
+    <string name="settingsSecretsAllowedForTaskRowOn">%2$s em %1$s pode usá-lo em “%3$s”</string>
     <string name="settingsSecretsBackupNote">Salve uma cópia criptografada e uma chave de recuperação separada. Guarde as duas em lugares diferentes: quem tiver ambas pode ler os valores salvos. Não há como redefinir a chave.</string>
     <string name="settingsSecretsBroughtFrom">Trazido de %1$s</string>
     <string name="settingsSecretsCancel">Cancelar</string>
@@ -7198,7 +7207,6 @@
         <item quantity="many">%1$s deixados de lado</item>
         <item quantity="other">%1$s deixados de lado</item>
     </plurals>
-    <string name="uiCardListBack">Voltar à lista</string>
     <plurals name="uiCardListCount">
         <item quantity="one">%1$s cartão</item>
         <item quantity="many">%1$s cartões</item>
@@ -7224,6 +7232,7 @@
     <string name="uiCardStackPrevious">Cartão anterior</string>
     <string name="uiCardStackShowNew">Mostrar o próximo cartão novo</string>
     <string name="uiCardTaskRecord">Registro da tarefa</string>
+    <string name="uiCardViews">Visualizações</string>
     <string name="uiConsentNotNow">Agora não</string>
     <string name="uiFileViewerNextPage">Próxima página</string>
     <string name="uiFileViewerNotViewable">Este arquivo não é um PDF, gravação, imagem ou som que o visualizador consiga mostrar. Salve-o para abri-lo.</string>
@@ -7308,6 +7317,7 @@
         <item quantity="many">· %1$s pulados</item>
         <item quantity="other">· %1$s pulados</item>
     </plurals>
+    <string name="uiTaskFactsPriority">Prioridade</string>
     <string name="uiTaskFactsProgress">Progresso</string>
     <string name="uiTaskFactsProject">Projeto</string>
     <string name="uiTaskFactsReadDaysBefore">lido %1$s d antes</string>
@@ -7320,13 +7330,19 @@
     <string name="uiTaskFactsShowEarlier">Mostrar anteriores · %1$s</string>
     <string name="uiTaskFactsSkipped">pulado</string>
     <string name="uiTaskFactsTask">Tarefa</string>
+    <string name="uiTaskPriorityHigh">Alta</string>
+    <string name="uiTaskPriorityLow">Baixa</string>
+    <string name="uiTaskPriorityUrgent">Urgente</string>
     <string name="uiTaskResourceRun">Execução</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">primeiro da fila · %2$s processador e %1$s GB livres</item>
         <item quantity="many">primeiro da fila · %2$s processadores e %1$s GB livres</item>
         <item quantity="other">primeiro da fila · %2$s processadores e %1$s GB livres</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">prioridade alta</string>
+    <string name="uiTaskResourceRunLow">prioridade baixa</string>
     <string name="uiTaskResourceRunUnavailable">Status da execução indisponível em %1$s</string>
+    <string name="uiTaskResourceRunUrgent">urgente</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="one">esperando há %1$s minuto</item>
         <item quantity="many">esperando há %1$s minutos</item>

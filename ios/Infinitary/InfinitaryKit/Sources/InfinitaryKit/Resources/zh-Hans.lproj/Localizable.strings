@@ -1196,6 +1196,10 @@
 "commandUsageWrappedWords" = "wrapped, 分享, 图片, 年度回顾, 发布";
 "commandViewerSavePicture" = "保存查看器显示的内容";
 "commandViewerSavePictureWords" = "下载, 图片, 图像, 文件, pdf, 视频, 查看器";
+"commandViewsLeft" = "显示左侧的视图";
+"commandViewsLeftWords" = "列表, 卡片堆, 对话, 视图, 左";
+"commandViewsRight" = "显示右侧的视图";
+"commandViewsRightWords" = "列表, 卡片堆, 对话, 视图, 右";
 "commandWhatsNewShow" = "显示新功能";
 "commandWhatsNewShowWords" = "发布, 说明, 更新内容, 版本";
 "composerContinueWriting" = "继续输入";
@@ -3690,7 +3694,9 @@
 "secretsApprovalSecrets" = "机密";
 "secretsApprovalSends" = "发送到";
 "secretsApprovalTaskMany" = "使用这些机密的 %1$@，可运行任何脚本";
+"secretsApprovalTaskManyOn" = "%1$@ 上使用这些机密的 %2$@，可运行任何脚本";
 "secretsApprovalTaskOne" = "使用此机密的 %1$@，可运行任何脚本";
+"secretsApprovalTaskOneOn" = "%1$@ 上使用此机密的 %2$@，可运行任何脚本";
 "secretsApprovalTitleApp" = "把 %1$@ 交给 Infinitary？";
 "secretsApprovalTitleProgram" = "将 %2$@ 交给 %1$@？";
 "secretsApprovalTitleProgramOne" = "将 %1$@ 交给 %2$@？";
@@ -4675,6 +4681,7 @@
 "settingsKeyboardClashMovesNoKey" = "%1$@。保存后它会移到这里，“%2$@”将没有按键。";
 "settingsKeyboardFree" = "没有其他命令使用它。";
 "settingsKeyboardHeading" = "键盘";
+"settingsKeyboardJobSwitchesWorkspaces" = "切换工作区";
 "settingsKeyboardNoKey" = "无按键";
 "settingsKeyboardNoMatch" = "没有匹配的命令";
 "settingsKeyboardNotTyping" = "不在打字时";
@@ -5185,7 +5192,9 @@
 "settingsSecretsAdd" = "添加机密";
 "settingsSecretsAddedWithProgram" = "随程序一起添加";
 "settingsSecretsAllowedForItsTask" = "已为其任务允许";
+"settingsSecretsAllowedForItsTaskOn" = "已在 %1$@ 上为其任务允许";
 "settingsSecretsAllowedForTaskRow" = "%1$@ 可在“%2$@”中使用";
+"settingsSecretsAllowedForTaskRowOn" = "%1$@ 上的 %2$@ 可在“%3$@”中使用";
 "settingsSecretsBackupNote" = "保存一份加密副本和一个单独的恢复密钥。请将它们分开保管：同时拥有两者的人都能读取已保存的值。密钥无法重置。";
 "settingsSecretsBroughtFrom" = "从 %1$@ 导入";
 "settingsSecretsCancel" = "取消";
@@ -6116,7 +6125,6 @@
 "uiCardKindDecision" = "决定";
 "uiCardKindNote" = "便笺";
 "uiCardKindTask" = "任务";
-"uiCardListBack" = "返回列表";
 "uiCardListLabel" = "等你处理的卡片";
 "uiCardListShow" = "列表";
 "uiCardListStack" = "卡片堆";
@@ -6132,6 +6140,7 @@
 "uiCardStackPrevious" = "上一张卡片";
 "uiCardStackShowNew" = "显示下一张新卡片";
 "uiCardTaskRecord" = "任务记录";
+"uiCardViews" = "视图";
 "uiConsentNotNow" = "暂不";
 "uiFileViewerNextPage" = "下一页";
 "uiFileViewerNotViewable" = "这个文件不是查看器能显示的 PDF、录制内容、图片或声音。请保存后再打开。";
@@ -6201,6 +6210,7 @@
 "uiTaskFactsOpen" = "打开";
 "uiTaskFactsPlanCount" = "%1$@ / %2$@";
 "uiTaskFactsPlanDotsName" = "进度：已完成 %1$@ / %2$@";
+"uiTaskFactsPriority" = "优先级";
 "uiTaskFactsProgress" = "进度";
 "uiTaskFactsProject" = "项目";
 "uiTaskFactsReadDaysBefore" = "提前 %1$@ 天读取";
@@ -6213,8 +6223,14 @@
 "uiTaskFactsShowEarlier" = "显示更早的 · %1$@";
 "uiTaskFactsSkipped" = "已跳过";
 "uiTaskFactsTask" = "任务";
+"uiTaskPriorityHigh" = "高";
+"uiTaskPriorityLow" = "低";
+"uiTaskPriorityUrgent" = "紧急";
 "uiTaskResourceRun" = "运行";
+"uiTaskResourceRunHigh" = "高优先级";
+"uiTaskResourceRunLow" = "低优先级";
 "uiTaskResourceRunUnavailable" = "无法获取 %1$@ 上的运行状态";
+"uiTaskResourceRunUrgent" = "紧急";
 "uiTaskResourceRunWaitedUnderMinute" = "已等待不到 1 分钟";
 "uiTaskResourceUse" = "占用";
 "uiVoiceAbandon" = "放弃";

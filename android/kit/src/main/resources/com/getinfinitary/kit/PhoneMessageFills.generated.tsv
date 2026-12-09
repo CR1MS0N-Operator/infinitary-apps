@@ -1248,6 +1248,10 @@ commandUsageWrapped
 commandUsageWrappedWords		
 commandViewerSavePicture		
 commandViewerSavePictureWords		
+commandViewsLeft		
+commandViewsLeftWords		
+commandViewsRight		
+commandViewsRightWords		
 commandWhatsNewShow		
 commandWhatsNewShowWords		
 composerContinueWriting		
@@ -3851,7 +3855,9 @@ secretsApprovalSecret
 secretsApprovalSecrets		
 secretsApprovalSends		
 secretsApprovalTaskMany	program	
+secretsApprovalTaskManyOn	computer,program	
 secretsApprovalTaskOne	program	
+secretsApprovalTaskOneOn	computer,program	
 secretsApprovalTitleApp	secrets	
 secretsApprovalTitleProgram	program,secrets	
 secretsApprovalTitleProgramOne	name,program	
@@ -4858,6 +4864,7 @@ settingsKeyboardClashMovesKeeps	clash,command
 settingsKeyboardClashMovesNoKey	clash,command	
 settingsKeyboardFree		
 settingsKeyboardHeading		
+settingsKeyboardJobSwitchesWorkspaces		
 settingsKeyboardNoKey		
 settingsKeyboardNoMatch		
 settingsKeyboardNotTyping		
@@ -5382,7 +5389,9 @@ settingsScreenSections
 settingsSecretsAdd		
 settingsSecretsAddedWithProgram		
 settingsSecretsAllowedForItsTask		
+settingsSecretsAllowedForItsTaskOn	computer	
 settingsSecretsAllowedForTaskRow	program,task	
+settingsSecretsAllowedForTaskRowOn	computer,program,task	
 settingsSecretsBackupNote		
 settingsSecretsBroughtFrom	tool	
 settingsSecretsCancel		
@@ -6331,7 +6340,6 @@ uiCardKindDecision
 uiCardKindNote		
 uiCardKindTask		
 uiCardListAside	count	count
-uiCardListBack		
 uiCardListCount	count	count
 uiCardListLabel		
 uiCardListShow		
@@ -6349,6 +6357,7 @@ uiCardStackNext
 uiCardStackPrevious		
 uiCardStackShowNew		
 uiCardTaskRecord		
+uiCardViews		
 uiConsentNotNow		
 uiFileViewerNextPage		
 uiFileViewerNotViewable		
@@ -6421,6 +6430,7 @@ uiTaskFactsOpen
 uiTaskFactsPlanCount	done,total	
 uiTaskFactsPlanDotsName	done,total	
 uiTaskFactsPlanSkipped	count	count
+uiTaskFactsPriority		
 uiTaskFactsProgress		
 uiTaskFactsProject		
 uiTaskFactsReadDaysBefore	days	
@@ -6433,9 +6443,15 @@ uiTaskFactsReview
 uiTaskFactsShowEarlier	count	
 uiTaskFactsSkipped		
 uiTaskFactsTask		
+uiTaskPriorityHigh		
+uiTaskPriorityLow		
+uiTaskPriorityUrgent		
 uiTaskResourceRun		
 uiTaskResourceRunFree	memory,processors	processors
+uiTaskResourceRunHigh		
+uiTaskResourceRunLow		
 uiTaskResourceRunUnavailable	computer	
+uiTaskResourceRunUrgent		
 uiTaskResourceRunWaited	minutes	minutes
 uiTaskResourceRunWaitedUnderMinute		
 uiTaskResourceUse		

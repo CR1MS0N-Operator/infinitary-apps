@@ -243,6 +243,10 @@
   "commandUsageWrappedWords": "wrapped, compartir, imagen, resumen del año, publicar",
   "commandViewerSavePicture": "Guardar lo que muestra el visor",
   "commandViewerSavePictureWords": "descargar, imagen, foto, archivo, pdf, video, visor",
+  "commandViewsLeft": "Mostrar la vista de la izquierda",
+  "commandViewsLeftWords": "lista, pila, conversación, vista, izquierda",
+  "commandViewsRight": "Mostrar la vista de la derecha",
+  "commandViewsRightWords": "lista, pila, conversación, vista, derecha",
   "commandWhatsNewShow": "Mostrar las novedades",
   "commandWhatsNewShowWords": "lanzamiento, notas, cambios, versión"
 }

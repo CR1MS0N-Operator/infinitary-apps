@@ -7,6 +7,7 @@ import {
   checkChangedLanes,
   checkChangedNeeds,
   ciJourneyWorkers,
+  FEW_LINT_FILES,
   HEAVY_RUN_NEEDS,
   heavyRunWords,
   journeyRunNeeds,
@@ -402,9 +403,14 @@ function checkChangedRepo() {
 describe("repo checks and local Vitest runs in this computer's load line", () => {
   it("sizes check:changed scopes and Vitest workers within 4 processors", () => {
     expect(LOCAL_RUN_MAX_PROCESSORS).toBe(4);
-    expect(checkChangedNeeds("none")).toBeUndefined();
-    expect(checkChangedNeeds("typecheck")).toEqual({ processors: 2, memoryMib: 2048 });
-    expect(checkChangedNeeds("full")).toEqual({ processors: 4, memoryMib: 4096 });
+    expect(checkChangedNeeds("none", 0)).toBeUndefined();
+    expect(checkChangedNeeds("typecheck", 0)).toEqual({ processors: 2, memoryMib: 2048 });
+    // INF-10790 (INF-10719 fix 1): a full check linting few files asks one lane's place, so it
+    // fits beside the runs a batch merge starts; a wide change keeps the 2-lane place.
+    expect(FEW_LINT_FILES).toBe(40);
+    expect(checkChangedNeeds("full", 1)).toEqual({ processors: 2, memoryMib: 2048 });
+    expect(checkChangedNeeds("full", 40)).toEqual({ processors: 2, memoryMib: 2048 });
+    expect(checkChangedNeeds("full", 41)).toEqual({ processors: 4, memoryMib: 4096 });
     expect(checkChangedLanes({ processors: 2, memoryMib: 2048 })).toBe(1);
     expect(checkChangedLanes({ processors: 4, memoryMib: 4096 })).toBe(2);
     expect(vitestRunNeeds(1)).toEqual({
@@ -449,9 +455,7 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
     repo.commit("chore: main moves");
     repo.git("checkout", "-q", "work");
     repo.git("rebase", "-q", "main");
-    const needs = checkChangedNeeds("typecheck");
-    expect(needs).toBeDefined();
-    if (!needs) return;
+    const needs = { processors: 2, memoryMib: 2048 };
     const run = start(
       process.execPath,
       [join(repoRoot, "scripts", "check-changed.ts")],
@@ -475,33 +479,41 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
     }
   });
 
-  it("check:changed --full asks its full place (up to 4 processors) and leaves the line when stopped", async () => {
-    const { shell, runs } = await computerLine();
-    const repo = checkChangedRepo();
-    const needs = checkChangedNeeds("full");
-    expect(needs).toBeDefined();
-    if (!needs) return;
-    const run = start(
-      process.execPath,
-      [join(repoRoot, "scripts", "check-changed.ts"), "--full"],
-      shell("check-full"),
-      false,
-      repo.dir,
-    );
-    try {
-      await expect
-        .poll(runs)
-        .toEqual([
-          { taskId: "check-full", state: "waiting", demand: declared("check-changed", needs) },
-        ]);
-      expect(run.output()).toContain(heavyRunWords.asking("check-changed", needs));
-      run.child.kill("SIGKILL");
-      await run.exited;
-      await expect.poll(runs).toEqual([]);
-    } finally {
-      run.child.kill("SIGKILL");
-    }
-  });
+  // INF-10790 (INF-10719 fix 1): the place follows the files the check lints, counted by the script.
+  it.each([
+    { branchFiles: 1, needs: { processors: 2, memoryMib: 2048 } },
+    { branchFiles: 41, needs: { processors: 4, memoryMib: 4096 } },
+  ])(
+    "check:changed --full linting $branchFiles file(s) asks $needs.processors processors and leaves the line when stopped",
+    async ({ branchFiles, needs }) => {
+      const { shell, runs } = await computerLine();
+      const repo = checkChangedRepo();
+      for (let file = 1; file < branchFiles; file++)
+        repo.write(`src/wide${file}.ts`, `export const w = ${file};\n`);
+      if (branchFiles > 1) repo.commit("feat: wide change");
+      const run = start(
+        process.execPath,
+        [join(repoRoot, "scripts", "check-changed.ts"), "--full"],
+        shell("check-full"),
+        false,
+        repo.dir,
+      );
+      try {
+        await expect
+          .poll(runs)
+          .toEqual([
+            { taskId: "check-full", state: "waiting", demand: declared("check-changed", needs) },
+          ]);
+        expect(run.output()).toContain(`check:changed: ${branchFiles} changed file(s)`);
+        expect(run.output()).toContain(heavyRunWords.asking("check-changed", needs));
+        run.child.kill("SIGKILL");
+        await run.exited;
+        await expect.poll(runs).toEqual([]);
+      } finally {
+        run.child.kill("SIGKILL");
+      }
+    },
+  );
 
   it("a local vitest run asks the line sized to its files before workers start and releases on exit", {
     timeout: COLD_VITEST_BUDGET_MS,

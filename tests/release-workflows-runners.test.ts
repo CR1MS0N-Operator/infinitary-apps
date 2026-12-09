@@ -256,7 +256,13 @@ describe("each Mac job's kind", () => {
       "mini-mac-any",
     ],
     ["verify.yml", "lane", { matrix: { lane: "desktop-1" }, inputs: {} }, "split", "mini-mac-any"],
-    ["journeys.yml", "affected-journeys", { inputs: {} }, "journeys", "mini-mac-any"],
+    [
+      "journeys.yml",
+      "affected-journeys",
+      { inputs: {}, needs: { "choose-journeys": { outputs: { "project-mac": "true" } } } },
+      "journeys",
+      "mini-mac-any",
+    ],
     ["phone.yml", "scene-evidence", {}, "light", "mini-mac-any"],
     ["ios-release.yml", "testflight", {}, "testflight", "mini-mac-real"],
     ["mac-installer.yml", "build", { inputs: {} }, "build", "mini-mac-virtual"],
@@ -501,7 +507,12 @@ describe("each Mac job's kind", () => {
               vars,
               matrix,
               inputs: {},
-              needs: publishing(true),
+              // A journey request's part bound for the project's Mac; any
+              // other part runs on GitHub's macos-15, which needs no kind.
+              needs: {
+                ...publishing(true),
+                "choose-journeys": { outputs: { "project-mac": "true" } },
+              },
             });
           const before = runner({ ...today, MAC_QUEUES: "{}" });
           const configured = runner({ ...today, MAC_QUEUES: JSON.stringify(queues) });

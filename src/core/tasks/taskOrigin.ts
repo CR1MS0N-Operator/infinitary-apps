@@ -175,8 +175,15 @@ export type OriginReader = {
   handedOver(id: string): string[];
   /** Its plan: the task its basis names. */
   basis(id: string): string | undefined;
-  /** The tasks it follows up: those it was discovered from. */
+  /** The tasks it follows up: those it was discovered from, other than those in `foundOn`. */
   followsUp(id: string): string[];
+  /**
+   * The tasks a crewmate found it on (`file_followup`): a defect or risk
+   * found outside that task's work, so a message that started that work
+   * never asked for this one. A program the crewmate started for its own
+   * work, which its task waits on, is never one.
+   */
+  foundOn(id: string): string[];
   /**
    * Whether the app filed it when a merge card that listed it merged
    * (`TaskDeliveries.activateAfterMergeSteps`): the captain's merge started
@@ -365,19 +372,26 @@ function startedByFirstMate(reader: OriginReader, record: TaskRecord | undefined
   );
 }
 
-/** The tasks a task's work came from, in the order the walk tries them. */
-function sources(reader: OriginReader, id: string): string[] {
+/**
+ * The tasks a task's work came from, in the order the walk tries them;
+ * `named` marks one the walk names but never quotes. A task found and
+ * reported on is tried as found first, so a report from the task it was
+ * found on never quotes that task's message either.
+ */
+function sources(reader: OriginReader, id: string): { id: string; named: boolean }[] {
   const record = reader.get(id);
   const reports = reader.events(id).flatMap((event) => {
     const saved = savedOriginOf(event);
     return saved?.kind === "report" ? [saved.taskId] : [];
   });
+  const quoted = (ids: string[]) => ids.map((next) => ({ id: next, named: false }));
   return [
-    ...reader.handedOver(id),
-    ...(record?.parentId ? [record.parentId] : []),
-    ...[reader.basis(id)].filter((next): next is string => !!next),
-    ...reader.followsUp(id),
-    ...reports,
+    ...quoted(reader.handedOver(id)),
+    ...quoted(record?.parentId ? [record.parentId] : []),
+    ...quoted([reader.basis(id)].filter((next): next is string => !!next)),
+    ...quoted(reader.followsUp(id)),
+    ...reader.foundOn(id).map((next) => ({ id: next, named: true })),
+    ...quoted(reports),
   ];
 }
 
@@ -389,13 +403,15 @@ function sources(reader: OriginReader, id: string): string[] {
  * alone; with nothing of the captain's, the nearest task it came from.
  * Work handed over is tried before the task's own origin, so a replacement's
  * own message about the move never takes the first message's place. The
- * walk goes no further than a change the first mate marked its own, which
- * then reads "From" the task it came from.
+ * walk goes no further than a change the first mate marked its own, or than
+ * the task a crewmate found a follow-up on, which then reads "From" the
+ * task it came from.
  */
 export function originAbout(reader: OriginReader, id: string): TaskOriginLine | undefined {
   if (!reader.get(id)) return undefined;
   // `beyond` marks a task reached past a change the first mate marked its
-  // own: the walk names it as where the work came from, never quotes it.
+  // own, or one a crewmate found this work on: the walk names it as where
+  // the work came from, never quotes it.
   const order: { id: string; through: number; beyond: boolean }[] = [];
   const seen = new Set<string>([id]);
   // Handed-over work sits at the same distance, ahead of the task itself.
@@ -421,9 +437,9 @@ export function originAbout(reader: OriginReader, id: string): TaskOriginLine | 
     if (line) return line;
     const beyond = startedByFirstMate(reader, reader.get(at.id));
     for (const next of sources(reader, at.id)) {
-      if (seen.has(next) || !reader.get(next)) continue;
-      seen.add(next);
-      place(next, at.through + 1, beyond);
+      if (seen.has(next.id) || !reader.get(next.id)) continue;
+      seen.add(next.id);
+      place(next.id, at.through + 1, beyond || next.named);
     }
   }
   const quotable = order.filter((entry) => !entry.beyond);

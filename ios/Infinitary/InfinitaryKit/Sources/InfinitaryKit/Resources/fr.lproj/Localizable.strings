@@ -1196,6 +1196,10 @@
 "commandUsageWrappedWords" = "wrapped, partager, image, bilan de l’année, publier";
 "commandViewerSavePicture" = "Enregistrer ce que montre la visionneuse";
 "commandViewerSavePictureWords" = "télécharger, image, photo, fichier, pdf, vidéo, visionneuse";
+"commandViewsLeft" = "Afficher la vue de gauche";
+"commandViewsLeftWords" = "liste, pile, conversation, vue, gauche";
+"commandViewsRight" = "Afficher la vue de droite";
+"commandViewsRightWords" = "liste, pile, conversation, vue, droite";
 "commandWhatsNewShow" = "Afficher les nouveautés";
 "commandWhatsNewShowWords" = "version, notes, nouveautés, modifications";
 "composerContinueWriting" = "Continuer à écrire";
@@ -3690,7 +3694,9 @@
 "secretsApprovalSecrets" = "Secrets";
 "secretsApprovalSends" = "Envoie à";
 "secretsApprovalTaskMany" = "%1$@ avec ces secrets, quel que soit le script";
+"secretsApprovalTaskManyOn" = "%2$@ sur %1$@ avec ces secrets, quel que soit le script";
 "secretsApprovalTaskOne" = "%1$@ avec ce secret, quel que soit le script";
+"secretsApprovalTaskOneOn" = "%2$@ sur %1$@ avec ce secret, quel que soit le script";
 "secretsApprovalTitleApp" = "Donner %1$@ à Infinitary ?";
 "secretsApprovalTitleProgram" = "Donner %2$@ à %1$@ ?";
 "secretsApprovalTitleProgramOne" = "Donner %1$@ à %2$@ ?";
@@ -4675,6 +4681,7 @@
 "settingsKeyboardClashMovesNoKey" = "%1$@. L’enregistrement le déplace ici, et « %2$@ » n’aura plus de raccourci.";
 "settingsKeyboardFree" = "Aucune autre commande ne l’utilise.";
 "settingsKeyboardHeading" = "Clavier";
+"settingsKeyboardJobSwitchesWorkspaces" = "change d’espace de travail";
 "settingsKeyboardNoKey" = "Aucun raccourci";
 "settingsKeyboardNoMatch" = "Aucune commande ne correspond";
 "settingsKeyboardNotTyping" = "Hors saisie";
@@ -5185,7 +5192,9 @@
 "settingsSecretsAdd" = "Ajouter un secret";
 "settingsSecretsAddedWithProgram" = "Ajouté avec le programme";
 "settingsSecretsAllowedForItsTask" = "Autorisé pour sa tâche";
+"settingsSecretsAllowedForItsTaskOn" = "Autorisé pour sa tâche sur %1$@";
 "settingsSecretsAllowedForTaskRow" = "%1$@ peut l’utiliser pour « %2$@ »";
+"settingsSecretsAllowedForTaskRowOn" = "%2$@ sur %1$@ peut l’utiliser pour « %3$@ »";
 "settingsSecretsBackupNote" = "Enregistrez une copie chiffrée et une clé de récupération séparée. Conservez-les à l’écart l’une de l’autre : quiconque possède les deux peut lire les valeurs enregistrées. Cette clé ne peut pas être réinitialisée.";
 "settingsSecretsBroughtFrom" = "Importé depuis %1$@";
 "settingsSecretsCancel" = "Annuler";
@@ -6116,7 +6125,6 @@
 "uiCardKindDecision" = "Décision";
 "uiCardKindNote" = "Note";
 "uiCardKindTask" = "Tâche";
-"uiCardListBack" = "Revenir à la liste";
 "uiCardListLabel" = "Cartes qui vous attendent";
 "uiCardListShow" = "Liste";
 "uiCardListStack" = "Pile";
@@ -6132,6 +6140,7 @@
 "uiCardStackPrevious" = "Carte précédente";
 "uiCardStackShowNew" = "Afficher la carte nouvelle suivante";
 "uiCardTaskRecord" = "Fiche de la tâche";
+"uiCardViews" = "Vues";
 "uiConsentNotNow" = "Pas maintenant";
 "uiFileViewerNextPage" = "Page suivante";
 "uiFileViewerNotViewable" = "Ce fichier n’est ni un PDF, ni un enregistrement, ni une image, ni un son que la visionneuse peut montrer. Enregistre-le pour l’ouvrir.";
@@ -6201,6 +6210,7 @@
 "uiTaskFactsOpen" = "Ouvrir";
 "uiTaskFactsPlanCount" = "%1$@ sur %2$@";
 "uiTaskFactsPlanDotsName" = "Avancement : %1$@ sur %2$@ terminées";
+"uiTaskFactsPriority" = "Priorité";
 "uiTaskFactsProgress" = "Avancement";
 "uiTaskFactsProject" = "Projet";
 "uiTaskFactsReadDaysBefore" = "lu %1$@ j avant";
@@ -6213,8 +6223,14 @@
 "uiTaskFactsShowEarlier" = "Afficher les précédentes · %1$@";
 "uiTaskFactsSkipped" = "ignorée";
 "uiTaskFactsTask" = "Tâche";
+"uiTaskPriorityHigh" = "Haute";
+"uiTaskPriorityLow" = "Basse";
+"uiTaskPriorityUrgent" = "Urgente";
 "uiTaskResourceRun" = "Exécution";
+"uiTaskResourceRunHigh" = "priorité haute";
+"uiTaskResourceRunLow" = "priorité basse";
 "uiTaskResourceRunUnavailable" = "État d’exécution indisponible sur %1$@";
+"uiTaskResourceRunUrgent" = "urgente";
 "uiTaskResourceRunWaitedUnderMinute" = "attend depuis moins d’une minute";
 "uiTaskResourceUse" = "Consommation";
 "uiVoiceAbandon" = "Abandonner";

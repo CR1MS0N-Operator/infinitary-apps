@@ -57,6 +57,14 @@ The close stays recorded, with no start failure in Activity and no wake from eit
 On-request rows never appear in it; a captain-held row waits on its card.
 When completed blockers release a queued task, its Starting line in Activity names each finished task by its title and key.
 
+## Priority
+
+Every task has a priority from 0 to 3: 0 urgent, 1 high, 2 normal, the default, and 3 low; P0 to P3 name the same four.
+The first mate sets it with `create_task`, `spawn_crewmate` and `update_task`, and a project's directions may ask for one, such as a held batch's repair at 0.
+It orders the ready query above, the board's lanes, the Tasks rows and the first mate's task list, and the heavy-run line starts waiting runs by it, then by join time ([Heavy runs](heavy-runs.md), "Capacity and pressure").
+It never changes a consent, a check or a merge rule, and it never stops, pauses or puts back a running run.
+The task record's facts row names a priority other than normal, Urgent, High or Low, and nothing in the window sets it.
+
 ## A queued task's go
 
 A task's first start reaches placement only on a go, so the captain's standing directions reach work the ready sweep starts as they reach the captain's Start (`awaitsGo` and `heldForGo`, `src/core/orchestrator/readyGo.ts`).

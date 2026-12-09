@@ -115,7 +115,7 @@ function modelScope(
   return view.allModels;
 }
 
-/** When the window holding a model's least headroom on one account row resets. */
+/** When the least headroom resets, or when the last spent bound with a known future reset does. */
 export function limitingResetOf(
   provider: QuotaProviderView,
   nowMs: number,
@@ -123,8 +123,26 @@ export function limitingResetOf(
 ): number | undefined {
   const row = routingRow(provider, nowMs);
   if (!row) return undefined;
-  const id = modelScope(row, nowMs, modelId)?.limitingWindowId;
-  return row.windows.find((window) => window.id === id)?.resetsAtMs;
+  const scope = modelScope(row, nowMs, modelId);
+  if (!scope) return undefined;
+  if (scope.effectivePercentRemaining !== undefined && scope.effectivePercentRemaining <= 0) {
+    const bounds = new Set(scope.boundedBy);
+    let latest: number | undefined;
+    for (const { id, percentRemaining, resetsAtMs } of row.windows) {
+      if (
+        bounds.has(id) &&
+        percentRemaining !== undefined &&
+        percentRemaining <= 0 &&
+        resetsAtMs !== undefined &&
+        Number.isFinite(resetsAtMs) &&
+        resetsAtMs > (latest ?? nowMs)
+      ) {
+        latest = resetsAtMs;
+      }
+    }
+    return latest;
+  }
+  return row.windows.find((window) => window.id === scope.limitingWindowId)?.resetsAtMs;
 }
 
 /**

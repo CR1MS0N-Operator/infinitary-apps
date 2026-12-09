@@ -1196,6 +1196,10 @@
 "commandUsageWrappedWords" = "wrapped, share, picture, year in review, post";
 "commandViewerSavePicture" = "Save what the viewer shows";
 "commandViewerSavePictureWords" = "download, picture, image, file, pdf, video, viewer";
+"commandViewsLeft" = "Show the view on the left";
+"commandViewsLeftWords" = "list, stack, conversation, view, left";
+"commandViewsRight" = "Show the view on the right";
+"commandViewsRightWords" = "list, stack, conversation, view, right";
 "commandWhatsNewShow" = "Show what's new";
 "commandWhatsNewShowWords" = "release, notes, changes, version";
 "composerContinueWriting" = "Continue writing";
@@ -3690,7 +3694,9 @@
 "secretsApprovalSecrets" = "Secrets";
 "secretsApprovalSends" = "Sends to";
 "secretsApprovalTaskMany" = "%1$@ with these secrets, running any script";
+"secretsApprovalTaskManyOn" = "%2$@ on %1$@ with these secrets, running any script";
 "secretsApprovalTaskOne" = "%1$@ with this secret, running any script";
+"secretsApprovalTaskOneOn" = "%2$@ on %1$@ with this secret, running any script";
 "secretsApprovalTitleApp" = "Give %1$@ to Infinitary?";
 "secretsApprovalTitleProgram" = "Give %2$@ to %1$@?";
 "secretsApprovalTitleProgramOne" = "Give the %1$@ to %2$@?";
@@ -4675,6 +4681,7 @@
 "settingsKeyboardClashMovesNoKey" = "%1$@. Saving moves it here, and “%2$@” will have no key.";
 "settingsKeyboardFree" = "No other command uses it.";
 "settingsKeyboardHeading" = "Keyboard";
+"settingsKeyboardJobSwitchesWorkspaces" = "switches workspaces";
 "settingsKeyboardNoKey" = "No key";
 "settingsKeyboardNoMatch" = "No command matches";
 "settingsKeyboardNotTyping" = "When not typing";
@@ -5185,7 +5192,9 @@
 "settingsSecretsAdd" = "Add secret";
 "settingsSecretsAddedWithProgram" = "Added with the program";
 "settingsSecretsAllowedForItsTask" = "Allowed for its task";
+"settingsSecretsAllowedForItsTaskOn" = "Allowed for its task on %1$@";
 "settingsSecretsAllowedForTaskRow" = "%1$@ may use it for “%2$@”";
+"settingsSecretsAllowedForTaskRowOn" = "%2$@ on %1$@ may use it for “%3$@”";
 "settingsSecretsBackupNote" = "Save an encrypted copy and a separate recovery key. Keep them apart: anyone with both can read the saved values. There is no key reset.";
 "settingsSecretsBroughtFrom" = "Brought from %1$@";
 "settingsSecretsCancel" = "Cancel";
@@ -6116,7 +6125,6 @@
 "uiCardKindDecision" = "Decision";
 "uiCardKindNote" = "Note";
 "uiCardKindTask" = "Task";
-"uiCardListBack" = "Back to list";
 "uiCardListLabel" = "Cards waiting on you";
 "uiCardListShow" = "List";
 "uiCardListStack" = "Stack";
@@ -6132,6 +6140,7 @@
 "uiCardStackPrevious" = "Previous card";
 "uiCardStackShowNew" = "Show the next new card";
 "uiCardTaskRecord" = "Task record";
+"uiCardViews" = "Views";
 "uiConsentNotNow" = "Not now";
 "uiFileViewerNextPage" = "Next page";
 "uiFileViewerNotViewable" = "This file is not a PDF, recording, picture or sound the viewer can show. Save it to open it.";
@@ -6201,6 +6210,7 @@
 "uiTaskFactsOpen" = "Open";
 "uiTaskFactsPlanCount" = "%1$@ of %2$@";
 "uiTaskFactsPlanDotsName" = "Progress: %1$@ of %2$@ done";
+"uiTaskFactsPriority" = "Priority";
 "uiTaskFactsProgress" = "Progress";
 "uiTaskFactsProject" = "Project";
 "uiTaskFactsReadDaysBefore" = "read %1$@d before";
@@ -6213,8 +6223,14 @@
 "uiTaskFactsShowEarlier" = "Show earlier · %1$@";
 "uiTaskFactsSkipped" = "skipped";
 "uiTaskFactsTask" = "Task";
+"uiTaskPriorityHigh" = "High";
+"uiTaskPriorityLow" = "Low";
+"uiTaskPriorityUrgent" = "Urgent";
 "uiTaskResourceRun" = "Run";
+"uiTaskResourceRunHigh" = "high priority";
+"uiTaskResourceRunLow" = "low priority";
 "uiTaskResourceRunUnavailable" = "Run status unavailable on %1$@";
+"uiTaskResourceRunUrgent" = "urgent";
 "uiTaskResourceRunWaitedUnderMinute" = "waited under a minute";
 "uiTaskResourceUse" = "Use";
 "uiVoiceAbandon" = "Abandon";

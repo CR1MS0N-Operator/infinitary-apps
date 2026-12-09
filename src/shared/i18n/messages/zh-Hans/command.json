@@ -243,6 +243,10 @@
   "commandUsageWrappedWords": "wrapped, 分享, 图片, 年度回顾, 发布",
   "commandViewerSavePicture": "保存查看器显示的内容",
   "commandViewerSavePictureWords": "下载, 图片, 图像, 文件, pdf, 视频, 查看器",
+  "commandViewsLeft": "显示左侧的视图",
+  "commandViewsLeftWords": "列表, 卡片堆, 对话, 视图, 左",
+  "commandViewsRight": "显示右侧的视图",
+  "commandViewsRightWords": "列表, 卡片堆, 对话, 视图, 右",
   "commandWhatsNewShow": "显示新功能",
   "commandWhatsNewShowWords": "发布, 说明, 更新内容, 版本"
 }

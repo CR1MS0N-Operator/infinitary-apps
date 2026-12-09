@@ -1196,6 +1196,10 @@
 "commandUsageWrappedWords" = "wrapped, compartir, imagen, resumen del año, publicar";
 "commandViewerSavePicture" = "Guardar lo que muestra el visor";
 "commandViewerSavePictureWords" = "descargar, imagen, foto, archivo, pdf, video, visor";
+"commandViewsLeft" = "Mostrar la vista de la izquierda";
+"commandViewsLeftWords" = "lista, pila, conversación, vista, izquierda";
+"commandViewsRight" = "Mostrar la vista de la derecha";
+"commandViewsRightWords" = "lista, pila, conversación, vista, derecha";
 "commandWhatsNewShow" = "Mostrar las novedades";
 "commandWhatsNewShowWords" = "lanzamiento, notas, cambios, versión";
 "composerContinueWriting" = "Seguir escribiendo";
@@ -3690,7 +3694,9 @@
 "secretsApprovalSecrets" = "Secretos";
 "secretsApprovalSends" = "Envía a";
 "secretsApprovalTaskMany" = "%1$@ con estos secretos, con cualquier script";
+"secretsApprovalTaskManyOn" = "%2$@ en %1$@ con estos secretos, con cualquier script";
 "secretsApprovalTaskOne" = "%1$@ con este secreto, con cualquier script";
+"secretsApprovalTaskOneOn" = "%2$@ en %1$@ con este secreto, con cualquier script";
 "secretsApprovalTitleApp" = "¿Dar %1$@ a Infinitary?";
 "secretsApprovalTitleProgram" = "¿Dar %2$@ a %1$@?";
 "secretsApprovalTitleProgramOne" = "¿Dar %1$@ a %2$@?";
@@ -4675,6 +4681,7 @@
 "settingsKeyboardClashMovesNoKey" = "%1$@. Al guardar, pasa aquí y «%2$@» se queda sin tecla.";
 "settingsKeyboardFree" = "Ningún otro comando la usa.";
 "settingsKeyboardHeading" = "Teclado";
+"settingsKeyboardJobSwitchesWorkspaces" = "cambia de espacio de trabajo";
 "settingsKeyboardNoKey" = "Sin tecla";
 "settingsKeyboardNoMatch" = "Ningún comando coincide";
 "settingsKeyboardNotTyping" = "Cuando no escribes";
@@ -5185,7 +5192,9 @@
 "settingsSecretsAdd" = "Agregar secreto";
 "settingsSecretsAddedWithProgram" = "Agregado con el programa";
 "settingsSecretsAllowedForItsTask" = "Permitido para su tarea";
+"settingsSecretsAllowedForItsTaskOn" = "Permitido para su tarea en %1$@";
 "settingsSecretsAllowedForTaskRow" = "%1$@ puede usarlo para «%2$@»";
+"settingsSecretsAllowedForTaskRowOn" = "%2$@ en %1$@ puede usarlo para «%3$@»";
 "settingsSecretsBackupNote" = "Guarda una copia cifrada y una clave de recuperación aparte. Guárdalas por separado: quien tenga ambas puede leer los valores guardados. La clave no se puede restablecer.";
 "settingsSecretsBroughtFrom" = "Traído de %1$@";
 "settingsSecretsCancel" = "Cancelar";
@@ -6116,7 +6125,6 @@
 "uiCardKindDecision" = "Decisión";
 "uiCardKindNote" = "Nota";
 "uiCardKindTask" = "Tarea";
-"uiCardListBack" = "Volver a la lista";
 "uiCardListLabel" = "Tarjetas que te esperan";
 "uiCardListShow" = "Lista";
 "uiCardListStack" = "Pila";
@@ -6132,6 +6140,7 @@
 "uiCardStackPrevious" = "Tarjeta anterior";
 "uiCardStackShowNew" = "Mostrar la siguiente tarjeta nueva";
 "uiCardTaskRecord" = "Registro de la tarea";
+"uiCardViews" = "Vistas";
 "uiConsentNotNow" = "Ahora no";
 "uiFileViewerNextPage" = "Página siguiente";
 "uiFileViewerNotViewable" = "Este archivo no es un PDF, una grabación, una imagen ni un sonido que el visor pueda mostrar. Guárdalo para abrirlo.";
@@ -6201,6 +6210,7 @@
 "uiTaskFactsOpen" = "Abrir";
 "uiTaskFactsPlanCount" = "%1$@ de %2$@";
 "uiTaskFactsPlanDotsName" = "Progreso: %1$@ de %2$@ hechos";
+"uiTaskFactsPriority" = "Prioridad";
 "uiTaskFactsProgress" = "Progreso";
 "uiTaskFactsProject" = "Proyecto";
 "uiTaskFactsReadDaysBefore" = "leído %1$@ d antes";
@@ -6213,8 +6223,14 @@
 "uiTaskFactsShowEarlier" = "Mostrar anteriores · %1$@";
 "uiTaskFactsSkipped" = "omitido";
 "uiTaskFactsTask" = "Tarea";
+"uiTaskPriorityHigh" = "Alta";
+"uiTaskPriorityLow" = "Baja";
+"uiTaskPriorityUrgent" = "Urgente";
 "uiTaskResourceRun" = "Ejecución";
+"uiTaskResourceRunHigh" = "prioridad alta";
+"uiTaskResourceRunLow" = "prioridad baja";
 "uiTaskResourceRunUnavailable" = "Estado de ejecución no disponible en %1$@";
+"uiTaskResourceRunUrgent" = "urgente";
 "uiTaskResourceRunWaitedUnderMinute" = "lleva menos de un minuto esperando";
 "uiTaskResourceUse" = "Uso";
 "uiVoiceAbandon" = "Abandonar";
