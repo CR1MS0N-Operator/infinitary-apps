@@ -164,6 +164,21 @@ When no account may run a project, its work waits, and a line in your feed says 
 When you have two or more accounts of the provider your first mate uses, Settings lets you pick which one your first mate answers on.
 A **firstmate** tag marks that account.
 
+## A model at its cap
+
+You can tell Infinitary to run only a few crewmates through one model at a time, however many accounts or intelligence levels offer it.
+That keeps one heavily used model from taking every task once its provider slows down or its allowance runs low, while the rest of your crew keeps working.
+The number belongs to the model itself: it is shared by every account that offers it.
+
+Set it in **Models**, on the model's own panel, under **Crewmates at once**, or on the model's line inside a custom connection.
+Leave the field empty for no limit, which is what every model starts with; one or more, with no most.
+Press Enter or leave the field to save it, and the same number then shows in both places.
+
+When the model already runs that many crewmates, new work on it waits instead of starting.
+The task says why in words: that the model already runs that many crewmate turns, the most it may run at once.
+Nothing that is already running is paused or stopped to make room.
+As soon as one of those turns ends, the waiting task starts by itself, so a busy model never holds up your other work.
+
 ## New models
 
 When a provider starts offering one of your accounts a new model, it appears under **Not in use** in **Models**, and a line in your feed says so.
@@ -172,6 +187,15 @@ A check sends no prompt, so it uses none of your allowance.
 Amazon Bedrock and custom API connections are not checked this way.
 To check one account right away, open its **⋯** menu and choose **Check for new models**.
 It uses no allowance, and the row then says **Checked just now** or why the check could not run.
+
+## Pin a model for reviews or plans
+
+Under **First mate model**, the **Review model** and **Plan model** rows pin the model your crew uses for an independent review and for a task your first mate plans, such as a read-only planner.
+A pin is tried before your models' usual order, and a pinned review model is used even when a model from another company would have read the change.
+A pinned plan model plans the tasks your first mate sorts as plans, except a plan that asks for premium, one that escalates after a failed attempt, one that declares an intelligence level and one that delivers an operation.
+A pinned model is used even when little of its allowance is left, so a pin can reach the premium models no automatic choice starts on; **Auto** leaves the choice as it was.
+When the task's own models cannot offer the pinned model, Infinitary passes it over, says so under the task's model, and chooses as usual.
+Your first mate asks which model should review only while no review model is pinned, or while the pinned one is not a model that review can use.
 
 ## When an allowance runs out
 
@@ -208,6 +232,14 @@ Turn on **Use saved resets on their own** in the account's menu, or on that card
 Infinitary then uses one only when work waits and no account has room, and only when waiting for the allowance to refill would take long.
 Accounts with allowance left always come first.
 Activity says each time it uses one.
+
+### When a provider asks for room
+
+A provider can answer with a rate limit instead of a spent allowance.
+That is a request to slow down, not an empty plan.
+The model that met it pauses alone for the wait the provider asks for, and everything else keeps working, on that subscription's other models and across the rest of your crew.
+Before, the crewmate went on trying by itself, and after a few refusals its task read as stuck at its provider.
+Now the task says the model is held and goes on by itself when the wait ends, or at once when a turn on that model answers.
 
 ## Sign in again
 
@@ -329,7 +361,7 @@ A task that passes it stops at a safe point and asks you on a card before it spe
 When a conversation grows long, your first mate and crew summarize it and carry on from the summary, so each message costs less and still fits the model.
 Under **Intelligence**, **Summarize long conversations at** sets where that happens.
 
-- **Automatic** summarizes at 300,000 tokens, or sooner where a model charges more past a lower point.
+- **Automatic** summarizes your first mate at 100,000 tokens and crewmates at 300,000 tokens, or sooner where a model charges more past a lower point.
 - **150,000 tokens**, **200,000 tokens**, **300,000 tokens** or **500,000 tokens** summarizes at that number, or at a model's own limit when it is smaller.
 - **Each model's limit** summarizes only near each model's own limit, which can be a million tokens.
 

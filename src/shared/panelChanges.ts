@@ -105,7 +105,16 @@ export const PANEL_CHANGES = {
   dictation: true,
   "firstmate-model": true,
   "firstmate-account": true,
+  "review-model": [
+    "consent",
+    "A role pin steers every review; the captain chooses it in Settings → Intelligence",
+  ],
+  "plan-model": [
+    "consent",
+    "A role pin steers every plan; the captain chooses it in Settings → Intelligence",
+  ],
   "crew-slots": true,
+  "crew-cap": true,
   "crew-speed": true,
   "crew-reasoning": true,
   "crew-slots-reset": true,

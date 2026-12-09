@@ -549,10 +549,16 @@ export type CrewMachines = {
   cutOffOf(account: string): { class: CutOffClass; since: number; resetsAt?: number } | undefined;
   /**
    * The hold that computer last said stands on one model of an account
-   * `accountOf` keyed (docs/quota.md, "A hold on one model"), until its
-   * reset; undefined for none, and for a key of this Mac's own.
+   * `accountOf` keyed (docs/quota.md, "A hold on one model" and "A hold on
+   * a rate-limited model"), until its reset; undefined for none, and for a
+   * key of this Mac's own. `resetsAt` is when the hold ends, and `slowDown`
+   * says the provider asked its model to slow down, so that end is the
+   * wait it asked for rather than a plan's reset.
    */
-  modelHeldOf?(account: string, model: string): { since: number; resetsAt: number } | undefined;
+  modelHeldOf?(
+    account: string,
+    model: string,
+  ): { since: number; resetsAt: number; slowDown?: true } | undefined;
   /**
    * Whether that computer has said anything of its sign-ins since this Mac
    * started, so a cut-off on the account is known to stand or to be over;

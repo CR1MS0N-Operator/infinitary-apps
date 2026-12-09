@@ -471,6 +471,12 @@ describe("the first mate's seat on Antigravity", () => {
         taskId: "firstmate",
         text: "Done.",
       });
+      expect(run.events.filter((event) => event.type === "context_usage")).toEqual([
+        { type: "context_usage", tokens: 25_039 },
+        { type: "context_usage", tokens: 29_385 },
+        { type: "context_usage", tokens: 33_400 },
+        { type: "context_usage", tokens: 33_530 },
+      ]);
     });
 
     it("still stops it at a cap of three", async () => {

@@ -72,6 +72,7 @@ One row belongs to one conversation on one task; reopening it updates its last o
 `opened_at` is when this association was first recorded, and `last_at` is the latest recorded lifecycle boundary, not a claim about a provider's message timestamp.
 A backend that mints its id during its first turn is recorded when the resume token becomes available; until then the runtime retains why it opened.
 The current resume pointer is the task's resume binding on its execution record, and `current` is derived from that binding rather than stored on the conversation row.
+`v_sessions_v1` publishes these rows to a panel: one row per recorded conversation, naming its task and key, the task that task is a part of (`parent_task_id`, `parent_key`), the earlier conversation of the same task it opened after (`parent_conversation`), why it opened (`began`) and when (`opened_at`) (`docs/ui-plugins.md`, "The record, through SQL").
 A by-key `tasks` read includes `sessions`; list reads stay compact.
 Each row names its transcript file and computer, model and provider, account, opening reason, timestamps and whether it is current.
 A stronger-model task names `earlier_attempt` by task key; reading that key lists that attempt's own sessions, never copies them onto its successor.

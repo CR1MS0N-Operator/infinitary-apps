@@ -933,6 +933,7 @@
 "cardThreadSettingsNote" = "参考として作成者に送られます。返信で作成が承認されることはありません。";
 "cardThreadSettingsSent" = "%1$@ に返信と一緒に設定を送信";
 "cardThreadWaitModelCredits" = "保存しました（まだ送信していません）。このタスクのモデルには %1$@ プランの追加使用量が必要ですが、使い切っています。追加使用量に余裕が戻るか、プランがリセットされると、自動で %2$@ に届きます。";
+"cardThreadWaitModelSlowDown" = "保存しました（まだ送信していません）。%2$@ が %1$@ へのリクエストを制限しているため、このタスクはしばらく待機します。待ち時間が終わると、自動で %3$@ に届きます。";
 "cardThreadWaitReworkAuthor" = "回答済みです。%1$@ が新しいバージョンに合わせてこのカードを更新中で、終わるとあなたのもとに戻ります。";
 "cardThreadWaitReworkChecks" = "回答済みです。新しいバージョンのチェックが実行中で、終わるとこのカードがあなたのもとに戻ります。";
 "cardThreadWhoCaptain" = "あなた";
@@ -1666,9 +1667,11 @@
 "feedFirstMateProblem" = "一等航海士 · 問題：%1$@";
 "feedFirstMateSaid" = "一等航海士：%1$@";
 "feedFirstMateSet" = "一等航海士 · %1$@";
+"feedFirstmateFreshConversation" = "一等航海士が最近の文脈を引き継いで新しい会話を開始しました。";
 "feedFirstmateStepFiled" = "%1$@ のマージ時に、マージカードの記載どおり一等航海士の作業として登録";
 "feedFirstmateStepFiledWhy" = "%1$@ のマージ時に、マージカードの記載どおり一等航海士の作業として登録: %2$@";
 "feedHandedToFirstmate" = "一等航海士に渡しました。一等航海士が自分のツールで行います";
+"feedIntervalReviewStarted" = "アプリはバージョン %1$@ の中間レビューを開始しました";
 "feedMerged" = "マージ済み";
 "feedMergesOnItsOwn" = "自動でマージ";
 "feedModelCreditsRanOut" = "このモデルには追加使用量が必要ですが、使い切っています - 追加使用量に余裕が戻るか、プランがリセットされると再開します";
@@ -2262,8 +2265,13 @@
 "modelChoiceReviewAway" = "レビューはビルダーとは別のプロバイダーに回しました。利用枠に余裕のある %1$@ は選んでいません。";
 "modelChoiceReviewKept" = "このレベルにあるもう一方のプロバイダーのモデル %2$@ は残りが %1$@%% 以下だったため、レビューはビルダーのプロバイダーのままにしました。";
 "modelChoiceReviewKeptCredits" = "このレベルにあるもう一方のプロバイダーのモデル %1$@ は利用枠を使い切っていてクレジットを消費するため、レビューはビルダーのプロバイダーのままにしました。";
+"modelReasonPinMoved" = "タスクがその提供元から移されました";
+"modelReasonPinProject" = "このタスクのプロジェクトでは使えない可能性があります";
+"modelReasonPinUnserved" = "どのサインインも提供していません";
+"modelReasonPlanPinPassed" = "固定した計画のモデルはこのタスクを引き受けられませんでした: %1$@";
 "modelReasonReviewKept" = "ビルダーのプロバイダーで %1$@ をレビュー";
 "modelReasonReviewKeptUnnamed" = "ビルダーのプロバイダーでレビュー";
+"modelReasonReviewPinPassed" = "固定したレビューのモデルはこのタスクを引き受けられませんでした: %1$@";
 "noticeAskInProject" = "%1$@ · %2$@";
 "noticeReadyToMerge" = "マージの準備完了";
 "noticeReply" = "返信";
@@ -2425,6 +2433,7 @@
 "panelChangeCardSize" = "カードのサイズ";
 "panelChangeCopyStop" = "別のコンピュータでのコピー保持をやめる";
 "panelChangeCostLimit" = "タスクが追加の支出前に確認するタイミング";
+"panelChangeCrewCap" = "1つのモデルで同時に動くクルーメイトの数";
 "panelChangeCrewGrouping" = "クルーのアニメーションをプロジェクトごとにまとめる";
 "panelChangeCrewModelNames" = "クルーのモデル名を表示";
 "panelChangeCrewReasoning" = "クルーの思考の深さ";
@@ -2517,6 +2526,7 @@
 "panelMoveNotAsked" = "タスクを動かせるのは、このパネルでのあなた自身のクリックかキー操作だけです。何も書き込まれていません。";
 "panelRailFolded" = "スペースが足りないためパネルを折りたたみました";
 "panelRailMore" = "ほか%1$@件";
+"panelReadsSessions" = "各タスクの会話と、パートが属するタスク";
 "panelReadsSettings" = "外観、音楽、その他いくつかの設定";
 "panelRemoveBuilding" = "%2$@ は %1$@ で作成中です。そのタスクのターンが終わってから削除してください。";
 "panelRemoveBuildingCrew" = "%1$@ は乗組員が作成中です。そのターンが終わってから削除してください。";
@@ -4762,6 +4772,11 @@
 "settingsLocalSeatSaveFailed" = "ローカルモデルの設定を保存できませんでした。もう一度お試しください。";
 "settingsMenuPaused" = "一時停止中";
 "settingsModelsAutomaticChoice" = "Infinitary はタスクごとにモデルを選びます。タスクにモデルを指定するか、先に試すモデルを固定できます。";
+"settingsModelsCapField" = "%1$@ で同時に動くクルーメイト";
+"settingsModelsCapLabel" = "同時に動くクルーメイト";
+"settingsModelsCapNote" = "このモデルで同時に働けるクルーメイトの数です。引き受けられない作業はその旨を表示して待ち、クルーメイトが終わると始まります。実行中のものは停止しません。";
+"settingsModelsCapSaveFailed" = "このモデルで働くクルーメイトの数を保存できませんでした。もう一度お試しください。";
+"settingsModelsCapUncapped" = "上限なし";
 "settingsModelsDormantPins" = "これらの固定はアップデート前に無効でした。復元するまで Infinitary はこれらを試しません。プロジェクトの実行先を再び Infinitary に任せるには、「プロジェクト」→「実行先」で「自動」を選択します。";
 "settingsModelsHeading" = "モデル";
 "settingsModelsNotInUse" = "未使用";
@@ -5074,6 +5089,13 @@
 "settingsReasoningSaveFailed" = "推論を保存できませんでした。以前の選択が表示されたままです。もう一度お試しください。";
 "settingsReasoningSavedUnavailable" = "%1$@ · 保存済み、利用不可";
 "settingsReasoningUnavailable" = "推論の選択肢を利用できません";
+"settingsRoleModelPinFailed" = "そのモデルを固定できませんでした。もう一度お試しください。";
+"settingsRoleModelPinFailedPrefix" = "そのモデルを固定できませんでした：";
+"settingsRoleModelStranded" = "%1$@ — ここでサインインが提供していません";
+"settingsRolePlanModel" = "計画のモデル";
+"settingsRolePlanModelDescription" = "一等航海士が計画として分類したタスクを計画するモデルです。自動が選びます。";
+"settingsRoleReviewModel" = "レビューのモデル";
+"settingsRoleReviewModelDescription" = "レビューが実行されるときに作業を確認するモデルです。自動が選びます。ここでサインインが提供しない固定したモデルは見送られます。";
 "settingsRunbookArchitectureDescription" = "プロジェクトの部品、つながり、状態機械を図にし、変更がその図の上で何を動かすかを見ます。試験的な機能です。";
 "settingsRunbookArchitectureName" = "高度なアーキテクチャ";
 "settingsRunbookBatchesDescription" = "承認した変更を1つの一括プルリクエストにまとめてマージし、チェックを1回で済ませます。オンにすると、プロジェクトでこれを選べます。";
@@ -5469,7 +5491,7 @@
 "settingsSubscriptionsUseOnSelected" = "選んだプロジェクト";
 "settingsSubscriptionsUseOnTagTitle" = "%1$@ でのみ使用";
 "settingsSummaryPointAutomatic" = "自動";
-"settingsSummaryPointDescriptionAutomatic" = "一等航海士と乗組員は会話が %1$@ トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。";
+"settingsSummaryPointDescriptionAutomatic" = "一等航海士は会話が %1$@ トークン、乗組員は %2$@ トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。";
 "settingsSummaryPointDescriptionModelLimit" = "一等航海士と乗組員は各モデルの上限の近くでだけ会話を要約します。上限は 100 万トークンになることもあります。";
 "settingsSummaryPointDescriptionTokens" = "一等航海士と乗組員は会話が %1$@ トークンに達すると要約します。モデルの上限のほうが小さい場合は、その上限で要約します。";
 "settingsSummaryPointDescriptionUnread" = "一等航海士と乗組員は長い会話を要約し、費用を抑えてモデルに収めます。";

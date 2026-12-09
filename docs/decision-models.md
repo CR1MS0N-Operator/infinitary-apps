@@ -190,6 +190,7 @@ Nine uses are listed:
   It is on by default because, like the reply checks, it reaches only the person's own models or a decision model they approved.
 - `reviewer`, Choose a model for reviews: before an independent review starts with no model named for it, the question reads the builder's task, how the review started, the usual pick, the standing directions that apply to its project and each placed model, and answers usual or a model a direction calls for, and, when that model cannot review now, whether to wait for it (`docs/delivery-rigor.md`, "The review").
   It is on by default for the same reason as the computer question.
+  It is not asked while a review model is pinned in Settings and one the review's own pool serves, since that model outranks any pick it could make; a pin that pool does not serve is passed over, so the question is asked and a direction still steers (`docs/routing.md`, "A pinned review or plan model").
 - `event-screen`, Screen automation events: a new event of an automation that says what it waits for is asked `match`, `unrelated` or `unclear`, and only `unrelated` keeps it from the first mate (`docs/automation.md`, "The event screen").
   Its disclosure names what leaves: each event's summary, such as an email's sender and subject, which anyone who can email the person writes.
 - `card-reader`, Reader check on cards: two readings of a crewmate's card once it is up, told to its author as facts (`docs/card-authoring.md`, "The reader check").

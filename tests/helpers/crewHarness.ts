@@ -307,6 +307,8 @@ export type SetupExtras = {
   noteCutOff?: (accountId: string, cutOff: import("@shared/authFailure").CutOff) => void;
   /** A model's Settings name (`ModelSlots.nameOf`). */
   modelName?: (model: { provider: string; id: string }) => string;
+  /** Its cap on crewmate turns at once (`ModelSlots.cap`); absent, uncapped. */
+  modelCap?: (model: { provider: string; id: string }) => number | undefined;
   serveability?: AccountServeability;
   quotaGateCleared?: (ref: string, deviceId: string | null) => boolean | Promise<boolean>;
   quotaGateRefValid?: (ref: string) => boolean;
@@ -692,6 +694,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.costLimits ? { costLimits: extras.costLimits(db) } : {}),
     ...(extras.noteCutOff ? { noteCutOff: extras.noteCutOff } : {}),
     ...(extras.modelName ? { modelName: extras.modelName } : {}),
+    ...(extras.modelCap ? { modelCap: extras.modelCap } : {}),
     ...(extras.serveability ? { serveability: extras.serveability } : {}),
     ...(extras.quotaGateCleared ? { quotaGateCleared: extras.quotaGateCleared } : {}),
     ...(extras.quotaGateRefValid ? { quotaGateRefValid: extras.quotaGateRefValid } : {}),

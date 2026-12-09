@@ -7,6 +7,7 @@ import type { ToolObservation } from "@shared/toolCompletion";
 import type { RunbookSkillFiles } from "../../shared/runbooks";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import type { ModelRuntime } from "../pi/types";
+import { admissionRefusal, type ControlNeeds } from "./roles";
 import type { BoundTool, CrewmateToolDelegate } from "./tools";
 
 /**
@@ -217,9 +218,15 @@ export type TaskShell = { env: Readonly<Record<string, string>>; path: readonly 
 /**
  * `maxContextTokens` is a ceiling; `belowPriceStep` summarizes before a
  * request crosses the model's first price step; the lower of the two wins.
- * Neither leaves the backend's own trigger (`summaryCompaction`).
+ * `keepRecentTokens` bounds how many recent tokens Pi retains after a summary
+ * (absent uses Pi's default). Neither ceiling leaves the backend's own
+ * trigger (`summaryCompaction`).
  */
-export type SessionCompaction = { maxContextTokens?: number; belowPriceStep?: true };
+export type SessionCompaction = {
+  maxContextTokens?: number;
+  belowPriceStep?: true;
+  keepRecentTokens?: number;
+};
 
 export type SessionSpec = {
   homeSource?: SourceIdentity;
@@ -282,7 +289,12 @@ export type SessionSpec = {
    * (`compactionNow`); smaller model budgets still win.
    */
   compaction?: SessionCompaction | (() => SessionCompaction);
-  needs?: Partial<Pick<ControlProfile, "steer">>;
+  /**
+   * What the role this spec serves requires of its harness, from the role list
+   * (`templateNeeds` in `./roles`). A factory refuses a spec its profile does
+   * not meet, so a harness never half-serves a role.
+   */
+  needs?: ControlNeeds;
   /**
    * What the session's shell carries beyond the host's environment: a
    * task's commands (docs/axi-commands.md) and a crewmate's commit name
@@ -389,7 +401,12 @@ export type SessionEvent =
       type: "model_served";
       model: { provider: string; id: string };
       fallback?: { from: { provider: string; id: string }; category?: string };
-    };
+    }
+  /**
+   * The backend reported the conversation's current context size in tokens
+   * (Antigravity's `usage_update`). Owner-only, never broadcast.
+   */
+  | { type: "context_usage"; tokens: number };
 
 /** A live session. Every member is required, so an owner never asks what a session can do. */
 export type ModelSession = {
@@ -528,5 +545,5 @@ export type SessionFactories = {
 
 /** Generic admission: a role's needs against a backend's profile, with no role names. */
 export function admits(profile: ControlProfile, needs: SessionSpec["needs"]): boolean {
-  return !needs?.steer || needs.steer === profile.steer;
+  return admissionRefusal(profile, needs) === undefined;
 }

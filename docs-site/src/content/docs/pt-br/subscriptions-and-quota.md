@@ -18,12 +18,18 @@ source:
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
     "8049cabb52c45143"
+  "#a-model-at-its-cap":
+    "c34c0cdf04cae483"
   "#new-models":
     "b1f2cf4c64080fe7"
+  "#pin-a-model-for-reviews-or-plans":
+    "a75483a4911e854c"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
     "3df18a1eafaf612a"
+  "#when-a-provider-asks-for-room":
+    "67df022eae65e90b"
   "#sign-in-again":
     "8db1c0aa66b73938"
   "#custom-api":
@@ -43,7 +49,7 @@ source:
   "#usage":
     "b5ee4ecde9b11381"
   "#long-conversations":
-    "929a6d93f00adcc5"
+    "f2665c4c63b7caaa"
 title: Assinaturas e franquia
 description: Como adicionar suas assinaturas de IA, ver quanto ainda resta da franquia do seu plano e o que sua tripulação faz quando ela acaba.
 ---
@@ -209,6 +215,21 @@ Quando nenhuma conta pode rodar um projeto, o trabalho dele espera, e uma linha 
 Quando você tem duas ou mais contas do provedor que seu imediato usa, os Ajustes deixam você escolher em qual delas seu imediato responde.
 Uma etiqueta **imediato** marca essa conta.
 
+## Um modelo no seu limite {#a-model-at-its-cap}
+
+Você pode pedir ao Infinitary que só alguns crewmates trabalhem por vez com um modelo, por mais contas ou níveis de inteligência que o ofereçam.
+Assim um modelo muito usado não pega todo o trabalho quando o provedor fica lento ou a sua cota acaba, e o resto da sua tripulação continua trabalhando.
+O número é do próprio modelo: é compartilhado por todas as contas que o oferecem.
+
+Defina em **Modelos**, no painel do modelo, em **Crewmates por vez**, ou na linha do modelo dentro de uma API personalizada.
+Deixe o campo vazio para nenhum limite, que é como todo modelo começa; um ou mais, sem máximo.
+Pressione Enter ou saia do campo para salvar, e o mesmo número aparece então nos dois lugares.
+
+Quando o modelo já roda essa quantidade de crewmates, o trabalho novo espera em vez de começar.
+A tarefa diz por quê em palavras: que o modelo já está rodando essa quantidade de turnos de crewmates, o máximo deste modelo.
+Nada do que já está rodando é pausado ou parado para abrir espaço.
+Assim que um desses turnos termina, a tarefa que esperava começa sozinha, então um modelo ocupado nunca segura o seu outro trabalho.
+
 ## Modelos novos {#new-models}
 
 Quando um provedor começa a oferecer um modelo novo a uma das suas contas, ele aparece em **Sem uso** em **Modelos**, e uma linha no seu feed avisa.
@@ -217,6 +238,15 @@ Uma verificação não envia nenhum prompt, então não gasta nada da sua franqu
 Conexões do Amazon Bedrock e de API personalizada não são verificadas assim.
 Para verificar uma conta na hora, abra o menu **⋯** dela e escolha **Verificar novos modelos**.
 Isso não usa a franquia, e a linha mostra **Verificado agora mesmo** ou por que a verificação não pôde ser feita.
+
+## Fixe um modelo para as revisões ou os planos {#pin-a-model-for-reviews-or-plans}
+
+Em **Modelo do imediato**, as linhas **Modelo de revisão** e **Modelo de plano** fixam o modelo que sua tripulação usa para uma revisão independente e para uma tarefa que seu imediato planeja, como um planejador somente leitura.
+Um modelo fixado é tentado antes da ordem usual dos seus modelos, e um modelo de revisão fixado é usado mesmo quando um modelo de outra empresa teria revisado a mudança.
+Um modelo de plano fixado planeja as tarefas que seu imediato classifica como planos, exceto um plano que peça premium, um que escale após uma tentativa falha, um que declare um nível de inteligência e um que entregue uma operação.
+Um modelo fixado é usado mesmo quando resta pouco da cota dele, então um modelo fixado pode chegar aos modelos premium em que nenhuma escolha automática começa; **Automático** deixa a escolha como estava.
+Quando os próprios modelos da tarefa não podem oferecer o modelo fixado, o Infinitary o ignora, diz isso sob o modelo da tarefa e escolhe como sempre.
+Seu imediato só pergunta qual modelo deve revisar enquanto nenhum modelo de revisão está fixado ou enquanto o fixado não for um modelo que essa revisão possa usar.
 
 ## Quando uma franquia acaba {#when-an-allowance-runs-out}
 
@@ -253,6 +283,14 @@ Ative **Usar redefinições salvas por conta própria** no menu da conta, ou nes
 O Infinitary então só usa uma quando há trabalho esperando e nenhuma conta tem franquia, e só quando esperar a franquia renovar levaria muito tempo.
 As contas que ainda têm franquia sempre vêm primeiro.
 A Atividade avisa cada vez que ele usa uma.
+
+### Quando um provedor pede espaço {#when-a-provider-asks-for-room}
+
+Um provedor pode responder com um limite de requisições em vez de uma franquia esgotada.
+Isso é um pedido para ir mais devagar, não um plano vazio.
+O modelo que o encontrou fica em pausa sozinho pela espera que o provedor pedir, e todo o resto continua trabalhando, nos outros modelos dessa assinatura e no resto da sua tripulação.
+Antes, o crewmate continuava tentando sozinho, e depois de algumas recusas a tarefa aparecia como travada no provedor.
+Agora a tarefa diz que o modelo está em pausa e segue sozinha quando a espera termina, ou na hora em que um turno nesse modelo responde.
 
 ## Fazer login de novo {#sign-in-again}
 
@@ -374,7 +412,7 @@ Uma tarefa que passa dele para em um ponto seguro e pergunta a você em um cart�
 Quando uma conversa fica longa, seu imediato e sua tripulação a resumem e continuam a partir do resumo, para que cada mensagem custe menos e ainda caiba no modelo.
 Em **Inteligência**, **Resumir conversas longas em** define onde isso acontece.
 
-- **Automático** resume em 300.000 tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.
+- **Automático** resume seu imediato em 100.000 tokens e a tripulação em 300.000 tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.
 - **150.000 tokens**, **200.000 tokens**, **300.000 tokens** ou **500.000 tokens** resume nesse número, ou no limite do próprio modelo quando ele é menor.
 - **O limite de cada modelo** só resume perto do limite de cada modelo, que pode chegar a um milhão de tokens.
 

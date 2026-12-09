@@ -41,7 +41,11 @@ import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import { SessionRecordStore } from "../storage/sessionRecordStore";
 import type { ClaudeClientCheck } from "./claudeCli";
 import type { ClaudeRateLimit } from "./claudeEvents";
-import { CLAUDE_FIRSTMATE_MCP_OUTPUT_TOKENS, CLAUDE_STEER_PRIORITY } from "./claudeSessionOptions";
+import {
+  CLAUDE_FIRSTMATE_MCP_OUTPUT_TOKENS,
+  CLAUDE_STEER_PRIORITY,
+  claudeCompactionSettings,
+} from "./claudeSessionOptions";
 import {
   hasActiveSession,
   resetStoreLeasesForTest,
@@ -368,7 +372,7 @@ it("INF-447: the app owns compaction settings and removes all ambient budget ove
   for (const key of Object.keys(switches)) expect(s.harness().options.env?.[key]).toBeUndefined();
   expect(s.harness().options.settings).toMatchObject({
     autoCompactEnabled: true,
-    autoCompactWindow: 321192,
+    autoCompactWindow: 121192,
   });
   session.dispose();
 });
@@ -1606,18 +1610,33 @@ describe("the Claude seat's runaway bounds on the host's clock", () => {
   });
 });
 
-// INF-6693's plan: the person's summary point sets the client's window at the
-// point plus the first mate's 8,192 answer allowance and the client's 13,000
-// buffer; each model's limit leaves the client's own window.
+// INF-6693 & INA2-53: the first mate's automatic point is 100,000 tokens
+// (121,192 with the 8,192 answer allowance and 13,000 buffer), explicit
+// numeric points apply directly, "model" leaves the client's own window, and
+// crewmates stay at 300,000 tokens (321,192).
 it.each([
+  ["automatic", 121_192],
   [200_000, 221_192],
+  [300_000, 321_192],
   ["model", undefined],
-] as const)("a summary point of %s sets the client's window to %s", async (point, window) => {
-  const s = seat({ onInput: answering() });
-  const session = await s.factory(spec({ compaction: () => summaryCompaction(point) }));
-  await session.prompt("hello");
-  const settings = s.harness().options.settings as Record<string, unknown>;
-  expect(settings.autoCompactEnabled).toBe(true);
-  expect(settings.autoCompactWindow).toBe(window);
-  session.dispose();
+] as const)(
+  "a first-mate summary point of %s sets the client's window to %s",
+  async (point, window) => {
+    const s = seat({ onInput: answering() });
+    const session = await s.factory(
+      spec({ compaction: () => summaryCompaction(point, "firstmate") }),
+    );
+    await session.prompt("hello");
+    const settings = s.harness().options.settings as Record<string, unknown>;
+    expect(settings.autoCompactEnabled).toBe(true);
+    expect(settings.autoCompactWindow).toBe(window);
+    session.dispose();
+  },
+);
+
+it("leaves crewmate automatic compaction window at 321,192 tokens on Claude", () => {
+  expect(claudeCompactionSettings(summaryCompaction("automatic"))).toEqual({
+    autoCompactEnabled: true,
+    autoCompactWindow: 321_192,
+  });
 });

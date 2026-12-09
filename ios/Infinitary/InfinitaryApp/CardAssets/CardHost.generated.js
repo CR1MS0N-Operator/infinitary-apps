@@ -36785,6 +36785,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Saved, not sent yet: this task's model needs extra usage on your ${provider} plan, and it is used up. It goes to ${who} on its own once extra usage has room again or the plan resets.`;
   }
+  function cardThreadWaitModelSlowDown(input2) {
+    const model = input2.model;
+    const provider = input2.provider;
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمّ الحفظ ولم يُرسَل بعد: يحدّ ${provider} من الطلبات إلى ${model}، لذا تنتظر هذه المهمة قليلًا. يصل إلى ${who} تلقائيًا عند انتهاء الانتظار.`;
+      case "de":
+        return `Gespeichert, noch nicht gesendet: ${provider} begrenzt gerade die Anfragen an ${model}, deshalb wartet diese Aufgabe einen Moment. Es geht von selbst an ${who}, sobald die Wartezeit vorbei ist.`;
+      case "es":
+        return `Guardado, aún sin enviar: ${provider} está limitando las solicitudes a ${model}, así que esta tarea espera un momento. Le llega a ${who} por sí solo en cuanto termine la espera.`;
+      case "fr":
+        return `Enregistré, pas encore envoyé : ${provider} limite les requêtes vers ${model}, cette tâche attend donc un moment. Le message part tout seul vers ${who} dès que l’attente est terminée.`;
+      case "ja":
+        return `保存しました（まだ送信していません）。${provider} が ${model} へのリクエストを制限しているため、このタスクはしばらく待機します。待ち時間が終わると、自動で ${who} に届きます。`;
+      case "ko":
+        return `저장했어요. 아직 보내지 않았어요. ${provider}에서 ${model}로의 요청을 제한하고 있어서 이 작업은 잠시 기다려요. 대기가 끝나면 ${who}에게 자동으로 전달돼요.`;
+      case "pt-BR":
+        return `Salvo, ainda não enviado: o ${provider} está limitando as solicitações para ${model}, então esta tarefa espera um momento. Vai para ${who} sozinho assim que a espera terminar.`;
+      case "vi":
+        return `Đã lưu, chưa gửi: ${provider} đang giới hạn yêu cầu tới ${model}, nên tác vụ này chờ một lát. Tác vụ sẽ tự đến ${who} khi hết chờ.`;
+      case "zh-Hans":
+        return `已保存，尚未发送：${provider} 正在限制发往 ${model} 的请求，因此这个任务会稍等片刻。等待结束后，它会自动发给 ${who}。`;
+      case "zh-Hant":
+        return `已儲存，尚未傳送：${provider} 正在限制傳往 ${model} 的要求，因此這個任務會稍等片刻。等待結束後，它會自動傳給 ${who}。`;
+      case "en-XA":
+        return `[Šáṽéð, ñöţ šéñţ ýéţ: ${provider} îš ļîɱîţîñĝ ŕéǫûéšţš ţö ${model}, šö ţĥîš ţášķ ŵáîţš ƒöŕ á ɱöɱéñţ. Îţ ĝöéš ţö ${who} öñ îţš öŵñ öñçé ţĥé ŵáîţ éñðš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Saved, not sent yet: ‬${provider}‮ is limiting requests to ‬${model}‮, so this task waits for a moment. It goes to ‬${who}‮ on its own once the wait ends.‬`;
+    }
+    return `Saved, not sent yet: ${provider} is limiting requests to ${model}, so this task waits for a moment. It goes to ${who} on its own once the wait ends.`;
+  }
   function cardThreadWaitReworkAuthor(input2) {
     const who = input2.who;
     switch (currentLanguage()) {
@@ -60940,6 +60972,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `First mate · ${text}`;
   }
+  function feedFirstmateFreshConversation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ نائب القبطان محادثة جديدة بالسياق الأخير.`;
+      case "de":
+        return `Dein erster Offizier hat eine neue Unterhaltung mit dem jüngsten Kontext gestartet.`;
+      case "es":
+        return `Tu primer oficial inició una nueva conversación con el contexto reciente.`;
+      case "fr":
+        return `Votre second a démarré une nouvelle conversation avec le contexte récent.`;
+      case "ja":
+        return `一等航海士が最近の文脈を引き継いで新しい会話を開始しました。`;
+      case "ko":
+        return `일등항해사가 최근 맥락을 이어받아 새 대화를 시작했어요.`;
+      case "pt-BR":
+        return `Seu imediato iniciou uma nova conversa com o contexto recente.`;
+      case "vi":
+        return `Thuyền phó đã bắt đầu cuộc trò chuyện mới với ngữ cảnh gần đây.`;
+      case "zh-Hans":
+        return `你的大副带着近期上下文开始了新对话。`;
+      case "zh-Hant":
+        return `你的大副帶著近期上下文開始了新對話。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţáŕţéð á ñéŵ çöñṽéŕšáţîöñ ŵîţĥ ŕéçéñţ çöñţéẋţ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate started a new conversation with recent context.‬`;
+    }
+    return `Your first mate started a new conversation with recent context.`;
+  }
   function feedFirstmateStepFiled(input2) {
     const change = input2.change;
     switch (currentLanguage()) {
@@ -61035,6 +61096,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Handed to your first mate, which does it with its own tools‬`;
     }
     return `Handed to your first mate, which does it with its own tools`;
+  }
+  function feedIntervalReviewStarted(input2) {
+    const head2 = input2.head;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ التطبيق مراجعة دورية للنسخة ${head2}`;
+      case "de":
+        return `Die App hat eine Zwischenprüfung der Version ${head2} gestartet`;
+      case "es":
+        return `La app inició una revisión de intervalo de la versión ${head2}`;
+      case "fr":
+        return `L'app a lancé une révision intermédiaire de la version ${head2}`;
+      case "ja":
+        return `アプリはバージョン ${head2} の中間レビューを開始しました`;
+      case "ko":
+        return `앱이 ${head2} 버전의 중간 검토를 시작했습니다`;
+      case "pt-BR":
+        return `O app iniciou uma revisão de intervalo da versão ${head2}`;
+      case "vi":
+        return `Ứng dụng đã bắt đầu một đợt rà soát định kỳ của phiên bản ${head2}`;
+      case "zh-Hans":
+        return `应用已启动对版本 ${head2} 的间隔审查`;
+      case "zh-Hant":
+        return `應用程式已啟動對版本 ${head2} 的間隔審查`;
+      case "en-XA":
+        return `[Ţĥé áþþ šţáŕţéð áñ îñţéŕṽáļ ŕéṽîéŵ öƒ ṽéŕšîöñ ${head2} ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app started an interval review of version ‬${head2}`;
+    }
+    return `The app started an interval review of version ${head2}`;
   }
   function feedMerged() {
     switch (currentLanguage()) {
@@ -73851,6 +73942,123 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${model}, the other provider's model at this level, had used up its allowance and would have spent credits, so the review stayed on the builder's provider.`;
   }
+  function modelReasonPinMoved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتقلت المهمة بعيدًا عن مزوّده`;
+      case "de":
+        return `die Aufgabe ist von seinem Anbieter weggezogen`;
+      case "es":
+        return `la tarea se movió fuera de su proveedor`;
+      case "fr":
+        return `la tâche a été déplacée hors de son fournisseur`;
+      case "ja":
+        return `タスクがその提供元から移されました`;
+      case "ko":
+        return `작업이 제공자에서 옮겨졌어요`;
+      case "pt-BR":
+        return `a tarefa saiu do provedor dele`;
+      case "vi":
+        return `tác vụ đã rời khỏi nhà cung cấp của nó`;
+      case "zh-Hans":
+        return `任务已离开它的提供方`;
+      case "zh-Hant":
+        return `任務已離開它的提供方`;
+      case "en-XA":
+        return `[ţĥé ţášķ ɱöṽéð öƒƒ îţš þŕöṽîðéŕ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the task moved off its provider‬`;
+    }
+    return `the task moved off its provider`;
+  }
+  function modelReasonPinProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشروع هذه المهمة قد لا يسمح باستخدامه`;
+      case "de":
+        return `das Projekt dieser Aufgabe erlaubt es womöglich nicht`;
+      case "es":
+        return `puede que el proyecto de esta tarea no lo permita`;
+      case "fr":
+        return `le projet de cette tâche ne l’autorise peut-être pas`;
+      case "ja":
+        return `このタスクのプロジェクトでは使えない可能性があります`;
+      case "ko":
+        return `이 작업의 프로젝트가 허용하지 않을 수 있어요`;
+      case "pt-BR":
+        return `o projeto desta tarefa pode não permiti-lo`;
+      case "vi":
+        return `dự án của tác vụ này có thể không cho phép dùng nó`;
+      case "zh-Hans":
+        return `这个任务的项目可能不允许使用它`;
+      case "zh-Hant":
+        return `這個任務的專案可能不允許使用它`;
+      case "en-XA":
+        return `[ţĥîš ţášķ'š þŕöĵéçţ ɱáý ñöţ ûšé îţ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮this task's project may not use it‬`;
+    }
+    return `this task's project may not use it`;
+  }
+  function modelReasonPinUnserved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تسجيل دخول يوفّره`;
+      case "de":
+        return `keine Anmeldung bietet es an`;
+      case "es":
+        return `ninguna sesión iniciada lo ofrece`;
+      case "fr":
+        return `aucune connexion ne le fournit`;
+      case "ja":
+        return `どのサインインも提供していません`;
+      case "ko":
+        return `어떤 로그인도 제공하지 않아요`;
+      case "pt-BR":
+        return `nenhuma sessão iniciada o oferece`;
+      case "vi":
+        return `không có phiên đăng nhập nào cung cấp nó`;
+      case "zh-Hans":
+        return `没有登录能提供它`;
+      case "zh-Hant":
+        return `沒有登入能提供它`;
+      case "en-XA":
+        return `[ñö šîĝñ-îñ šéŕṽéš îţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮no sign-in serves it‬`;
+    }
+    return `no sign-in serves it`;
+  }
+  function modelReasonPlanPinPassed(input2) {
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نموذج التخطيط الذي ثبّتته لم يستطع أخذها: ${why}`;
+      case "de":
+        return `Das Plan-Modell, das du festgelegt hast, konnte sie nicht übernehmen: ${why}`;
+      case "es":
+        return `El modelo de planificación que fijaste no pudo tomarla: ${why}`;
+      case "fr":
+        return `Le modèle de plan que vous avez épinglé n’a pas pu la prendre : ${why}`;
+      case "ja":
+        return `固定した計画のモデルはこのタスクを引き受けられませんでした: ${why}`;
+      case "ko":
+        return `고정한 계획 모델이 이 작업을 맡을 수 없었어요: ${why}`;
+      case "pt-BR":
+        return `O modelo de plano que você fixou não pôde assumi-la: ${why}`;
+      case "vi":
+        return `Mô hình lập kế hoạch bạn đã ghim không nhận được tác vụ này: ${why}`;
+      case "zh-Hans":
+        return `你固定的计划模型没能接手这个任务：${why}`;
+      case "zh-Hant":
+        return `你固定的計畫模型沒能接手這個任務：${why}`;
+      case "en-XA":
+        return `[Ţĥé þļáñ ɱöðéļ ýöû þîññéð çöûļð ñöţ ţáķé îţ: ${why} ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The plan model you pinned could not take it: ‬${why}`;
+    }
+    return `The plan model you pinned could not take it: ${why}`;
+  }
   function modelReasonReviewKept(input2) {
     const task = input2.task;
     switch (currentLanguage()) {
@@ -73913,6 +74121,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Reviewing on the builder's provider‬`;
     }
     return `Reviewing on the builder's provider`;
+  }
+  function modelReasonReviewPinPassed(input2) {
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نموذج المراجعة الذي ثبّتته لم يستطع أخذها: ${why}`;
+      case "de":
+        return `Das Review-Modell, das du festgelegt hast, konnte sie nicht übernehmen: ${why}`;
+      case "es":
+        return `El modelo de revisión que fijaste no pudo tomarla: ${why}`;
+      case "fr":
+        return `Le modèle de revue que vous avez épinglé n’a pas pu la prendre : ${why}`;
+      case "ja":
+        return `固定したレビューのモデルはこのタスクを引き受けられませんでした: ${why}`;
+      case "ko":
+        return `고정한 검토 모델이 이 작업을 맡을 수 없었어요: ${why}`;
+      case "pt-BR":
+        return `O modelo de revisão que você fixou não pôde assumi-la: ${why}`;
+      case "vi":
+        return `Mô hình rà soát bạn đã ghim không nhận được tác vụ này: ${why}`;
+      case "zh-Hans":
+        return `你固定的审查模型没能接手这个任务：${why}`;
+      case "zh-Hant":
+        return `你固定的審查模型沒能接手這個任務：${why}`;
+      case "en-XA":
+        return `[Ţĥé ŕéṽîéŵ ɱöðéļ ýöû þîññéð çöûļð ñöţ ţáķé îţ: ${why} ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The review model you pinned could not take it: ‬${why}`;
+    }
+    return `The review model you pinned could not take it: ${why}`;
   }
   function noticeAskInProject(input2) {
     const ask = input2.ask;
@@ -74566,6 +74804,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮When a task asks before it spends more‬`;
     }
     return `When a task asks before it spends more`;
+  }
+  function panelChangeCrewCap() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كم رفيقًا يعمل عبر نموذج واحد`;
+      case "de":
+        return `Wie viele Crewmate durch ein Modell arbeiten`;
+      case "es":
+        return `Cuántos compañeros trabajan con un modelo`;
+      case "fr":
+        return `Combien de coéquipiers travaillent avec un modèle`;
+      case "ja":
+        return `1つのモデルで同時に動くクルーメイトの数`;
+      case "ko":
+        return `한 모델로 동시에 작업하는 크루메이트 수`;
+      case "pt-BR":
+        return `Quantos crewmates trabalham com um modelo`;
+      case "vi":
+        return `Bao nhiêu trợ thủ làm việc qua một mô hình`;
+      case "zh-Hans":
+        return `同时通过一个模型工作的队友数`;
+      case "zh-Hant":
+        return `同時透過一個模型工作的隊友數`;
+      case "en-XA":
+        return `[Ĥöŵ ɱáñý çŕéŵɱáţéš ŵöŕķ ţĥŕöûĝĥ öñé ɱöðéļ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮How many crewmates work through one model‬`;
+    }
+    return `How many crewmates work through one model`;
   }
   function panelChangeCrewGrouping() {
     switch (currentLanguage()) {
@@ -77659,6 +77926,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${count} more`;
   }
+  function panelReadsSessions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `محادثات كل مهمة، والمهمة التي ينتمي إليها كل جزء`;
+      case "de":
+        return `die Unterhaltungen jeder Aufgabe und zu welcher Aufgabe ein Teil gehört`;
+      case "es":
+        return `las conversaciones de cada tarea y a qué tarea pertenece una parte`;
+      case "fr":
+        return `les conversations de chaque tâche et la tâche dont chaque partie dépend`;
+      case "ja":
+        return `各タスクの会話と、パートが属するタスク`;
+      case "ko":
+        return `각 작업의 대화와 파트가 속한 작업`;
+      case "pt-BR":
+        return `as conversas de cada tarefa e a que tarefa uma parte pertence`;
+      case "vi":
+        return `các cuộc trò chuyện của mỗi tác vụ, và tác vụ mà mỗi phần thuộc về`;
+      case "zh-Hans":
+        return `每项任务的对话，以及每个部分属于哪项任务`;
+      case "zh-Hant":
+        return `每項任務的對話，以及每個部分屬於哪項任務`;
+      case "en-XA":
+        return `[éáçĥ ţášķ'š çöñṽéŕšáţîöñš, áñð ŵĥîçĥ ţášķ á þáŕţ ƀéļöñĝš ţö ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮each task's conversations, and which task a part belongs to‬`;
+    }
+    return `each task's conversations, and which task a part belongs to`;
+  }
   function panelReadsSettings() {
     switch (currentLanguage()) {
       case "ar":
@@ -79167,6 +79463,106 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮here‬`;
     }
     return `here`;
+  }
+  function placeModelFullWait(input2) {
+    const count = formatNumber(input2.count);
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `في الانتظار: ${model} لا يشغّل أي دور للرفاق الآن، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.`;
+          case "one":
+            return `في الانتظار: ${model} يشغّل بالفعل دورًا واحدًا للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.`;
+          case "two":
+            return `في الانتظار: ${model} يشغّل بالفعل دورين للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.`;
+          case "few":
+            return `في الانتظار: ${model} يشغّل بالفعل ${count} أدوار للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.`;
+          case "many":
+            return `في الانتظار: ${model} يشغّل بالفعل ${count} دورًا للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.`;
+          default:
+            return `في الانتظار: ${model} يشغّل بالفعل ${count} دور للرفاق، وهو الحد الأقصى لهذا النموذج، ولا يُوقف دور جارٍ أبدًا لإخلاء مكان. يبقى العمل الحالي حيث بدأ.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Wartet: ${model} führt bereits ${count} Crewmate-Runde aus, das Maximum für dieses Modell, und eine laufende Runde wird nie angehalten, um Platz zu machen. Bestehende Arbeit bleibt, wo sie begonnen hat.`;
+          default:
+            return `Wartet: ${model} führt bereits ${count} Crewmate-Runden aus, das Maximum für dieses Modell, und eine laufende Runde wird nie angehalten, um Platz zu machen. Bestehende Arbeit bleibt, wo sie begonnen hat.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Esperando: ${model} ya está ejecutando ${count} turno de compañeros, el máximo de este modelo, y un turno en marcha nunca se pausa para hacer sitio. El trabajo existente se queda donde empezó.`;
+          case "many":
+            return `Esperando: ${model} ya está ejecutando ${count} turnos de compañeros, el máximo de este modelo, y un turno en marcha nunca se pausa para hacer sitio. El trabajo existente se queda donde empezó.`;
+          default:
+            return `Esperando: ${model} ya está ejecutando ${count} turnos de compañeros, el máximo de este modelo, y un turno en marcha nunca se pausa para hacer sitio. El trabajo existente se queda donde empezó.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `En attente : ${model} fait déjà tourner ${count} tour de coéquipiers, le maximum de ce modèle, et un tour en cours n’est jamais mis en pause pour faire de la place. Le travail existant reste là où il a commencé.`;
+          case "many":
+            return `En attente : ${model} fait déjà tourner ${count} tours de coéquipiers, le maximum de ce modèle, et un tour en cours n’est jamais mis en pause pour faire de la place. Le travail existant reste là où il a commencé.`;
+          default:
+            return `En attente : ${model} fait déjà tourner ${count} tours de coéquipiers, le maximum de ce modèle, et un tour en cours n’est jamais mis en pause pour faire de la place. Le travail existant reste là où il a commencé.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `待機中: ${model} はすでに ${count} 件のクルーメイトのターンを実行中で、これがこのモデルの上限です。実行中のターンは場所を空けるために止められることはありません。既存の作業は始まった場所に残ります。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `대기 중: ${model}이(가) 이미 크루메이트 턴 ${count}개를 실행하고 있고, 이것이 이 모델의 최대치예요. 실행 중인 턴은 자리를 만들기 위해 멈추지 않아요. 기존 작업은 시작한 곳에 그대로 있어요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Aguardando: ${model} já está rodando ${count} turno de crewmates, o máximo deste modelo, e um turno em andamento nunca é pausado para abrir espaço. O trabalho existente fica onde começou.`;
+          case "many":
+            return `Aguardando: ${model} já está rodando ${count} turnos de crewmates, o máximo deste modelo, e um turno em andamento nunca é pausado para abrir espaço. O trabalho existente fica onde começou.`;
+          default:
+            return `Aguardando: ${model} já está rodando ${count} turnos de crewmates, o máximo deste modelo, e um turno em andamento nunca é pausado para abrir espaço. O trabalho existente fica onde começou.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Đang chờ: ${model} đang chạy ${count} lượt trợ thủ, mức tối đa cùng lúc, và một lượt đang chạy không bao giờ bị tạm dừng để nhường chỗ. Việc đã có vẫn ở nơi nó bắt đầu.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `等待中：${model} 已经在运行 ${count} 个队友回合，这是该模型的上限，而正在进行的回合绝不会为了腾出位置而暂停。已有的工作留在开始的地方。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `等待中：${model} 已經在執行 ${count} 個隊友回合，這是該模型的上限，而進行中的回合絕不會為了騰出位置而暫停。現有的工作留在開始的地方。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ŵáîţîñĝ: ${model} îš áļŕéáðý ŕûññîñĝ ${count} çŕéŵɱáţé ţûŕñ, ţĥé ɱöšţ îţ ɱáý ŕûñ áţ öñçé, áñð á ŕûññîñĝ ţûŕñ îš ñéṽéŕ þáûšéð ţö ɱáķé ŕööɱ. Éẋîšţîñĝ ŵöŕķ šţáýš ŵĥéŕé îţ šţáŕţéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Ŵáîţîñĝ: ${model} îš áļŕéáðý ŕûññîñĝ ${count} çŕéŵɱáţé ţûŕñš, ţĥé ɱöšţ îţ ɱáý ŕûñ áţ öñçé, áñð á ŕûññîñĝ ţûŕñ îš ñéṽéŕ þáûšéð ţö ɱáķé ŕööɱ. Éẋîšţîñĝ ŵöŕķ šţáýš ŵĥéŕé îţ šţáŕţéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Waiting: ‬${model}‮ is already running ‬${count}‮ crewmate turn, the most it may run at once, and a running turn is never paused to make room. Existing work stays where it started.‬`;
+          default:
+            return `‮Waiting: ‬${model}‮ is already running ‬${count}‮ crewmate turns, the most it may run at once, and a running turn is never paused to make room. Existing work stays where it started.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Waiting: ${model} is already running ${count} crewmate turn, the most it may run at once, and a running turn is never paused to make room. Existing work stays where it started.`;
+      default:
+        return `Waiting: ${model} is already running ${count} crewmate turns, the most it may run at once, and a running turn is never paused to make room. Existing work stays where it started.`;
+    }
   }
   function placeOn(input2) {
     const computer = input2.computer;
@@ -131501,6 +131897,152 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary chooses a model for each task. Name one for a task, or pin models to try first.`;
   }
+  function settingsModelsCapField(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الرفاق في وقت واحد مع ${model}`;
+      case "de":
+        return `Crewmate gleichzeitig für ${model}`;
+      case "es":
+        return `Compañeros a la vez con ${model}`;
+      case "fr":
+        return `Coéquipiers à la fois pour ${model}`;
+      case "ja":
+        return `${model} で同時に動くクルーメイト`;
+      case "ko":
+        return `${model} 동시 크루메이트`;
+      case "pt-BR":
+        return `Crewmates por vez com ${model}`;
+      case "vi":
+        return `Số trợ thủ cùng lúc cho ${model}`;
+      case "zh-Hans":
+        return `${model} 同时工作的队友`;
+      case "zh-Hant":
+        return `${model} 同時工作的隊友`;
+      case "en-XA":
+        return `[Çŕéŵɱáţéš áţ öñçé ƒöŕ ${model} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Crewmates at once for ‬${model}`;
+    }
+    return `Crewmates at once for ${model}`;
+  }
+  function settingsModelsCapLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الرفاق في وقت واحد`;
+      case "de":
+        return `Crewmate gleichzeitig`;
+      case "es":
+        return `Compañeros a la vez`;
+      case "fr":
+        return `Coéquipiers à la fois`;
+      case "ja":
+        return `同時に動くクルーメイト`;
+      case "ko":
+        return `동시 크루메이트`;
+      case "pt-BR":
+        return `Crewmates por vez`;
+      case "vi":
+        return `Số trợ thủ cùng lúc`;
+      case "zh-Hans":
+        return `同时工作的队友`;
+      case "zh-Hant":
+        return `同時工作的隊友`;
+      case "en-XA":
+        return `[Çŕéŵɱáţéš áţ öñçé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Crewmates at once‬`;
+    }
+    return `Crewmates at once`;
+  }
+  function settingsModelsCapNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كم رفيقًا يمكنه العمل عبر هذا النموذج في وقت واحد. العمل الذي لا يستطيع أخذه ينتظر ويقول ذلك، ويبدأ فور انتهاء رفيق. لا يُوقف أي عمل جارٍ.`;
+      case "de":
+        return `Wie viele Crewmate gleichzeitig durch dieses Modell arbeiten dürfen. Arbeit, die es nicht aufnehmen kann, wartet und sagt das, und beginnt, sobald ein Crewmate fertig ist. Nichts Laufendes wird angehalten.`;
+      case "es":
+        return `Cuántos compañeros pueden trabajar a la vez con este modelo. El trabajo que no puede asumir espera, diciéndolo, y empieza en cuanto un compañero termina. No se detiene nada de lo que ya está en marcha.`;
+      case "fr":
+        return `Combien de coéquipiers peuvent travailler en même temps avec ce modèle. Le travail qu’il ne peut pas prendre attend, en le disant, et démarre dès qu’un coéquipier a fini. Rien de ce qui tourne n’est arrêté.`;
+      case "ja":
+        return `このモデルで同時に働けるクルーメイトの数です。引き受けられない作業はその旨を表示して待ち、クルーメイトが終わると始まります。実行中のものは停止しません。`;
+      case "ko":
+        return `이 모델로 동시에 작업할 수 있는 크루메이트 수이며, 받을 수 없는 작업은 그렇게 표시하며 기다리고, 크루메이트가 끝나면 시작해요. 실행 중인 작업은 멈추지 않아요.`;
+      case "pt-BR":
+        return `Quantos crewmates podem trabalhar com este modelo por vez. O trabalho que ele não pode pegar espera, dizendo isso, e começa assim que um crewmate termina. Nada que já está rodando é parado.`;
+      case "vi":
+        return `Bao nhiêu trợ thủ có thể làm việc qua mô hình này cùng lúc. Việc nó không nhận được sẽ chờ, có báo như vậy, và bắt đầu khi một trợ thủ xong. Không có gì đang chạy bị dừng.`;
+      case "zh-Hans":
+        return `有多少队友可以同时通过这个模型工作，它无法接手的工作会等待并说明原因，队友一完成就会开始。已经在运行的工作不会被停止。`;
+      case "zh-Hant":
+        return `有多少隊友可以同時透過這個模型工作，它無法接手的工作會等待並說明原因，隊友一完成就會開始。已經在執行的工作不會被停止。`;
+      case "en-XA":
+        return `[Ĥöŵ ɱáñý çŕéŵɱáţéš ɱáý ŵöŕķ ţĥŕöûĝĥ ţĥîš ɱöðéļ áţ öñçé. Ŵöŕķ îţ çáññöţ ţáķé ŵáîţš, šáýîñĝ šö, áñð šţáŕţš ŵĥéñ á çŕéŵɱáţé ƒîñîšĥéš. Ñöţĥîñĝ áļŕéáðý ŕûññîñĝ îš šţöþþéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮How many crewmates may work through this model at once. Work it cannot take waits, saying so, and starts when a crewmate finishes. Nothing already running is stopped.‬`;
+    }
+    return `How many crewmates may work through this model at once. Work it cannot take waits, saying so, and starts when a crewmate finishes. Nothing already running is stopped.`;
+  }
+  function settingsModelsCapSaveFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر حفظ عدد الرفاق الذين يعملون عبر هذا النموذج. أعِد المحاولة.`;
+      case "de":
+        return `Die Anzahl der Crewmate, die durch dieses Modell arbeiten, konnte nicht gespeichert werden. Versuch es noch einmal.`;
+      case "es":
+        return `No se pudo guardar cuántos compañeros trabajan con este modelo. Inténtalo de nuevo.`;
+      case "fr":
+        return `Impossible d’enregistrer combien de coéquipiers travaillent avec ce modèle. Réessayez.`;
+      case "ja":
+        return `このモデルで働くクルーメイトの数を保存できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `이 모델로 작업하는 크루메이트 수를 저장할 수 없었어요. 다시 시도하세요.`;
+      case "pt-BR":
+        return `Não foi possível salvar quantos crewmates trabalham com este modelo. Tente de novo.`;
+      case "vi":
+        return `Không lưu được số trợ thủ làm việc qua mô hình này. Vui lòng thử lại.`;
+      case "zh-Hans":
+        return `无法保存有多少队友通过这个模型工作。请重试。`;
+      case "zh-Hant":
+        return `無法儲存有多少隊友透過這個模型工作。請再試一次。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ šáṽé ĥöŵ ɱáñý çŕéŵɱáţéš ŵöŕķ ţĥŕöûĝĥ ţĥîš ɱöðéļ. Þļéášé ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not save how many crewmates work through this model. Please try again.‬`;
+    }
+    return `Could not save how many crewmates work through this model. Please try again.`;
+  }
+  function settingsModelsCapUncapped() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بلا حد`;
+      case "de":
+        return `Kein Limit`;
+      case "es":
+        return `Sin límite`;
+      case "fr":
+        return `Sans limite`;
+      case "ja":
+        return `上限なし`;
+      case "ko":
+        return `제한 없음`;
+      case "pt-BR":
+        return `Sem limite`;
+      case "vi":
+        return `Không giới hạn`;
+      case "zh-Hans":
+        return `不限`;
+      case "zh-Hant":
+        return `不限`;
+      case "en-XA":
+        return `[Ñö ļîɱîţ ~~~]`;
+      case "ar-XB":
+        return `‮No limit‬`;
+    }
+    return `No limit`;
+  }
   function settingsModelsDormantPins() {
     switch (currentLanguage()) {
       case "ar":
@@ -142800,6 +143342,210 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Reasoning choices unavailable‬`;
     }
     return `Reasoning choices unavailable`;
+  }
+  function settingsRoleModelPinFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تثبيت هذا النموذج. حاول مرة أخرى.`;
+      case "de":
+        return `Das Modell konnte nicht angeheftet werden. Bitte versuch es noch einmal.`;
+      case "es":
+        return `No se pudo fijar ese modelo. Inténtalo de nuevo.`;
+      case "fr":
+        return `Impossible d’épingler ce modèle. Veuillez réessayer.`;
+      case "ja":
+        return `そのモデルを固定できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `그 모델을 고정할 수 없었어요. 다시 시도해 주세요.`;
+      case "pt-BR":
+        return `Não foi possível fixar esse modelo. Tente de novo.`;
+      case "vi":
+        return `Không thể ghim mô hình đó. Vui lòng thử lại.`;
+      case "zh-Hans":
+        return `无法固定该模型。请再试一次。`;
+      case "zh-Hant":
+        return `無法固定該模型。請再試一次。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ þîñ ţĥáţ ɱöðéļ. Þļéášé ţŕý áĝáîñ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not pin that model. Please try again.‬`;
+    }
+    return `Could not pin that model. Please try again.`;
+  }
+  function settingsRoleModelPinFailedPrefix() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تثبيت هذا النموذج: `;
+      case "de":
+        return `Das Modell konnte nicht angeheftet werden: `;
+      case "es":
+        return `No se pudo fijar ese modelo: `;
+      case "fr":
+        return `Impossible d’épingler ce modèle : `;
+      case "ja":
+        return `そのモデルを固定できませんでした：`;
+      case "ko":
+        return `그 모델을 고정할 수 없었어요: `;
+      case "pt-BR":
+        return `Não foi possível fixar esse modelo: `;
+      case "vi":
+        return `Không thể ghim mô hình đó: `;
+      case "zh-Hans":
+        return `无法固定该模型：`;
+      case "zh-Hant":
+        return `無法固定該模型：`;
+      case "en-XA":
+        return `[Çöûļð ñöţ þîñ ţĥáţ ɱöðéļ:  ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not pin that model: ‬`;
+    }
+    return `Could not pin that model: `;
+  }
+  function settingsRoleModelStranded(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${model} — لا يوفّره أي تسجيل دخول هنا`;
+      case "de":
+        return `${model} – kein Abo hier bietet es an`;
+      case "es":
+        return `${model}: ninguna sesión iniciada lo ofrece aquí`;
+      case "fr":
+        return `${model} – aucune connexion ici ne le fournit`;
+      case "ja":
+        return `${model} — ここでサインインが提供していません`;
+      case "ko":
+        return `${model} — 여기서 어떤 로그인도 제공하지 않아요`;
+      case "pt-BR":
+        return `${model} — nenhum login aqui fornece`;
+      case "vi":
+        return `${model} — không có đăng nhập nào ở đây cung cấp`;
+      case "zh-Hans":
+        return `${model}——这里没有登录提供它`;
+      case "zh-Hant":
+        return `${model}：這裡沒有登入提供它`;
+      case "en-XA":
+        return `[${model} — ñö šîĝñ-îñ ĥéŕé šéŕṽéš îţ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮ — no sign-in here serves it‬`;
+    }
+    return `${model} — no sign-in here serves it`;
+  }
+  function settingsRolePlanModel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نموذج التخطيط`;
+      case "de":
+        return `Modell für Pläne`;
+      case "es":
+        return `Modelo de planificación`;
+      case "fr":
+        return `Modèle de plan`;
+      case "ja":
+        return `計画のモデル`;
+      case "ko":
+        return `계획 모델`;
+      case "pt-BR":
+        return `Modelo de plano`;
+      case "vi":
+        return `Mô hình lập kế hoạch`;
+      case "zh-Hans":
+        return `计划模型`;
+      case "zh-Hant":
+        return `計畫模型`;
+      case "en-XA":
+        return `[Þļáñ ɱöðéļ ~~~~]`;
+      case "ar-XB":
+        return `‮Plan model‬`;
+    }
+    return `Plan model`;
+  }
+  function settingsRolePlanModelDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النموذج الذي يخطّط مهمة يصنّفها نائب القبطان كخطة. يختار الوضع التلقائي عنك.`;
+      case "de":
+        return `Das Modell, das eine Aufgabe plant, die dein erster Offizier als Plan einordnet. Automatisch wählt für dich.`;
+      case "es":
+        return `El modelo que planifica una tarea que tu primer oficial clasifica como plan. Automático elige por ti.`;
+      case "fr":
+        return `Le modèle qui planifie une tâche que votre second classe comme un plan. Auto choisit pour vous.`;
+      case "ja":
+        return `一等航海士が計画として分類したタスクを計画するモデルです。自動が選びます。`;
+      case "ko":
+        return `일등항해사가 계획으로 분류한 작업을 계획하는 모델이에요. 자동이 대신 골라요.`;
+      case "pt-BR":
+        return `O modelo que planeja uma tarefa que seu imediato classifica como plano. Automático escolhe por você.`;
+      case "vi":
+        return `Mô hình lập kế hoạch cho tác vụ mà thuyền phó xếp vào loại kế hoạch. Tự động chọn giúp bạn.`;
+      case "zh-Hans":
+        return `为你大副归为计划的任务做计划的模型。自动会替你选择。`;
+      case "zh-Hant":
+        return `為你大副歸為計畫的任務做計畫的模型。自動會替你選擇。`;
+      case "en-XA":
+        return `[Ţĥé ɱöðéļ ţĥáţ þļáñš á ţášķ ţĥé ƒîŕšţ ɱáţé šöŕţš áš á þļáñ. Åûţö çĥööšéš ƒöŕ ýöû. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The model that plans a task the first mate sorts as a plan. Auto chooses for you.‬`;
+    }
+    return `The model that plans a task the first mate sorts as a plan. Auto chooses for you.`;
+  }
+  function settingsRoleReviewModel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نموذج المراجعة`;
+      case "de":
+        return `Modell für Reviews`;
+      case "es":
+        return `Modelo de revisión`;
+      case "fr":
+        return `Modèle de revue`;
+      case "ja":
+        return `レビューのモデル`;
+      case "ko":
+        return `검토 모델`;
+      case "pt-BR":
+        return `Modelo de revisão`;
+      case "vi":
+        return `Mô hình rà soát`;
+      case "zh-Hans":
+        return `审查模型`;
+      case "zh-Hant":
+        return `審查模型`;
+      case "en-XA":
+        return `[Ŕéṽîéŵ ɱöðéļ ~~~~]`;
+      case "ar-XB":
+        return `‮Review model‬`;
+    }
+    return `Review model`;
+  }
+  function settingsRoleReviewModelDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النموذج الذي يراجع عملك عند إجراء مراجعة. يختار الوضع التلقائي عنك؛ ويُتجاوز النموذج المثبّت الذي لا يوفّره أي تسجيل دخول هنا.`;
+      case "de":
+        return `Das Modell, das deine Arbeit prüft, wenn ein Review läuft. Automatisch wählt für dich; ein angeheftetes Modell, das kein Abo hier anbietet, wird übergangen.`;
+      case "es":
+        return `El modelo que revisa tu trabajo cuando se hace una revisión. Automático elige por ti; un modelo fijado que ninguna sesión iniciada ofrece aquí se descarta.`;
+      case "fr":
+        return `Le modèle qui relit votre travail pendant une revue. Auto choisit pour vous ; un modèle épinglé qu’aucune connexion ici ne fournit est écarté.`;
+      case "ja":
+        return `レビューが実行されるときに作業を確認するモデルです。自動が選びます。ここでサインインが提供しない固定したモデルは見送られます。`;
+      case "ko":
+        return `검토가 실행될 때 작업을 검토하는 모델이에요. 자동이 대신 골라요. 여기서 어떤 로그인도 제공하지 않는 고정한 모델은 건너뛰어요.`;
+      case "pt-BR":
+        return `O modelo que revisa seu trabalho quando uma revisão roda. Automático escolhe por você; um modelo fixado que nenhum login aqui fornece é ignorado.`;
+      case "vi":
+        return `Mô hình rà soát công việc của bạn khi có một lần rà soát. Tự động chọn giúp bạn; một mô hình đã ghim mà không có đăng nhập nào ở đây cung cấp sẽ bị bỏ qua.`;
+      case "zh-Hans":
+        return `运行审查时审查你工作的模型。自动会替你选择；这里没有登录提供的已固定模型会被跳过。`;
+      case "zh-Hant":
+        return `執行審查時審查你工作的模型。自動會替你選擇；這裡沒有登入提供的已固定模型會被略過。`;
+      case "en-XA":
+        return `[Ţĥé ɱöðéļ ţĥáţ ŕéṽîéŵš ýöûŕ ŵöŕķ ŵĥéñ á ŕéṽîéŵ ŕûñš. Åûţö çĥööšéš ƒöŕ ýöû; á þîññéð ɱöðéļ ñö šîĝñ-îñ ĥéŕé šéŕṽéš îš þáššéð öṽéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The model that reviews your work when a review runs. Auto chooses for you; a pinned model no sign-in here serves is passed over.‬`;
+    }
+    return `The model that reviews your work when a review runs. Auto chooses for you; a pinned model no sign-in here serves is passed over.`;
   }
   function settingsRunbookArchitectureDescription() {
     switch (currentLanguage()) {
@@ -186534,6 +187280,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardThreadSettingsNote,
     cardThreadSettingsSent,
     cardThreadWaitModelCredits,
+    cardThreadWaitModelSlowDown,
     cardThreadWaitReworkAuthor,
     cardThreadWaitReworkChecks,
     cardThreadWhoCaptain,
@@ -187277,9 +188024,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedFirstMateProblem,
     feedFirstMateSaid,
     feedFirstMateSet,
+    feedFirstmateFreshConversation,
     feedFirstmateStepFiled,
     feedFirstmateStepFiledWhy,
     feedHandedToFirstmate,
+    feedIntervalReviewStarted,
     feedMerged,
     feedMergesOnItsOwn,
     feedModelCreditsRanOut,
@@ -187665,8 +188414,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     modelChoiceReviewAway,
     modelChoiceReviewKept,
     modelChoiceReviewKeptCredits,
+    modelReasonPinMoved,
+    modelReasonPinProject,
+    modelReasonPinUnserved,
+    modelReasonPlanPinPassed,
     modelReasonReviewKept,
     modelReasonReviewKeptUnnamed,
+    modelReasonReviewPinPassed,
     noticeAskInProject,
     noticeReadyToMerge,
     noticeReply,
@@ -187688,6 +188442,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeCardSize,
     panelChangeCopyStop,
     panelChangeCostLimit,
+    panelChangeCrewCap,
     panelChangeCrewGrouping,
     panelChangeCrewModelNames,
     panelChangeCrewReasoning,
@@ -187782,6 +188537,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelMoveNotAsked,
     panelRailFolded,
     panelRailMore,
+    panelReadsSessions,
     panelReadsSettings,
     panelRemoveBuilding,
     panelRemoveBuildingCrew,
@@ -187830,6 +188586,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     pastedFileRemoveNamed,
     placeAs,
     placeHere,
+    placeModelFullWait,
     placeOn,
     placeOnOther,
     placeOther,
@@ -189361,6 +190118,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLocalSeatSaveFailed,
     settingsMenuPaused,
     settingsModelsAutomaticChoice,
+    settingsModelsCapField,
+    settingsModelsCapLabel,
+    settingsModelsCapNote,
+    settingsModelsCapSaveFailed,
+    settingsModelsCapUncapped,
     settingsModelsDormantPins,
     settingsModelsHeading,
     settingsModelsNotInUse,
@@ -189687,6 +190449,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsReasoningSaveFailed,
     settingsReasoningSavedUnavailable,
     settingsReasoningUnavailable,
+    settingsRoleModelPinFailed,
+    settingsRoleModelPinFailedPrefix,
+    settingsRoleModelStranded,
+    settingsRolePlanModel,
+    settingsRolePlanModelDescription,
+    settingsRoleReviewModel,
+    settingsRoleReviewModelDescription,
     settingsRunbookArchitectureDescription,
     settingsRunbookArchitectureName,
     settingsRunbookBatchesDescription,
@@ -191845,6 +192614,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardThreadSettingsNote": [],
     "cardThreadSettingsSent": ["time"],
     "cardThreadWaitModelCredits": ["provider", "who"],
+    "cardThreadWaitModelSlowDown": ["model", "provider", "who"],
     "cardThreadWaitReworkAuthor": ["who"],
     "cardThreadWaitReworkChecks": [],
     "cardThreadWhoCaptain": [],
@@ -192588,9 +193358,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedFirstMateProblem": ["problem"],
     "feedFirstMateSaid": ["text"],
     "feedFirstMateSet": ["text"],
+    "feedFirstmateFreshConversation": [],
     "feedFirstmateStepFiled": ["change"],
     "feedFirstmateStepFiledWhy": ["change", "why"],
     "feedHandedToFirstmate": [],
+    "feedIntervalReviewStarted": ["head"],
     "feedMerged": [],
     "feedMergesOnItsOwn": [],
     "feedModelCreditsRanOut": [],
@@ -192976,8 +193748,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "modelChoiceReviewAway": ["model"],
     "modelChoiceReviewKept": ["floor", "model"],
     "modelChoiceReviewKeptCredits": ["model"],
+    "modelReasonPinMoved": [],
+    "modelReasonPinProject": [],
+    "modelReasonPinUnserved": [],
+    "modelReasonPlanPinPassed": ["why"],
     "modelReasonReviewKept": ["task"],
     "modelReasonReviewKeptUnnamed": [],
+    "modelReasonReviewPinPassed": ["why"],
     "noticeAskInProject": ["ask", "project"],
     "noticeReadyToMerge": [],
     "noticeReply": [],
@@ -192999,6 +193776,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeCardSize": [],
     "panelChangeCopyStop": [],
     "panelChangeCostLimit": [],
+    "panelChangeCrewCap": [],
     "panelChangeCrewGrouping": [],
     "panelChangeCrewModelNames": [],
     "panelChangeCrewReasoning": [],
@@ -193093,6 +193871,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelMoveNotAsked": [],
     "panelRailFolded": [],
     "panelRailMore": ["count"],
+    "panelReadsSessions": [],
     "panelReadsSettings": [],
     "panelRemoveBuilding": ["task", "title"],
     "panelRemoveBuildingCrew": ["title"],
@@ -193141,6 +193920,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "pastedFileRemoveNamed": ["name"],
     "placeAs": ["user"],
     "placeHere": [],
+    "placeModelFullWait": ["count", "model"],
     "placeOn": ["computer"],
     "placeOnOther": [],
     "placeOther": [],
@@ -194672,6 +195452,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLocalSeatSaveFailed": [],
     "settingsMenuPaused": [],
     "settingsModelsAutomaticChoice": [],
+    "settingsModelsCapField": ["model"],
+    "settingsModelsCapLabel": [],
+    "settingsModelsCapNote": [],
+    "settingsModelsCapSaveFailed": [],
+    "settingsModelsCapUncapped": [],
     "settingsModelsDormantPins": [],
     "settingsModelsHeading": [],
     "settingsModelsNotInUse": [],
@@ -194998,6 +195783,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsReasoningSaveFailed": [],
     "settingsReasoningSavedUnavailable": ["reasoning"],
     "settingsReasoningUnavailable": [],
+    "settingsRoleModelPinFailed": [],
+    "settingsRoleModelPinFailedPrefix": [],
+    "settingsRoleModelStranded": ["model"],
+    "settingsRolePlanModel": [],
+    "settingsRolePlanModelDescription": [],
+    "settingsRoleReviewModel": [],
+    "settingsRoleReviewModelDescription": [],
     "settingsRunbookArchitectureDescription": [],
     "settingsRunbookArchitectureName": [],
     "settingsRunbookBatchesDescription": [],
@@ -204560,7 +205352,16 @@ ${FRAME_KEYBOARD_SCRIPT}
     dictation: true,
     "firstmate-model": true,
     "firstmate-account": true,
+    "review-model": [
+      "consent",
+      "A role pin steers every review; the captain chooses it in Settings → Intelligence"
+    ],
+    "plan-model": [
+      "consent",
+      "A role pin steers every plan; the captain chooses it in Settings → Intelligence"
+    ],
     "crew-slots": true,
+    "crew-cap": true,
     "crew-speed": true,
     "crew-reasoning": true,
     "crew-slots-reset": true,
@@ -204664,7 +205465,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     "v_routing_v1",
     "v_placements_v1",
     "v_projects_v1",
-    "v_repos_v1"
+    "v_repos_v1",
+    "v_sessions_v1"
   ];
   const SQL_VIEW_NAME_PATTERN = /^v_[a-z][a-z0-9_]*_v[1-9][0-9]*$/;
   const sqlViewNameSchema = string().regex(SQL_VIEW_NAME_PATTERN, {
@@ -210000,14 +210802,26 @@ ${startersHtml()}`;
       credits: literal(true).optional()
     }).optional(),
     /**
-     * The models of this account held on a spent usage-credits allowance
-     * while it serves its others (docs/quota.md, "A hold on one model"):
-     * each model id, when the hold began and when it resets (epoch ms). A
-     * computer that runs work tells its home this with its sign-ins, so a
-     * task there on that model waits as one on the home's own accounts does.
-     * Absent when none stands.
+     * The models of this account held while it serves its others
+     * (docs/quota.md, "A hold on one model" and "A hold on a rate-limited
+     * model"): each model id, when the hold began and when it ends (epoch
+     * ms). A computer that runs work tells its home this with its sign-ins,
+     * so a task there on that model waits as one on the home's own accounts
+     * does. Absent when none stands.
+     *
+     * `slowDown` marks the provider asking its model to slow down: `resetsAt`
+     * is that wait's end, never a plan's reset. A home that does not list the
+     * change reads such an entry as a hold for a spent allowance ending at
+     * the same moment (`model-slow-down-holds.md`).
      */
-    modelHolds: array(object({ model: string(), since: number(), resetsAt: number() })).optional()
+    modelHolds: array(
+      object({
+        model: string(),
+        since: number(),
+        resetsAt: number(),
+        slowDown: literal(true).optional()
+      })
+    ).optional()
   });
   const machineLoginOutcomeSchema = _enum(["signed-out", "kept", "not-signed-out"]);
   const appFollowStepSchema = _enum(["getting", "waiting", "restarting", "cannot", "failed"]);
@@ -210992,6 +211806,8 @@ ${startersHtml()}`;
     string(),
     partialRecord(slotSchema, reasoningChoiceSchema)
   );
+  const MODEL_CAP_MIN = 1;
+  const modelCapSchema = number().int().min(MODEL_CAP_MIN);
   object({
     version: literal(1),
     /** offering → slots. An absent key or an empty array is OFF: never auto-picked, still pinnable. */
@@ -211002,6 +211818,8 @@ ${startersHtml()}`;
     reasoning: reasoningOverridesSchema.optional(),
     /** Per offering, shared by every account; absent means Standard. */
     speed: record(string(), crewSpeedSchema).optional(),
+    /** Per offering: how many crewmate turns it runs at once (`modelCapSchema`); absent means uncapped. */
+    caps: record(string(), modelCapSchema).optional(),
     /**
      * offering → when it arrived as announced news (epoch ms), for the board's
      * "new" mark. Saved, so a later catalog read or a restart keeps the mark
@@ -211026,6 +211844,8 @@ ${startersHtml()}`;
     label: string(),
     /** empty = off (in no slot); may carry more than one. */
     slots: array(slotSchema),
+    /** How many crewmate turns this model runs at once; absent means uncapped. */
+    cap: modelCapSchema.optional(),
     reasoningCapabilities: reasoningCapabilitiesSchema.optional(),
     speed: crewSpeedSchema.optional(),
     /** Union of fresh account capabilities, not a promise about a routed account. */
@@ -212574,7 +213394,12 @@ ${startersHtml()}`;
     models: array(catalogModelViewSchema)
   });
   const modelPinSchema = object({ provider: string(), id: string() });
-  object({ provider: string(), id: string() });
+  const piModelRefViewSchema = object({ provider: string(), id: string() });
+  _enum(["review", "plan"]);
+  object({
+    review: piModelRefViewSchema.nullable(),
+    plan: piModelRefViewSchema.nullable()
+  });
   object({
     // Kept on the wire for older paired views; the home always reports true.
     dynamicRouting: boolean(),
@@ -213801,13 +214626,14 @@ ${startersHtml()}`;
     /** Written before asynchronous preparation, so closing an unsent start is provably safe. */
     preparationStarted: boolean().optional()
   });
-  const placementWaitKindSchema = _enum(["model", "room", "other"]);
+  const placementWaitKindSchema = _enum(["model", "cap", "room", "other"]);
   const placementWaitSchema = object({
     kind: placementWaitKindSchema,
     words: string(),
     /**
      * The words as a fact, worded where they are shown; `words` is its English
-     * (docs/i18n.md, "Saved facts"). Only the premium-model and Use on waits carry one yet.
+     * (docs/i18n.md, "Saved facts"). The premium-model, model-full and Use on waits
+     * carry one so far.
      */
     said: saidPartSchema.optional(),
     /** When this kind of placement wait began; unchanged by fresh resource readings. */
@@ -214200,6 +215026,12 @@ ${startersHtml()}`;
     resetsAt: number().optional(),
     /** The model held for usage credits while the plan has room (`docs/quota.md`, "A hold on one model"). */
     model: string().min(1).optional(),
+    /**
+     * The hold on `model` is the provider asking for room
+     * (`docs/quota.md`, "A hold on a rate-limited model"): `resetsAt` is the
+     * wait's end, never a plan's reset.
+     */
+    slowDown: literal(true).optional(),
     /**
      * Where the account is, for a task on a computer that runs work, which
      * runs on that computer's own sign-in ("on Mac mini", "as Builder");
@@ -216281,7 +217113,15 @@ ${startersHtml()}`;
     /** R0: the served model is the one the captain named. */
     named: boolean().optional(),
     /** The served model is pinned in Settings, which outranks every slot. */
-    pinned: boolean().optional()
+    pinned: boolean().optional(),
+    /**
+     * A role's model pinned in Settings that could not take this task, so the
+     * ladder chose instead (INA2-89): the role and why routing passed it over.
+     */
+    pinPassed: object({
+      role: _enum(["review", "plan"]),
+      miss: _enum(["unserved", "project", "moved"])
+    }).optional()
   });
   const personalVersionSchema = object({
     version: string().regex(/^[0-9a-f]{64}$/),

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "panel-sessions-view",
+      "reason": "A panel may now read which task a conversation runs on, which task that task is a part of, and which earlier conversation of the same task it replaced. This adds a view to the data panels and the crew's cards can query; it changes no screen the app draws itself, and a panel shows it only once someone builds one."
+    }
+  ]
+}

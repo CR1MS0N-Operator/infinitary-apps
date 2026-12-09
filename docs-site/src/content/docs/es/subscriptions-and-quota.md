@@ -18,12 +18,18 @@ source:
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
     "8049cabb52c45143"
+  "#a-model-at-its-cap":
+    "c34c0cdf04cae483"
   "#new-models":
     "b1f2cf4c64080fe7"
+  "#pin-a-model-for-reviews-or-plans":
+    "a75483a4911e854c"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
     "3df18a1eafaf612a"
+  "#when-a-provider-asks-for-room":
+    "67df022eae65e90b"
   "#sign-in-again":
     "8db1c0aa66b73938"
   "#custom-api":
@@ -43,7 +49,7 @@ source:
   "#usage":
     "b5ee4ecde9b11381"
   "#long-conversations":
-    "929a6d93f00adcc5"
+    "f2665c4c63b7caaa"
 title: Suscripciones y asignación
 description: Cómo agregar tus suscripciones de IA, leer cuánto queda de la asignación de tu plan y qué hace tu tripulación cuando se agota.
 ---
@@ -209,6 +215,21 @@ Cuando ninguna cuenta puede ejecutar un proyecto, su trabajo espera, y una líne
 Cuando tienes dos o más cuentas del proveedor que usa tu primer oficial, Configuración te deja elegir en cuál responde tu primer oficial.
 Una etiqueta **primer oficial** marca esa cuenta.
 
+## Un modelo en su tope {#a-model-at-its-cap}
+
+Puedes pedirle a Infinitary que solo unos cuantos compañeros trabajen a la vez con un modelo, por muchas cuentas o niveles de inteligencia que lo ofrezcan.
+Así un modelo muy usado no se lleva todo el trabajo en cuanto su proveedor se ralentiza o su asignación se agota, y el resto de tu tripulación sigue trabajando.
+El número pertenece al modelo: lo comparten todas las cuentas que lo ofrecen.
+
+Ajusta el número en **Modelos**, en el panel del modelo, bajo **Compañeros a la vez**, o en la fila del modelo dentro de una API personalizada.
+Deja el campo vacío para no poner límite, que es con lo que empieza cada modelo; uno o más, sin máximo.
+Pulsa Intro o sal del campo para guardarlo, y el mismo número aparece entonces en los dos sitios.
+
+Cuando el modelo ya hace trabajar a tantos compañeros, el trabajo nuevo espera en vez de empezar.
+La tarea dice por qué con palabras: que el modelo ya está ejecutando tantos turnos de compañeros, el máximo de este modelo.
+Nada de lo que ya está en marcha se pausa ni se detiene para hacer sitio.
+En cuanto termina uno de esos turnos, la tarea en espera empieza sola, así que un modelo ocupado nunca frena tu otro trabajo.
+
 ## Modelos nuevos {#new-models}
 
 Cuando un proveedor empieza a ofrecer un modelo nuevo a una de tus cuentas, aparece en **Sin usar** dentro de **Modelos**, y una línea en tu feed lo indica.
@@ -217,6 +238,15 @@ Una revisión no envía ningún prompt, así que no gasta nada de tu asignación
 Las conexiones de Amazon Bedrock y de API personalizada no se revisan así.
 Para comprobar una cuenta al momento, abre su menú **⋯** y elige **Buscar modelos nuevos**.
 No usa asignación, y la fila dice después **Comprobado ahora mismo** o por qué no se pudo comprobar.
+
+## Fija un modelo para las revisiones o los planes {#pin-a-model-for-reviews-or-plans}
+
+En **Modelo del primer oficial**, las filas **Modelo de revisión** y **Modelo de planificación** fijan el modelo que tu tripulación usa para una revisión independiente y para una tarea que tu primer oficial planifica, como un planificador de solo lectura.
+El modelo fijado se prueba antes del orden habitual de tus modelos, y un modelo de revisión fijado se usa aunque un modelo de otra compañía hubiera leído el cambio.
+Un modelo de planificación fijado planifica las tareas que tu primer oficial ordena como planes, salvo un plan que pida premium, uno que escale tras un intento fallido, uno que declare un nivel de inteligencia y uno que entregue una operación.
+Un modelo fijado se usa aunque quede poco de su cuota, así que un modelo fijado puede llegar a los modelos premium en los que ninguna elección automática empieza; **Automático** deja la elección como estaba.
+Cuando los propios modelos de la tarea no pueden ofrecer el modelo fijado, Infinitary lo descarta, lo dice bajo el modelo de la tarea y elige como siempre.
+Tu primer oficial solo pregunta qué modelo debe revisar mientras no haya un modelo de revisión fijado o mientras el fijado no sea un modelo que esa revisión pueda usar.
 
 ## Cuando se agota una asignación {#when-an-allowance-runs-out}
 
@@ -253,6 +283,14 @@ Activa **Usar restablecimientos guardados por sí solo** en el menú de la cuent
 Entonces Infinitary solo usa uno cuando hay trabajo en espera y ninguna cuenta tiene asignación, y solo cuando esperar a que la asignación se renueve llevaría mucho tiempo.
 Las cuentas a las que les queda asignación siempre van primero.
 Actividad dice cada vez que usa uno.
+
+### Cuando un proveedor pide espacio {#when-a-provider-asks-for-room}
+
+Un proveedor puede responder con un límite de peticiones en vez de con una asignación agotada.
+Eso es una petición de ir más despacio, no un plan vacío.
+El modelo que lo encontró se pausa solo durante la espera que pida el proveedor, y todo lo demás sigue trabajando, en los otros modelos de esa suscripción y en el resto de tu tripulación.
+Antes, el crewmate seguía intentándolo por su cuenta, y tras unos cuantos rechazos su tarea se leía como atascada en su proveedor.
+Ahora la tarea dice que el modelo está en pausa y sigue por sí sola cuando termina la espera, o en cuanto un turno en ese modelo responde.
 
 ## Volver a iniciar sesión {#sign-in-again}
 
@@ -374,7 +412,7 @@ Una tarea que la supera se detiene en un punto seguro y te pregunta en una tarje
 Cuando una conversación se alarga, tu primer oficial y tu tripulación la resumen y siguen a partir del resumen, para que cada mensaje cueste menos y siga cabiendo en el modelo.
 En **Inteligencia**, **Resumir conversaciones largas a los** fija dónde ocurre.
 
-- **Automático** resume a los 300.000 tokens, o antes si un modelo cobra más a partir de un punto más bajo.
+- **Automático** resume a tu primer oficial a los 100.000 tokens y a la tripulación a los 300.000 tokens, o antes si un modelo cobra más a partir de un punto más bajo.
 - **150.000 tokens**, **200.000 tokens**, **300.000 tokens** o **500.000 tokens** resume en ese número, o en el límite propio del modelo si es menor.
 - **El límite de cada modelo** resume solo cerca del límite propio de cada modelo, que puede ser un millón de tokens.
 

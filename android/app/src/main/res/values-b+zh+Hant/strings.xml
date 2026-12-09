@@ -1094,6 +1094,7 @@
     <string name="cardThreadSettingsNote">已作為背景資訊送給作者。回覆絕不代表核准建置。</string>
     <string name="cardThreadSettingsSent">設定已在 %1$s 隨你的回覆送出</string>
     <string name="cardThreadWaitModelCredits">已儲存，尚未傳送：這個任務的模型需要你 %1$s 方案的額外用量，而它已用完。額外用量重新有餘裕或方案重置後，它會自動傳給 %2$s。</string>
+    <string name="cardThreadWaitModelSlowDown">已儲存，尚未傳送：%2$s 正在限制傳往 %1$s 的要求，因此這個任務會稍等片刻。等待結束後，它會自動傳給 %3$s。</string>
     <string name="cardThreadWaitReworkAuthor">已回答。%1$s 仍在為新版本更新這張卡片，完成後它會回到你面前。</string>
     <string name="cardThreadWaitReworkChecks">已回答。新版本的檢查執行中，檢查結束後這張卡片會回到你面前。</string>
     <string name="cardThreadWhoCaptain">你</string>
@@ -1857,9 +1858,11 @@
     <string name="feedFirstMateProblem">大副 · 問題：%1$s</string>
     <string name="feedFirstMateSaid">大副：%1$s</string>
     <string name="feedFirstMateSet">大副 · %1$s</string>
+    <string name="feedFirstmateFreshConversation">你的大副帶著近期上下文開始了新對話。</string>
     <string name="feedFirstmateStepFiled">%1$s 合併時，依其合併卡片所列，記為大副的任務</string>
     <string name="feedFirstmateStepFiledWhy">%1$s 合併時，依其合併卡片所列，記為大副的任務：%2$s</string>
     <string name="feedHandedToFirstmate">已交給大副，由大副用自己的工具完成</string>
+    <string name="feedIntervalReviewStarted">應用程式已啟動對版本 %1$s 的間隔審查</string>
     <string name="feedMerged">已合併</string>
     <string name="feedMergesOnItsOwn">自行合併</string>
     <string name="feedModelCreditsRanOut">這個模型需要額外用量，而它已用完 - 額外用量重新有餘裕或方案重置後會繼續</string>
@@ -2525,8 +2528,13 @@
     <string name="modelChoiceReviewAway">審查交給了建置者以外的供應商，沒有選 %1$s，儘管它剩餘的額度更多。</string>
     <string name="modelChoiceReviewKept">%2$s 是這個等級上另一家供應商的模型，剩餘額度只有 %1$s%% 或更少，所以審查留在建置者的供應商。</string>
     <string name="modelChoiceReviewKeptCredits">%1$s 是這個等級上另一家供應商的模型，額度已用完，會使用點數，所以審查留在建置者的供應商。</string>
+    <string name="modelReasonPinMoved">任務已離開它的提供方</string>
+    <string name="modelReasonPinProject">這個任務的專案可能不允許使用它</string>
+    <string name="modelReasonPinUnserved">沒有登入能提供它</string>
+    <string name="modelReasonPlanPinPassed">你固定的計畫模型沒能接手這個任務：%1$s</string>
     <string name="modelReasonReviewKept">在建置者的供應商上審查 %1$s</string>
     <string name="modelReasonReviewKeptUnnamed">在建置者的供應商上審查</string>
+    <string name="modelReasonReviewPinPassed">你固定的審查模型沒能接手這個任務：%1$s</string>
     <string name="noticeAskInProject">%1$s · %2$s</string>
     <string name="noticeReadyToMerge">可以合併</string>
     <string name="noticeReply">回覆</string>
@@ -2721,6 +2729,7 @@
     <string name="panelChangeCardSize">卡片大小</string>
     <string name="panelChangeCopyStop">停止在另一台電腦上保留副本</string>
     <string name="panelChangeCostLimit">任務何時在多花之前詢問</string>
+    <string name="panelChangeCrewCap">同時透過一個模型工作的隊友數</string>
     <string name="panelChangeCrewGrouping">按專案分組船員動畫</string>
     <string name="panelChangeCrewModelNames">顯示船員的模型名稱</string>
     <string name="panelChangeCrewReasoning">船員的思考深度</string>
@@ -2819,6 +2828,7 @@
     <string name="panelMoveNotAsked">只有你自己在這個面板裡的點按或按鍵才會移動任務。沒有寫入任何內容。</string>
     <string name="panelRailFolded">面板已收合以騰出空間</string>
     <string name="panelRailMore">還有 %1$s 個</string>
+    <string name="panelReadsSessions">每項任務的對話，以及每個部分屬於哪項任務</string>
     <string name="panelReadsSettings">你的外觀、音樂和其他幾項設定</string>
     <string name="panelRemoveBuilding">%1$s 正在建置 %2$s。等這項任務的這一輪結束後再移除。</string>
     <string name="panelRemoveBuildingCrew">一位船員正在建置 %1$s。等這一輪結束後再移除。</string>
@@ -3668,6 +3678,9 @@
     <string name="phoneWorkspaceTabs">分頁</string>
     <string name="placeAs">以 %1$s 身分</string>
     <string name="placeHere">在這裡</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="other">等待中：%2$s 已經在執行 %1$s 個隊友回合，這是該模型的上限，而進行中的回合絕不會為了騰出位置而暫停。現有的工作留在開始的地方。</item>
+    </plurals>
     <string name="placeOn">在 %1$s 上</string>
     <string name="placeOnOther">在另一台電腦上</string>
     <string name="placeOther">另一台電腦</string>
@@ -5307,6 +5320,11 @@
     <string name="settingsLocalSeatSaveFailed">無法儲存本機模型設定。請再試一次。</string>
     <string name="settingsMenuPaused">已暫停</string>
     <string name="settingsModelsAutomaticChoice">Infinitary 會為每項任務選擇模型。你也可以為任務指定模型，或釘選想優先嘗試的模型。</string>
+    <string name="settingsModelsCapField">%1$s 同時工作的隊友</string>
+    <string name="settingsModelsCapLabel">同時工作的隊友</string>
+    <string name="settingsModelsCapNote">有多少隊友可以同時透過這個模型工作，它無法接手的工作會等待並說明原因，隊友一完成就會開始。已經在執行的工作不會被停止。</string>
+    <string name="settingsModelsCapSaveFailed">無法儲存有多少隊友透過這個模型工作。請再試一次。</string>
+    <string name="settingsModelsCapUncapped">不限</string>
     <string name="settingsModelsDormantPins">這些釘選的模型在更新前未啟用。除非你還原，Infinitary 不會嘗試它們。若要讓 Infinitary 再次選擇專案在哪台電腦執行，請在「專案 → 執行於」中選擇「自動」。</string>
     <string name="settingsModelsHeading">模型</string>
     <string name="settingsModelsNotInUse">未使用</string>
@@ -5661,6 +5679,13 @@
     <string name="settingsReasoningSaveFailed">無法儲存推理設定。仍顯示你先前的選擇。請再試一次。</string>
     <string name="settingsReasoningSavedUnavailable">%1$s · 已儲存，無法使用</string>
     <string name="settingsReasoningUnavailable">無法使用推理選項</string>
+    <string name="settingsRoleModelPinFailed">無法固定該模型。請再試一次。</string>
+    <string name="settingsRoleModelPinFailedPrefix">無法固定該模型：</string>
+    <string name="settingsRoleModelStranded">%1$s：這裡沒有登入提供它</string>
+    <string name="settingsRolePlanModel">計畫模型</string>
+    <string name="settingsRolePlanModelDescription">為你大副歸為計畫的任務做計畫的模型。自動會替你選擇。</string>
+    <string name="settingsRoleReviewModel">審查模型</string>
+    <string name="settingsRoleReviewModelDescription">執行審查時審查你工作的模型。自動會替你選擇；這裡沒有登入提供的已固定模型會被略過。</string>
     <string name="settingsRunbookArchitectureDescription">繪製專案的元件、連結和狀態機，並查看一次變更在這張圖上移動了什麼。實驗性。</string>
     <string name="settingsRunbookArchitectureName">進階架構</string>
     <string name="settingsRunbookBatchesDescription">把你核准的變更合在一個批次 pull request 裡一起合併，這樣它們的檢查只執行一次。開啟後可以為專案選擇它。</string>
@@ -6071,7 +6096,7 @@
     <string name="settingsSubscriptionsUseOnSelected">選定的專案</string>
     <string name="settingsSubscriptionsUseOnTagTitle">僅用於 %1$s</string>
     <string name="settingsSummaryPointAutomatic">自動</string>
-    <string name="settingsSummaryPointDescriptionAutomatic">你的大副和船員會在對話達到 %1$s 個 token 時摘要；若模型在更低的位置開始加價，就提早摘要。</string>
+    <string name="settingsSummaryPointDescriptionAutomatic">你的大副會在對話達到 %1$s 個 token、船員達到 %2$s 個 token 時摘要；若模型在更低的位置開始加價，就提早摘要。</string>
     <string name="settingsSummaryPointDescriptionModelLimit">你的大副和船員只在接近各模型本身的上限時才摘要對話，可能多達一百萬個 token。</string>
     <string name="settingsSummaryPointDescriptionTokens">你的大副和船員會在對話達到 %1$s 個 token 時摘要；若模型本身的上限更小，就在其上限處摘要。</string>
     <string name="settingsSummaryPointDescriptionUnread">你的大副和船員會摘要長對話，讓花費更少、也放得進模型。</string>

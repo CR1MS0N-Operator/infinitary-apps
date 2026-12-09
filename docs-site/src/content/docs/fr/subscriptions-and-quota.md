@@ -18,12 +18,18 @@ source:
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
     "8049cabb52c45143"
+  "#a-model-at-its-cap":
+    "c34c0cdf04cae483"
   "#new-models":
     "b1f2cf4c64080fe7"
+  "#pin-a-model-for-reviews-or-plans":
+    "a75483a4911e854c"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
     "3df18a1eafaf612a"
+  "#when-a-provider-asks-for-room":
+    "67df022eae65e90b"
   "#sign-in-again":
     "8db1c0aa66b73938"
   "#custom-api":
@@ -43,7 +49,7 @@ source:
   "#usage":
     "b5ee4ecde9b11381"
   "#long-conversations":
-    "929a6d93f00adcc5"
+    "f2665c4c63b7caaa"
 title: Abonnements et allocation
 description: Comment ajouter vos abonnements d’IA, voir ce qui reste de l’allocation de votre forfait, et ce que fait votre équipage quand elle est épuisée.
 ---
@@ -209,6 +215,21 @@ Quand aucun compte ne peut faire tourner un projet, son travail attend, et une l
 Quand vous avez au moins deux comptes du fournisseur qu’utilise votre second, les Réglages vous laissent choisir celui sur lequel votre second répond.
 Une étiquette **second** signale ce compte.
 
+## Un modèle à son maximum {#a-model-at-its-cap}
+
+Vous pouvez demander à Infinitary de ne faire travailler que quelques coéquipiers à la fois avec un modèle, quel que soit le nombre de comptes ou de niveaux d’intelligence qui le proposent.
+Ainsi, un modèle très utilisé ne prend pas tout le travail dès que son fournisseur ralentit ou que son allocation s’épuise, et le reste de votre équipage continue.
+Le nombre appartient au modèle lui-même : il est partagé par tous les comptes qui le proposent.
+
+Réglez-le dans **Modèles**, sur le panneau du modèle, sous **Coéquipiers à la fois**, ou sur la ligne du modèle dans une API personnalisée.
+Laissez le champ vide pour aucune limite, ce dont chaque modèle part ; un ou plus, sans maximum.
+Appuyez sur Entrée ou quittez le champ pour enregistrer, et le même nombre apparaît alors aux deux endroits.
+
+Quand le modèle fait déjà tourner autant de coéquipiers, le nouveau travail attend au lieu de démarrer.
+La tâche dit pourquoi en mots : que le modèle fait déjà tourner autant de tours de coéquipiers, le maximum de ce modèle.
+Rien de ce qui tourne déjà n’est mis en pause ni arrêté pour faire de la place.
+Dès qu’un de ces tours se termine, la tâche en attente démarre d’elle-même, si bien qu’un modèle occupé ne bloque jamais votre autre travail.
+
 ## Nouveaux modèles {#new-models}
 
 Quand un fournisseur propose un nouveau modèle à l’un de vos comptes, il apparaît sous **Inutilisés** dans **Modèles**, et une ligne de votre fil vous le signale.
@@ -217,6 +238,15 @@ Une vérification n’envoie aucun prompt, elle ne consomme donc rien de votre a
 Les connexions Amazon Bedrock et d’API personnalisée ne sont pas vérifiées ainsi.
 Pour vérifier un compte tout de suite, ouvrez son menu **⋯** et choisissez **Rechercher de nouveaux modèles**.
 Cela n’utilise pas l’allocation, et la ligne indique ensuite **Vérifié à l’instant** ou pourquoi la vérification n’a pas pu se faire.
+
+## Épingler un modèle pour les revues ou les plans {#pin-a-model-for-reviews-or-plans}
+
+Sous **Modèle du second**, les lignes **Modèle de revue** et **Modèle de plan** épinglent le modèle que votre équipage utilise pour une revue indépendante et pour une tâche que votre second planifie, comme un planificateur en lecture seule.
+Un modèle épinglé est essayé avant l’ordre habituel de vos modèles, et un modèle de revue épinglé est utilisé même lorsqu’un modèle d’une autre entreprise aurait relu la modification.
+Un modèle de plan épinglé planifie les tâches que votre second classe comme des plans, sauf un plan qui demande le premium, qui escalade après une tentative échouée, qui déclare un niveau d’intelligence ou qui livre une opération.
+Un modèle épinglé est utilisé même quand il lui reste peu de son quota, un modèle épinglé peut donc atteindre les modèles premium sur lesquels aucun choix automatique ne démarre ; **Auto** laisse le choix comme il était.
+Quand les modèles de la tâche elle-même ne peuvent pas fournir le modèle épinglé, Infinitary l’écarte, le dit sous le modèle de la tâche et choisit comme d’habitude.
+Votre second ne demande quel modèle doit relire que tant qu’aucun modèle de revue n’est épinglé, ou que le modèle épinglé n’est pas un modèle que cette revue peut utiliser.
 
 ## Quand une allocation est épuisée {#when-an-allowance-runs-out}
 
@@ -253,6 +283,14 @@ Activez **Utiliser les réinitialisations enregistrées d’office** dans le men
 Infinitary en utilise alors une seulement quand du travail attend et qu’aucun compte n’a d’allocation, et seulement si attendre le renouvellement de l’allocation prendrait longtemps.
 Les comptes qui ont encore de l’allocation passent toujours en premier.
 Activité le signale chaque fois qu’il en utilise une.
+
+### Quand un fournisseur demande de la place {#when-a-provider-asks-for-room}
+
+Un fournisseur peut répondre par une limite de requêtes plutôt que par une allocation épuisée.
+C’est une demande de ralentir, pas un forfait vide.
+Le modèle qui l’a rencontrée se met en pause seul pendant l’attente que demande le fournisseur, et tout le reste continue de travailler, sur les autres modèles de cet abonnement et dans le reste de votre équipage.
+Avant, le crewmate continuait d’essayer tout seul, et après quelques refus sa tâche se lisait comme bloquée chez son fournisseur.
+Maintenant la tâche indique que le modèle est en pause et reprend d’elle-même quand l’attente se termine, ou tout de suite quand un tour sur ce modèle répond.
 
 ## Se reconnecter {#sign-in-again}
 
@@ -374,7 +412,7 @@ Une tâche qui le dépasse s’arrête à un point sûr et vous demande sur une 
 Quand une conversation s’allonge, votre second et votre équipage la résument et continuent à partir du résumé, pour que chaque message coûte moins et tienne encore dans le modèle.
 Sous **Intelligence**, **Résumer les longues conversations à** fixe le moment où cela se produit.
 
-- **Automatique** résume à 300 000 jetons, ou plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.
+- **Automatique** résume votre second à 100 000 jetons et votre équipage à 300 000 jetons, ou plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.
 - **150 000 jetons**, **200 000 jetons**, **300 000 jetons** ou **500 000 jetons** résume à ce nombre, ou à la limite propre du modèle si elle est plus petite.
 - **La limite de chaque modèle** ne résume que près de la limite propre de chaque modèle, qui peut atteindre un million de jetons.
 

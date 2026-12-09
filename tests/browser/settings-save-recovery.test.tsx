@@ -172,6 +172,7 @@ function answerIntelligence(bridge: FakeBridge, refuse: Refusals) {
   });
   let seat: PiModelRefView | null = null;
   bridge.answer("inf:settings:firstmate-model:get", () => seat);
+  bridge.answer("inf:settings:role-model:get", { review: null, plan: null });
   bridge.answer("inf:settings:firstmate-model:set", async (model) => {
     await refuse.check("inf:settings:firstmate-model:set");
     seat = model;

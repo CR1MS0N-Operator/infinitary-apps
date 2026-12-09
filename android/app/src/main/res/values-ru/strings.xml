@@ -1253,6 +1253,7 @@
     <string name="cardThreadSettingsNote">Отправлено автору как контекст. Ответ никогда не одобряет начало работы.</string>
     <string name="cardThreadSettingsSent">Настройки, отправленные с вашим ответом в %1$s</string>
     <string name="cardThreadWaitModelCredits">Сохранено, ещё не отправлено: модели этой задачи нужно дополнительное использование по вашему тарифу %1$s, а оно исчерпано. Сообщение уйдёт само, как только в дополнительном использовании снова появится место или тариф сбросится, — его получит %2$s.</string>
+    <string name="cardThreadWaitModelSlowDown">Сохранено, ещё не отправлено: %2$s ограничивает запросы к %1$s, поэтому задача подождёт немного. Сообщение само уйдёт к %3$s, когда ожидание закончится.</string>
     <string name="cardThreadWaitReworkAuthor">Ответ получен. %1$s ещё обновляет эту карточку под новую версию, и она вернётся к вам, когда это будет сделано.</string>
     <string name="cardThreadWaitReworkChecks">Ответ получен. На новой версии выполняются проверки, и эта карточка вернётся к вам, когда они закончатся.</string>
     <string name="cardThreadWhoCaptain">Вы</string>
@@ -2046,9 +2047,11 @@
     <string name="feedFirstMateProblem">Старпом · проблема: %1$s</string>
     <string name="feedFirstMateSaid">Старпом: %1$s</string>
     <string name="feedFirstMateSet">Старпом · %1$s</string>
+    <string name="feedFirstmateFreshConversation">Ваш старпом начал новый разговор с недавним контекстом.</string>
     <string name="feedFirstmateStepFiled">Записано для вашего старпома после слияния %1$s, как было указано в его карточке слияния</string>
     <string name="feedFirstmateStepFiledWhy">Записано для вашего старпома после слияния %1$s, как было указано в его карточке слияния: %2$s</string>
     <string name="feedHandedToFirstmate">Передано вашему старпому: он сделает это своими инструментами</string>
+    <string name="feedIntervalReviewStarted">Приложение запустило плановую проверку версии %1$s</string>
     <string name="feedMerged">Слита</string>
     <string name="feedMergesOnItsOwn">сливает сам</string>
     <string name="feedModelCreditsRanOut">этой модели нужно дополнительное использование, а оно исчерпано — работа продолжится, когда дополнительное использование снова станет доступно или лимит тарифа обновится</string>
@@ -2786,8 +2789,13 @@
     <string name="modelChoiceReviewAway">Ревью ушло к другому провайдеру, не к провайдеру автора изменения, в обход модели %1$s, у которой оставалось больше лимита.</string>
     <string name="modelChoiceReviewKept">У модели %2$s — модели другого провайдера на этом уровне — оставалось %1$s %% лимита или меньше, поэтому ревью осталось у провайдера автора изменения.</string>
     <string name="modelChoiceReviewKeptCredits">Модель %1$s — модель другого провайдера на этом уровне — исчерпала лимит и потратила бы кредиты, поэтому ревью осталось у провайдера автора изменения.</string>
+    <string name="modelReasonPinMoved">задача ушла от своего провайдера</string>
+    <string name="modelReasonPinProject">проекту этой задачи он недоступен</string>
+    <string name="modelReasonPinUnserved">ни один вход его не обслуживает</string>
+    <string name="modelReasonPlanPinPassed">Модель плана, которую вы закрепили, не смогла это взять: %1$s</string>
     <string name="modelReasonReviewKept">Ревью задачи %1$s у провайдера автора изменения</string>
     <string name="modelReasonReviewKeptUnnamed">Ревью у провайдера автора изменения</string>
+    <string name="modelReasonReviewPinPassed">Модель проверки, которую вы закрепили, не смогла это взять: %1$s</string>
     <string name="noticeAskInProject">%1$s · %2$s</string>
     <string name="noticeReadyToMerge">Готово к слиянию</string>
     <string name="noticeReply">Ответ</string>
@@ -3015,6 +3023,7 @@
     <string name="panelChangeCardSize">Размер карточек</string>
     <string name="panelChangeCopyStop">Перестать хранить копию на другом компьютере</string>
     <string name="panelChangeCostLimit">Когда задача спрашивает, прежде чем потратить больше</string>
+    <string name="panelChangeCrewCap">Сколько помощников работает через одну модель</string>
     <string name="panelChangeCrewGrouping">Группировать анимацию экипажа по проектам</string>
     <string name="panelChangeCrewModelNames">Показывать названия моделей экипажа</string>
     <string name="panelChangeCrewReasoning">Глубина рассуждений экипажа</string>
@@ -3119,6 +3128,7 @@
     <string name="panelMoveNotAsked">Задачу перемещает только ваш собственный клик или нажатие клавиши в этой панели. Ничего не записано.</string>
     <string name="panelRailFolded">Панели свёрнуты, чтобы освободить место</string>
     <string name="panelRailMore">Ещё %1$s</string>
+    <string name="panelReadsSessions">разговоры каждой задачи и к какой задаче относится часть</string>
     <string name="panelReadsSettings">ваши настройки оформления, музыки и некоторые другие</string>
     <string name="panelRemoveBuilding">Панель %2$s сейчас собирает задача %1$s. Удалите её, когда ход этой задачи закончится.</string>
     <string name="panelRemoveBuildingCrew">Панель %1$s сейчас собирает член экипажа. Удалите её, когда этот ход закончится.</string>
@@ -4049,6 +4059,12 @@
     <string name="phoneWorkspaceTabs">Вкладки</string>
     <string name="placeAs">как %1$s</string>
     <string name="placeHere">здесь</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="one">Ожидание: %2$s уже выполняет %1$s ход помощника, это максимум одновременно, и работающий ход никогда не приостанавливают ради места. Текущая работа остаётся там, где началась.</item>
+        <item quantity="few">Ожидание: %2$s уже выполняет %1$s хода помощников, это максимум одновременно, и работающий ход никогда не приостанавливают ради места. Текущая работа остаётся там, где началась.</item>
+        <item quantity="many">Ожидание: %2$s уже выполняет %1$s ходов помощников, это максимум одновременно, и работающий ход никогда не приостанавливают ради места. Текущая работа остаётся там, где началась.</item>
+        <item quantity="other">Ожидание: %2$s уже выполняет %1$s хода помощников, это максимум одновременно, и работающий ход никогда не приостанавливают ради места. Текущая работа остаётся там, где началась.</item>
+    </plurals>
     <string name="placeOn">на компьютере %1$s</string>
     <string name="placeOnOther">на другом компьютере</string>
     <string name="placeOther">Другой компьютер</string>
@@ -5850,6 +5866,11 @@
     <string name="settingsLocalSeatSaveFailed">Не удалось сохранить настройку локальной модели. Попробуйте снова.</string>
     <string name="settingsMenuPaused">На паузе</string>
     <string name="settingsModelsAutomaticChoice">Infinitary выбирает модель для каждой задачи. Укажите модель для задачи или закрепите модели, которые нужно пробовать первыми.</string>
+    <string name="settingsModelsCapField">Помощников одновременно для %1$s</string>
+    <string name="settingsModelsCapLabel">Помощников одновременно</string>
+    <string name="settingsModelsCapNote">Сколько помощников могут работать через эту модель одновременно. Работа, которую она не может принять, ждёт с сообщением об этом и начинается, когда помощник освобождается. Ничего уже запущенного не останавливается.</string>
+    <string name="settingsModelsCapSaveFailed">Не удалось сохранить, сколько помощников работает через эту модель. Попробуйте ещё раз.</string>
+    <string name="settingsModelsCapUncapped">Без ограничения</string>
     <string name="settingsModelsDormantPins">Эти закрепления были выключены до обновления. Infinitary не будет их пробовать, пока вы их не восстановите. Чтобы Infinitary снова сам выбирал, где работает проект, выберите «Автоматически» в разделе «Проекты → Работает на».</string>
     <string name="settingsModelsHeading">Модели</string>
     <string name="settingsModelsNotInUse">не используется</string>
@@ -6246,6 +6267,13 @@
     <string name="settingsReasoningSaveFailed">Не удалось сохранить настройку рассуждений. Показан ваш прежний выбор. Попробуйте снова.</string>
     <string name="settingsReasoningSavedUnavailable">%1$s · сохранено, недоступно</string>
     <string name="settingsReasoningUnavailable">Варианты рассуждений недоступны</string>
+    <string name="settingsRoleModelPinFailed">Не удалось закрепить эту модель. Попробуйте ещё раз.</string>
+    <string name="settingsRoleModelPinFailedPrefix">Не удалось закрепить эту модель:\u0020</string>
+    <string name="settingsRoleModelStranded">%1$s — здесь её не обслуживает ни один вход</string>
+    <string name="settingsRolePlanModel">Модель плана</string>
+    <string name="settingsRolePlanModelDescription">Модель, которая планирует задачу, признанную старпомом планом. «Авто» выбирает за вас.</string>
+    <string name="settingsRoleReviewModel">Модель проверки</string>
+    <string name="settingsRoleReviewModelDescription">Модель, которая проверяет вашу работу при проверке. «Авто» выбирает за вас; закреплённая модель, которую здесь не обслуживает ни один вход, пропускается.</string>
     <string name="settingsRunbookArchitectureDescription">Составьте карту частей, связей и конечных автоматов проекта и посмотрите, что изменение сдвигает на этой карте. Экспериментальное.</string>
     <string name="settingsRunbookArchitectureName">Расширенная архитектура</string>
     <string name="settingsRunbookBatchesDescription">Сливайте одобренные изменения вместе одним пакетным пул-реквестом, чтобы их проверки выполнялись один раз. Включите руководство, чтобы выбрать это для проекта.</string>
@@ -6671,7 +6699,7 @@
     <string name="settingsSubscriptionsUseOnSelected">Выбранные проекты</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Используется только в проектах: %1$s</string>
     <string name="settingsSummaryPointAutomatic">Автоматически</string>
-    <string name="settingsSummaryPointDescriptionAutomatic">Ваш старпом и экипаж делают сводку разговора, когда в нём набирается %1$s токенов, или раньше — у моделей, которые после меньшего порога берут дороже.</string>
+    <string name="settingsSummaryPointDescriptionAutomatic">Ваш старпом суммирует разговор на %1$s токенах, а команду на %2$s, или раньше, если модель берёт больше после более низкого порога.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Ваш старпом и экипаж делают сводку разговора, только когда он подходит к пределу самой модели, а это может быть миллион токенов.</string>
     <string name="settingsSummaryPointDescriptionTokens">Ваш старпом и экипаж делают сводку разговора, когда в нём набирается %1$s токенов, или на пределе модели, если он меньше.</string>
     <string name="settingsSummaryPointDescriptionUnread">Ваш старпом и экипаж делают сводку длинных разговоров, чтобы они стоили меньше и помещались в модель.</string>

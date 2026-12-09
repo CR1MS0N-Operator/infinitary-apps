@@ -18,12 +18,18 @@ source:
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
     "8049cabb52c45143"
+  "#a-model-at-its-cap":
+    "c34c0cdf04cae483"
   "#new-models":
     "b1f2cf4c64080fe7"
+  "#pin-a-model-for-reviews-or-plans":
+    "a75483a4911e854c"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
     "3df18a1eafaf612a"
+  "#when-a-provider-asks-for-room":
+    "67df022eae65e90b"
   "#sign-in-again":
     "8db1c0aa66b73938"
   "#custom-api":
@@ -43,7 +49,7 @@ source:
   "#usage":
     "b5ee4ecde9b11381"
   "#long-conversations":
-    "929a6d93f00adcc5"
+    "f2665c4c63b7caaa"
 title: Abos und Kontingent
 description: Wie du deine KI-Abos hinzufügst, das Kontingent deines Tarifs ablesen kannst und was deine Crew tut, wenn es aufgebraucht ist.
 ---
@@ -209,6 +215,21 @@ Darf kein Konto ein Projekt ausführen, wartet seine Arbeit, und eine Zeile in d
 Wenn du zwei oder mehr Konten des Anbieters hast, den dein erster Offizier nutzt, lässt dich Einstellungen wählen, auf welchem dein erster Offizier antwortet.
 Ein Etikett **Offizier** markiert dieses Konto.
 
+## Ein Modell an seiner Obergrenze {#a-model-at-its-cap}
+
+Du kannst Infinitary sagen, dass nur wenige Crewmitglieder gleichzeitig durch ein Modell arbeiten, egal wie viele Konten oder Schwierigkeitsstufen es anbieten.
+So nimmt ein stark genutztes Modell nicht jede Aufgabe an sich, sobald sein Anbieter langsamer wird oder sein Kontingent zur Neige geht, und der Rest deiner Crew arbeitet weiter.
+Die Zahl gehört zum Modell selbst: Sie gilt für jedes Konto, das es anbietet.
+
+Stell sie in **Modelle** im Panel des Modells unter **Crewmate gleichzeitig** ein, oder auf der Zeile des Modells in einer eigenen API.
+Lass das Feld leer für kein Limit, womit jedes Modell beginnt; eins oder mehr, ohne Obergrenze.
+Drück die Eingabetaste oder verlass das Feld, um zu speichern, und dieselbe Zahl erscheint dann an beiden Stellen.
+
+Wenn das Modell bereits so viele Crewmitglieder ausführt, wartet neue Arbeit daran, statt zu beginnen.
+Die Aufgabe sagt in Worten, warum: dass das Modell bereits so viele Runden von Crewmitgliedern ausführt, das Maximum für dieses Modell.
+Nichts, was schon läuft, wird angehalten oder gestoppt, um Platz zu machen.
+Sobald eine dieser Runden endet, beginnt die wartende Aufgabe von selbst, sodass ein beschäftigtes Modell deine andere Arbeit nie aufhält.
+
 ## Neue Modelle {#new-models}
 
 Wenn ein Anbieter einem deiner Konten ein neues Modell anbietet, erscheint es unter **Nicht in Gebrauch** in **Modelle**, und eine Zeile in deinem Feed sagt es dir.
@@ -217,6 +238,14 @@ Eine Prüfung sendet keinen Prompt und verbraucht daher nichts von deinem Kontin
 Amazon Bedrock und Verbindungen über eine eigene API werden so nicht geprüft.
 Um ein Konto sofort zu prüfen, öffne sein Menü **⋯** und wähle **Nach neuen Modellen suchen**.
 Das verbraucht kein Kontingent, und die Zeile sagt danach **Gerade geprüft** oder warum die Prüfung nicht laufen konnte.
+
+## Ein Modell für Reviews oder Pläne festlegen {#pin-a-model-for-reviews-or-plans}
+
+Unter **Modell des ersten Offiziers** legen **Modell für Reviews** und **Modell für Pläne** das Modell fest, das deine Crew für eine unabhängige Review und für eine Aufgabe nutzt, die dein erster Offizier plant, etwa einen Nur-Lese-Planer.
+Ein festgelegtes Modell wird vor der üblichen Reihenfolge deiner Modelle versucht, und ein festgelegtes Review-Modell wird auch dann genutzt, wenn ein Modell eines anderen Anbieters die Änderung gelesen hätte.
+Ein festgelegtes Modell wird auch dann genutzt, wenn nur noch wenig Kontingent übrig ist, ein festgelegtes Modell kann also die Premium-Modelle erreichen, auf denen keine automatische Wahl startet; **Automatisch** lässt die Wahl, wie sie war.
+Wenn kein Abo hier das festgelegte Modell anbietet, übergeht Infinitary es, sagt das unter dem Modell der Aufgabe und wählt wie üblich.
+Dein erster Offizier fragt nur dann, welches Modell prüfen soll, solange kein Review-Modell festgelegt ist oder das festgelegte Modell von keinem Abo hier angeboten wird.
 
 ## Wenn ein Kontingent aufgebraucht ist {#when-an-allowance-runs-out}
 
@@ -253,6 +282,14 @@ Schalte **Gespeicherte Resets selbst einlösen** im Menü des Kontos oder auf di
 Infinitary löst einen dann nur ein, wenn Arbeit wartet und kein Konto Kontingent hat, und nur, wenn das Warten auf das Auffüllen des Kontingents lange dauern würde.
 Konten mit übrigem Kontingent kommen immer zuerst.
 Die Aktivität sagt es jedes Mal, wenn Infinitary einen einlöst.
+
+### Wenn ein Anbieter um Platz bittet {#when-a-provider-asks-for-room}
+
+Ein Anbieter kann mit einer Ratenbegrenzung antworten statt mit einem aufgebrauchten Kontingent.
+Das ist die Bitte, langsamer zu werden, kein leerer Tarif.
+Das Modell, das sie getroffen hat, pausiert allein für die Wartezeit, die der Anbieter nennt, und alles andere arbeitet weiter, auf den anderen Modellen dieses Abos und im Rest deiner Crew.
+Vorher versuchte der Crewmate es weiter, und nach ein paar Absagen las sich seine Aufgabe als beim Anbieter festgefahren.
+Jetzt sagt die Aufgabe, dass das Modell pausiert ist, und sie macht von selbst weiter, wenn die Wartezeit endet, oder sofort, wenn ein Zug auf diesem Modell antwortet.
 
 ## Erneut anmelden {#sign-in-again}
 
@@ -374,7 +411,7 @@ Eine Aufgabe, die ihn überschreitet, hält an einem sicheren Punkt an und fragt
 Wenn eine Unterhaltung lang wird, fassen dein erster Offizier und deine Crew sie zusammen und machen mit der Zusammenfassung weiter, damit jede Nachricht weniger kostet und weiter in das Modell passt.
 Unter **Intelligenz** legt **Lange Unterhaltungen zusammenfassen bei** fest, wann das passiert.
 
-- **Automatisch** fasst bei 300.000 Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.
+- **Automatisch** fasst deinen ersten Offizier bei 100.000 Tokens und Crewmitglieder bei 300.000 Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.
 - **150.000 Tokens**, **200.000 Tokens**, **300.000 Tokens** oder **500.000 Tokens** fasst bei dieser Zahl zusammen, oder an der eigenen Grenze des Modells, wenn sie kleiner ist.
 - **Grenze des jeweiligen Modells** fasst erst nahe der eigenen Grenze jedes Modells zusammen, die bei einer Million Tokens liegen kann.
 

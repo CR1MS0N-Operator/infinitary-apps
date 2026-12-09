@@ -426,3 +426,38 @@
 .fm-models-speed p[role="alert"] {
   color: var(--danger);
 }
+
+/* How many crewmate turns one model runs at once: the same block as crew speed,
+   on the same row. */
+.fm-models-cap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border-top: 1px solid var(--line-1);
+  padding-top: var(--space-3);
+}
+.fm-models-cap label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--fg-2);
+}
+.fm-models-cap input {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  background: var(--bg-2);
+  color: var(--fg-1);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-s);
+  padding: var(--space-2);
+  width: 100%;
+}
+.fm-models-cap p {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+}
+.fm-models-cap p[role="alert"] {
+  color: var(--danger);
+}

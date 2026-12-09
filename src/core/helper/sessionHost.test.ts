@@ -1139,8 +1139,8 @@ describe("a conversation held on a computer that runs work", () => {
 
   // A user's report: crew conversations summarized far past their model's
   // 272,000-token price step. INF-6693: one held on a computer that runs work
-  // opens with the one summary rule the first mate and a crewmate at home carry.
-  it("opens a crewmate's conversation with the shared rule to summarize at 300,000 or below the price step", async () => {
+  // opens with the crewmate automatic summary rule (`SESSION_COMPACTION`).
+  it("opens a crewmate's conversation with the crewmate automatic rule to summarize at 300,000 or below the price step", async () => {
     const at = await placed();
     const factory = (
       at.host() as unknown as {

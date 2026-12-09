@@ -1,4 +1,5 @@
 import { modelReasonLine } from "@shared/modelReason";
+import type { ModelRole } from "@shared/quota";
 import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it } from "vitest";
 import type { QuotaService } from "../quota/quotaService";
@@ -9,6 +10,7 @@ import { modelReasonOf } from "./modelReason";
 import { Router } from "./router";
 
 const MODEL = { provider: "openai-codex", id: "gpt-5.5" };
+const STRAY = { provider: "xai", id: "grok-5" };
 const KEYS: Record<string, string> = { "basis-task": "FI3-419", "builder-task": "FI3-423" };
 
 /** One signed-in model, which with no slot record routes at medium. */
@@ -127,6 +129,78 @@ describe("modelReasonOf", () => {
     const reason = reasonOf("task-1", shape);
     expect(reason).toMatchObject({ rule: kind === "retrieval" ? "R10" : "R7", pinned: true });
     expect(reason && modelReasonLine(reason)).toBe("You pinned this model in Settings");
+  });
+
+  it("marks the review model pinned in Settings as a pin", () => {
+    const { settings, router, decisions } = setup();
+    settings.setRoleModel("review", MODEL);
+    const shape: WorkShape = { kind: "review" };
+    router.decide("task-1", "read the change", shape, {
+      placed: { work: [], samples: [], charges: {} },
+    });
+    const reason = modelReasonOf(
+      { id: "task-1", model: `${MODEL.provider}/${MODEL.id}`, shape, parentId: null },
+      {
+        decisions,
+        pins: () => settings.getRoutingSettings().pins,
+        rolePin: (role) => settings.getRoleModel(role),
+        keyOf: (ref) => KEYS[ref],
+      },
+    );
+    expect(reason).toMatchObject({ pinned: true });
+    expect(reason && modelReasonLine(reason)).toBe("You pinned this model in Settings");
+  });
+
+  it("counts a role's pin only on the tasks routing reads it for", () => {
+    const { settings, router, decisions } = setup();
+    settings.setRoleModel("review", MODEL);
+    settings.setRoleModel("plan", MODEL);
+    const sources = {
+      decisions,
+      pins: () => settings.getRoutingSettings().pins,
+      rolePin: (role: ModelRole) => settings.getRoleModel(role),
+      keyOf: (ref: string) => KEYS[ref],
+    };
+    const chore: WorkShape = { kind: "chore" };
+    router.decide("chore-1", "tidy", chore, { placed: { work: [], samples: [], charges: {} } });
+    // The chore's model is both role pins' model and neither pin chose it.
+    const choreReason = modelReasonOf(
+      { id: "chore-1", model: `${MODEL.provider}/${MODEL.id}`, shape: chore, parentId: null },
+      sources,
+    );
+    expect(choreReason?.pinned).toBeUndefined();
+    const plan: WorkShape = { kind: "plan" };
+    router.decide("plan-1", "plan the work", plan, {
+      placed: { work: [], samples: [], charges: {} },
+    });
+    expect(
+      modelReasonOf(
+        { id: "plan-1", model: `${MODEL.provider}/${MODEL.id}`, shape: plan, parentId: null },
+        sources,
+      ),
+    ).toMatchObject({ rule: "R2", pinned: true });
+  });
+
+  it("says when a role's pinned model could not take the task", () => {
+    const { settings, router, decisions } = setup();
+    settings.setRoleModel("plan", STRAY);
+    const plan: WorkShape = { kind: "plan" };
+    router.decide("plan-1", "plan the work", plan, {
+      placed: { work: [], samples: [], charges: {} },
+    });
+    const reason = modelReasonOf(
+      { id: "plan-1", model: `${MODEL.provider}/${MODEL.id}`, shape: plan, parentId: null },
+      {
+        decisions,
+        pins: () => settings.getRoutingSettings().pins,
+        rolePin: (role: ModelRole) => settings.getRoleModel(role),
+        keyOf: (ref: string) => KEYS[ref],
+      },
+    );
+    expect(reason).toMatchObject({ rule: "R2", pinPassed: { role: "plan", miss: "unserved" } });
+    expect(reason && modelReasonLine(reason)).toBe(
+      "The plan model you pinned could not take it: no sign-in serves it",
+    );
   });
 
   it("names an escalation's rejected attempt and a review's builder", () => {

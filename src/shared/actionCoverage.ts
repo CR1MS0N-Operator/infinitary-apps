@@ -538,6 +538,16 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
       "Legacy field; the home ignores attempts to turn routing off",
     ],
   },
+  "inf:settings:role-model:set": {
+    provider: [
+      "not-a-setting",
+      "Part of the model a role pin names, saved as one value by review-model or plan-model; the role is the request's first element",
+    ],
+    id: [
+      "not-a-setting",
+      "The model's own id inside the pin, saved with its provider; no setting of its own",
+    ],
+  },
   "inf:settings:decisions:set": {
     version: ["not-a-setting", "Stored format version, not a control"],
     egress: ["consent", "Outbound consent: what a decision model may receive"],

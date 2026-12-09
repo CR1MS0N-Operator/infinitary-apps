@@ -933,6 +933,7 @@
 "cardThreadSettingsNote" = "작성자에게 참고용으로 보냈어요. 답장은 만들기를 승인하지 않아요.";
 "cardThreadSettingsSent" = "%1$@에 답장과 함께 보낸 설정";
 "cardThreadWaitModelCredits" = "저장했어요. 아직 보내지 않았어요. 이 작업의 모델에는 %1$@ 요금제의 추가 사용량이 필요한데 모두 썼어요. 추가 사용량에 여유가 다시 생기거나 요금제가 초기화되면 %2$@에게 자동으로 전달돼요.";
+"cardThreadWaitModelSlowDown" = "저장했어요. 아직 보내지 않았어요. %2$@에서 %1$@로의 요청을 제한하고 있어서 이 작업은 잠시 기다려요. 대기가 끝나면 %3$@에게 자동으로 전달돼요.";
 "cardThreadWaitReworkAuthor" = "답변했어요. %1$@이(가) 새 버전에 맞춰 이 카드를 업데이트하고 있고, 끝나면 다시 돌아와요.";
 "cardThreadWaitReworkChecks" = "답변했어요. 새 버전의 검사가 실행 중이고, 끝나면 이 카드가 다시 돌아와요.";
 "cardThreadWhoCaptain" = "나";
@@ -1666,9 +1667,11 @@
 "feedFirstMateProblem" = "일등항해사 · 문제: %1$@";
 "feedFirstMateSaid" = "일등항해사: %1$@";
 "feedFirstMateSet" = "일등항해사 · %1$@";
+"feedFirstmateFreshConversation" = "일등항해사가 최근 맥락을 이어받아 새 대화를 시작했어요.";
 "feedFirstmateStepFiled" = "%1$@ 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함";
 "feedFirstmateStepFiledWhy" = "%1$@ 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함: %2$@";
 "feedHandedToFirstmate" = "일등항해사에게 넘김. 일등항해사가 자기 도구로 해요";
+"feedIntervalReviewStarted" = "앱이 %1$@ 버전의 중간 검토를 시작했습니다";
 "feedMerged" = "병합됨";
 "feedMergesOnItsOwn" = "알아서 병합";
 "feedModelCreditsRanOut" = "이 모델에는 추가 사용량이 필요한데 모두 썼어요 - 추가 사용량에 여유가 다시 생기거나 요금제가 초기화되면 다시 진행돼요";
@@ -2262,8 +2265,13 @@
 "modelChoiceReviewAway" = "검토는 빌더와 다른 제공자에게 맡겼어요. 사용 한도가 더 남은 %1$@은(는) 고르지 않았어요.";
 "modelChoiceReviewKept" = "이 수준에 있는 다른 제공자의 모델 %2$@은(는) 남은 한도가 %1$@%% 이하라서, 검토는 빌더의 제공자에 남았어요.";
 "modelChoiceReviewKeptCredits" = "이 수준에 있는 다른 제공자의 모델 %1$@은(는) 한도를 다 써서 크레딧을 쓰게 되므로, 검토는 빌더의 제공자에 남았어요.";
+"modelReasonPinMoved" = "작업이 제공자에서 옮겨졌어요";
+"modelReasonPinProject" = "이 작업의 프로젝트가 허용하지 않을 수 있어요";
+"modelReasonPinUnserved" = "어떤 로그인도 제공하지 않아요";
+"modelReasonPlanPinPassed" = "고정한 계획 모델이 이 작업을 맡을 수 없었어요: %1$@";
 "modelReasonReviewKept" = "빌더의 제공자에서 %1$@ 검토";
 "modelReasonReviewKeptUnnamed" = "빌더의 제공자에서 검토";
+"modelReasonReviewPinPassed" = "고정한 검토 모델이 이 작업을 맡을 수 없었어요: %1$@";
 "noticeAskInProject" = "%1$@ · %2$@";
 "noticeReadyToMerge" = "병합 준비 완료";
 "noticeReply" = "답장";
@@ -2425,6 +2433,7 @@
 "panelChangeCardSize" = "카드 크기";
 "panelChangeCopyStop" = "다른 컴퓨터의 사본 보관 중지";
 "panelChangeCostLimit" = "작업이 더 쓰기 전에 묻는 시점";
+"panelChangeCrewCap" = "한 모델로 동시에 작업하는 크루메이트 수";
 "panelChangeCrewGrouping" = "크루 애니메이션을 프로젝트별로 묶기";
 "panelChangeCrewModelNames" = "크루의 모델 이름 표시";
 "panelChangeCrewReasoning" = "크루의 사고 수준";
@@ -2517,6 +2526,7 @@
 "panelMoveNotAsked" = "이 패널에서 직접 클릭하거나 키를 눌러야만 작업이 옮겨져요. 아무것도 기록하지 않았어요.";
 "panelRailFolded" = "공간이 부족해 접은 패널";
 "panelRailMore" = "%1$@개 더";
+"panelReadsSessions" = "각 작업의 대화와 파트가 속한 작업";
 "panelReadsSettings" = "모양, 음악 및 몇 가지 다른 설정";
 "panelRemoveBuilding" = "%1$@에서 %2$@을(를) 만드는 중입니다. 그 작업의 차례가 끝난 뒤 제거하세요.";
 "panelRemoveBuildingCrew" = "선원이 %1$@을(를) 만드는 중입니다. 그 차례가 끝난 뒤 제거하세요.";
@@ -4762,6 +4772,11 @@
 "settingsLocalSeatSaveFailed" = "로컬 모델 설정을 저장할 수 없었어요. 다시 시도하세요.";
 "settingsMenuPaused" = "일시 정지됨";
 "settingsModelsAutomaticChoice" = "Infinitary가 작업마다 모델을 골라요. 작업에 모델을 지정하거나 먼저 시도할 모델을 고정할 수 있어요.";
+"settingsModelsCapField" = "%1$@ 동시 크루메이트";
+"settingsModelsCapLabel" = "동시 크루메이트";
+"settingsModelsCapNote" = "이 모델로 동시에 작업할 수 있는 크루메이트 수이며, 받을 수 없는 작업은 그렇게 표시하며 기다리고, 크루메이트가 끝나면 시작해요. 실행 중인 작업은 멈추지 않아요.";
+"settingsModelsCapSaveFailed" = "이 모델로 작업하는 크루메이트 수를 저장할 수 없었어요. 다시 시도하세요.";
+"settingsModelsCapUncapped" = "제한 없음";
 "settingsModelsDormantPins" = "이 모델들은 업데이트 전에 고정이 비활성화되어 있었어요. 복원하기 전에는 Infinitary가 이 모델을 시도하지 않아요. 프로젝트를 실행할 컴퓨터를 다시 자동으로 고르려면 프로젝트 → 실행 위치에서 자동을 선택하세요.";
 "settingsModelsHeading" = "모델";
 "settingsModelsNotInUse" = "사용 안 함";
@@ -5076,6 +5091,13 @@
 "settingsReasoningSaveFailed" = "추론을 저장할 수 없었어요. 이전 선택이 그대로 보여요. 다시 시도하세요.";
 "settingsReasoningSavedUnavailable" = "%1$@ · 저장됨, 사용 불가";
 "settingsReasoningUnavailable" = "추론 선택지를 쓸 수 없음";
+"settingsRoleModelPinFailed" = "그 모델을 고정할 수 없었어요. 다시 시도해 주세요.";
+"settingsRoleModelPinFailedPrefix" = "그 모델을 고정할 수 없었어요: ";
+"settingsRoleModelStranded" = "%1$@ — 여기서 어떤 로그인도 제공하지 않아요";
+"settingsRolePlanModel" = "계획 모델";
+"settingsRolePlanModelDescription" = "일등항해사가 계획으로 분류한 작업을 계획하는 모델이에요. 자동이 대신 골라요.";
+"settingsRoleReviewModel" = "검토 모델";
+"settingsRoleReviewModelDescription" = "검토가 실행될 때 작업을 검토하는 모델이에요. 자동이 대신 골라요. 여기서 어떤 로그인도 제공하지 않는 고정한 모델은 건너뛰어요.";
 "settingsRunbookArchitectureDescription" = "프로젝트의 부품, 연결, 상태 기계를 지도로 그리고, 변경이 그 지도에서 무엇을 움직이는지 봐요. 실험적 기능이에요.";
 "settingsRunbookArchitectureName" = "고급 아키텍처";
 "settingsRunbookBatchesDescription" = "승인한 변경을 하나의 일괄 끌어오기 요청으로 함께 병합해서 검사를 한 번만 실행해요. 켜면 프로젝트에서 이 방식을 고를 수 있어요.";
@@ -5471,7 +5493,7 @@
 "settingsSubscriptionsUseOnSelected" = "선택한 프로젝트";
 "settingsSubscriptionsUseOnTagTitle" = "%1$@에만 사용";
 "settingsSummaryPointAutomatic" = "자동";
-"settingsSummaryPointDescriptionAutomatic" = "일등항해사와 선원들은 대화가 %1$@토큰에 이르면 요약해요. 더 낮은 지점부터 요금이 오르는 모델에서는 그 전에 요약해요.";
+"settingsSummaryPointDescriptionAutomatic" = "일등항해사는 대화가 %1$@토큰, 선원들은 %2$@토큰에 이르면 요약해요. 더 낮은 지점부터 요금이 오르는 모델에서는 그 전에 요약해요.";
 "settingsSummaryPointDescriptionModelLimit" = "일등항해사와 선원들은 각 모델 자체 한도 가까이에서만 대화를 요약해요. 한도는 100만 토큰에 이를 수 있어요.";
 "settingsSummaryPointDescriptionTokens" = "일등항해사와 선원들은 대화가 %1$@토큰에 이르면 요약해요. 모델 자체 한도가 더 작으면 그 한도에서 요약해요.";
 "settingsSummaryPointDescriptionUnread" = "일등항해사와 선원들은 긴 대화를 요약해 비용을 줄이고 모델에 맞춰요.";

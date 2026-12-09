@@ -113,7 +113,7 @@ A temporary folder-level fork override retains the person's original push settin
 Work-computer tasks with a separate push address use independent named remotes rather than changing the shared clone; ordinary tasks retain their existing origin and dispatch behavior.
 Preparation and moves carry the prepared fetch and push addresses together, including moves back home and replay of a received pack.
 A computer that runs the task receives the separate push address only after it advertises `fork-contributions`; an older computer must be updated before preparation or moving work.
-GitHub opens the upstream pull request with the fork's owner and repository as its head.
+GitHub opens the upstream pull request with `owner:branch` as its head, and names `head_repo` only when the fork shares the project's owner, since GitHub asks for it only then.
 GitLab opens the merge request in the source fork with the upstream target project id.
 Bitbucket opens the pull request on the original repository with the fork as its source repository (`source.repository.full_name`), and reads a fork's commits in the fork.
 GitHub and Bitbucket compare a fork's owner and name without case (`contributionOriginMatches`, the kind's `foldsNames`).
@@ -2048,6 +2048,8 @@ GitHub's 405 "Base branch was modified" to a merge request is a `ForgeBaseMoved`
 A merge that meets it is sent again with the same short backoff, each try reading the pull request until GitHub decides (`UNDECIDED_REREAD_MS`) and sending only when it reads clean at the approved head, the captain's own click included; a conflict or another stop it reads then stops the merge as it would any other time.
 Still refused after the last try, a kept approval waits on `computing`, which the host reads again on its own and which wakes no one.
 The raw words stay on the error for the record and `plainProblem`; the kind is what code decides on.
+GitHub answers a pull-request create from a sign-in that may only read the repository with the same 404 as one naming a ref it cannot resolve, so `GitHubForge.openChange` reads the repository's own `permissions.push` after a 404 and, when the sign-in cannot write, refuses it as `permission` with that cause (`githubForge.ts`, `openWriteError`).
+A sign-in that may write keeps GitHub's 404, whose meaning is then the branch.
 
 ## Who reads it
 

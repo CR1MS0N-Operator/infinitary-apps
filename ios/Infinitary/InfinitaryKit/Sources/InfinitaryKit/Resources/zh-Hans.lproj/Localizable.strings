@@ -933,6 +933,7 @@
 "cardThreadSettingsNote" = "已作为背景信息发给作者。回复永远不等于批准开始构建。";
 "cardThreadSettingsSent" = "设置已于 %1$@ 随你的回复发送";
 "cardThreadWaitModelCredits" = "已保存，尚未发送：这个任务的模型需要你 %1$@ 套餐的额外用量，而它已用完。额外用量重新有余量或套餐重置后，它会自动发给 %2$@。";
+"cardThreadWaitModelSlowDown" = "已保存，尚未发送：%2$@ 正在限制发往 %1$@ 的请求，因此这个任务会稍等片刻。等待结束后，它会自动发给 %3$@。";
 "cardThreadWaitReworkAuthor" = "已回答。%1$@ 仍在为新版本更新这张卡片，完成后它会回到你面前。";
 "cardThreadWaitReworkChecks" = "已回答。新版本的检查正在运行，检查结束后这张卡片会回到你面前。";
 "cardThreadWhoCaptain" = "你";
@@ -1666,9 +1667,11 @@
 "feedFirstMateProblem" = "大副 · 问题：%1$@";
 "feedFirstMateSaid" = "大副：%1$@";
 "feedFirstMateSet" = "大副 · %1$@";
+"feedFirstmateFreshConversation" = "你的大副带着近期上下文开始了新对话。";
 "feedFirstmateStepFiled" = "%1$@ 合并时，按其合并卡片所列，记为大副的任务";
 "feedFirstmateStepFiledWhy" = "%1$@ 合并时，按其合并卡片所列，记为大副的任务：%2$@";
 "feedHandedToFirstmate" = "已交给大副，由大副用自己的工具完成";
+"feedIntervalReviewStarted" = "应用已启动对版本 %1$@ 的间隔审查";
 "feedMerged" = "已合并";
 "feedMergesOnItsOwn" = "自动合并";
 "feedModelCreditsRanOut" = "这个模型需要额外用量，而它已用完 - 额外用量重新有余量或套餐重置后会继续";
@@ -2262,8 +2265,13 @@
 "modelChoiceReviewAway" = "审查交给了构建者以外的服务商，没有选 %1$@，尽管它的剩余额度更多。";
 "modelChoiceReviewKept" = "%2$@ 是这个级别上另一家服务商的模型，剩余额度只有 %1$@%% 或更少，所以审查留在了构建者的服务商。";
 "modelChoiceReviewKeptCredits" = "%1$@ 是这个级别上另一家服务商的模型，额度已用完，会消耗点数，所以审查留在了构建者的服务商。";
+"modelReasonPinMoved" = "任务已离开它的提供方";
+"modelReasonPinProject" = "这个任务的项目可能不允许使用它";
+"modelReasonPinUnserved" = "没有登录能提供它";
+"modelReasonPlanPinPassed" = "你固定的计划模型没能接手这个任务：%1$@";
 "modelReasonReviewKept" = "在构建者的服务商上审查 %1$@";
 "modelReasonReviewKeptUnnamed" = "在构建者的服务商上审查";
+"modelReasonReviewPinPassed" = "你固定的审查模型没能接手这个任务：%1$@";
 "noticeAskInProject" = "%1$@ · %2$@";
 "noticeReadyToMerge" = "可以合并";
 "noticeReply" = "回复";
@@ -2425,6 +2433,7 @@
 "panelChangeCardSize" = "卡片大小";
 "panelChangeCopyStop" = "停止在另一台电脑上保留副本";
 "panelChangeCostLimit" = "任务何时在多花之前询问";
+"panelChangeCrewCap" = "同时通过一个模型工作的队友数";
 "panelChangeCrewGrouping" = "按项目分组船员动画";
 "panelChangeCrewModelNames" = "显示船员的模型名称";
 "panelChangeCrewReasoning" = "船员的思考深度";
@@ -2517,6 +2526,7 @@
 "panelMoveNotAsked" = "只有你在这个面板里亲自点击或按键才会移动任务。没有写入任何内容。";
 "panelRailFolded" = "面板已折叠以腾出空间";
 "panelRailMore" = "还有 %1$@ 个";
+"panelReadsSessions" = "每项任务的对话，以及每个部分属于哪项任务";
 "panelReadsSettings" = "你的外观、音乐和其他几项设置";
 "panelRemoveBuilding" = "%1$@ 正在构建 %2$@。等这项任务的这一轮结束后再移除。";
 "panelRemoveBuildingCrew" = "一位船员正在构建 %1$@。等这一轮结束后再移除。";
@@ -4762,6 +4772,11 @@
 "settingsLocalSeatSaveFailed" = "无法保存本地模型设置。请重试。";
 "settingsMenuPaused" = "已暂停";
 "settingsModelsAutomaticChoice" = "Infinitary 会为每项任务选择模型。你也可以指定模型，或固定想优先尝试的模型。";
+"settingsModelsCapField" = "%1$@ 同时工作的队友";
+"settingsModelsCapLabel" = "同时工作的队友";
+"settingsModelsCapNote" = "有多少队友可以同时通过这个模型工作，它无法接手的工作会等待并说明原因，队友一完成就会开始。已经在运行的工作不会被停止。";
+"settingsModelsCapSaveFailed" = "无法保存有多少队友通过这个模型工作。请重试。";
+"settingsModelsCapUncapped" = "不限";
 "settingsModelsDormantPins" = "这些固定的模型在更新前未启用。恢复之前，Infinitary 不会尝试它们。要让 Infinitary 再次选择项目在哪台电脑上运行，请在“项目” → “运行于”中选择“自动”。";
 "settingsModelsHeading" = "模型";
 "settingsModelsNotInUse" = "未使用";
@@ -5074,6 +5089,13 @@
 "settingsReasoningSaveFailed" = "无法保存推理设置。仍显示你之前的选择。请重试。";
 "settingsReasoningSavedUnavailable" = "%1$@ · 已保存，不可用";
 "settingsReasoningUnavailable" = "推理选项不可用";
+"settingsRoleModelPinFailed" = "无法固定该模型。请再试一次。";
+"settingsRoleModelPinFailedPrefix" = "无法固定该模型：";
+"settingsRoleModelStranded" = "%1$@——这里没有登录提供它";
+"settingsRolePlanModel" = "计划模型";
+"settingsRolePlanModelDescription" = "为你大副归为计划的任务做计划的模型。自动会替你选择。";
+"settingsRoleReviewModel" = "审查模型";
+"settingsRoleReviewModelDescription" = "运行审查时审查你工作的模型。自动会替你选择；这里没有登录提供的已固定模型会被跳过。";
 "settingsRunbookArchitectureDescription" = "绘制项目的部件、连接和状态机，并查看一次改动在这张图上移动了什么。实验性。";
 "settingsRunbookArchitectureName" = "高级架构";
 "settingsRunbookBatchesDescription" = "把你批准的改动合在一个批量拉取请求里一起合并，这样它们的检查只运行一次。开启后可以为项目选择它。";
@@ -5469,7 +5491,7 @@
 "settingsSubscriptionsUseOnSelected" = "选定的项目";
 "settingsSubscriptionsUseOnTagTitle" = "仅用于 %1$@";
 "settingsSummaryPointAutomatic" = "自动";
-"settingsSummaryPointDescriptionAutomatic" = "你的大副和船员在对话达到 %1$@ 个 token 时总结；若模型在更低的位置开始加价，则提前总结。";
+"settingsSummaryPointDescriptionAutomatic" = "你的大副在对话达到 %1$@ 个 token、船员达到 %2$@ 个 token 时总结；若模型在更低的位置开始加价，则提前总结。";
 "settingsSummaryPointDescriptionModelLimit" = "你的大副和船员只在接近各模型自身的上限时才总结对话，这可能多达一百万个 token。";
 "settingsSummaryPointDescriptionTokens" = "你的大副和船员在对话达到 %1$@ 个 token 时总结；若模型自身的上限更小，则在其上限处总结。";
 "settingsSummaryPointDescriptionUnread" = "你的大副和船员会总结长对话，让花费更少、并能放进模型。";

@@ -1147,6 +1147,7 @@
     <string name="cardThreadSettingsNote">Als Kontext an den Verfasser gesendet. Eine Antwort gibt nie das Bauen frei.</string>
     <string name="cardThreadSettingsSent">Einstellungen um %1$s mit deiner Antwort gesendet</string>
     <string name="cardThreadWaitModelCredits">Gespeichert, noch nicht gesendet: Das Modell dieser Aufgabe braucht zusätzliche Nutzung in deinem %1$s-Tarif, und die ist aufgebraucht. Es geht von selbst an %2$s, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird.</string>
+    <string name="cardThreadWaitModelSlowDown">Gespeichert, noch nicht gesendet: %2$s begrenzt gerade die Anfragen an %1$s, deshalb wartet diese Aufgabe einen Moment. Es geht von selbst an %3$s, sobald die Wartezeit vorbei ist.</string>
     <string name="cardThreadWaitReworkAuthor">Beantwortet. %1$s aktualisiert diese Karte noch für die neue Version, und sie kommt zu dir zurück, sobald das erledigt ist.</string>
     <string name="cardThreadWaitReworkChecks">Beantwortet. Die Überprüfungen laufen für die neue Version, und diese Karte kommt zu dir zurück, sobald sie fertig sind.</string>
     <string name="cardThreadWhoCaptain">du</string>
@@ -1920,9 +1921,11 @@
     <string name="feedFirstMateProblem">Erster Offizier · Problem: %1$s</string>
     <string name="feedFirstMateSaid">Erster Offizier: %1$s</string>
     <string name="feedFirstMateSet">Erster Offizier · %1$s</string>
+    <string name="feedFirstmateFreshConversation">Dein erster Offizier hat eine neue Unterhaltung mit dem jüngsten Kontext gestartet.</string>
     <string name="feedFirstmateStepFiled">Für deinen ersten Offizier angelegt, als %1$s zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte</string>
     <string name="feedFirstmateStepFiledWhy">Für deinen ersten Offizier angelegt, als %1$s zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte: %2$s</string>
     <string name="feedHandedToFirstmate">An deinen ersten Offizier übergeben, der sie mit seinen eigenen Werkzeugen erledigt</string>
+    <string name="feedIntervalReviewStarted">Die App hat eine Zwischenprüfung der Version %1$s gestartet</string>
     <string name="feedMerged">Zusammengeführt</string>
     <string name="feedMergesOnItsOwn">führt selbst zusammen</string>
     <string name="feedModelCreditsRanOut">dieses Modell braucht zusätzliche Nutzung, und die ist aufgebraucht - es geht weiter, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird</string>
@@ -2612,8 +2615,13 @@
     <string name="modelChoiceReviewAway">Das Review ging an einen anderen Anbieter als den des Erstellers; %1$s wurde übergangen, obwohl es mehr Kontingent übrig hatte.</string>
     <string name="modelChoiceReviewKept">%2$s, das Modell des anderen Anbieters auf dieser Stufe, hatte noch %1$s %% oder weniger, deshalb blieb das Review beim Anbieter des Erstellers.</string>
     <string name="modelChoiceReviewKeptCredits">%1$s, das Modell des anderen Anbieters auf dieser Stufe, hatte sein Kontingent aufgebraucht und hätte Guthaben verbraucht, deshalb blieb das Review beim Anbieter des Erstellers.</string>
+    <string name="modelReasonPinMoved">die Aufgabe ist von seinem Anbieter weggezogen</string>
+    <string name="modelReasonPinProject">das Projekt dieser Aufgabe erlaubt es womöglich nicht</string>
+    <string name="modelReasonPinUnserved">keine Anmeldung bietet es an</string>
+    <string name="modelReasonPlanPinPassed">Das Plan-Modell, das du festgelegt hast, konnte sie nicht übernehmen: %1$s</string>
     <string name="modelReasonReviewKept">Review von %1$s beim Anbieter des Erstellers</string>
     <string name="modelReasonReviewKeptUnnamed">Review beim Anbieter des Erstellers</string>
+    <string name="modelReasonReviewPinPassed">Das Review-Modell, das du festgelegt hast, konnte sie nicht übernehmen: %1$s</string>
     <string name="noticeAskInProject">%1$s · %2$s</string>
     <string name="noticeReadyToMerge">Bereit zum Zusammenführen</string>
     <string name="noticeReply">Antwort</string>
@@ -2819,6 +2827,7 @@
     <string name="panelChangeCardSize">Kartengröße</string>
     <string name="panelChangeCopyStop">Kopie auf einem anderen Computer nicht mehr führen</string>
     <string name="panelChangeCostLimit">Wann eine Aufgabe fragt, bevor sie mehr ausgibt</string>
+    <string name="panelChangeCrewCap">Wie viele Crewmate durch ein Modell arbeiten</string>
     <string name="panelChangeCrewGrouping">Crew-Animation nach Projekt gruppieren</string>
     <string name="panelChangeCrewModelNames">Modellnamen der Crew anzeigen</string>
     <string name="panelChangeCrewReasoning">Wie gründlich die Crew nachdenkt</string>
@@ -2919,6 +2928,7 @@
     <string name="panelMoveNotAsked">Nur dein eigener Klick oder Tastendruck in diesem Panel verschiebt eine Aufgabe. Es wurde nichts geschrieben.</string>
     <string name="panelRailFolded">Panels aus Platzgründen eingeklappt</string>
     <string name="panelRailMore">%1$s weitere</string>
+    <string name="panelReadsSessions">die Unterhaltungen jeder Aufgabe und zu welcher Aufgabe ein Teil gehört</string>
     <string name="panelReadsSettings">dein Erscheinungsbild, deine Musik und einige weitere Einstellungen</string>
     <string name="panelRemoveBuilding">%2$s wird gerade von %1$s gebaut. Entferne es, sobald der Durchgang dieser Aufgabe endet.</string>
     <string name="panelRemoveBuildingCrew">%1$s wird gerade von einem Crewmitglied gebaut. Entferne es, sobald dieser Durchgang endet.</string>
@@ -3795,6 +3805,10 @@
     <string name="phoneWorkspaceTabs">Tabs</string>
     <string name="placeAs">als %1$s</string>
     <string name="placeHere">hier</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="one">Wartet: %2$s führt bereits %1$s Crewmate-Runde aus, das Maximum für dieses Modell, und eine laufende Runde wird nie angehalten, um Platz zu machen. Bestehende Arbeit bleibt, wo sie begonnen hat.</item>
+        <item quantity="other">Wartet: %2$s führt bereits %1$s Crewmate-Runden aus, das Maximum für dieses Modell, und eine laufende Runde wird nie angehalten, um Platz zu machen. Bestehende Arbeit bleibt, wo sie begonnen hat.</item>
+    </plurals>
     <string name="placeOn">auf %1$s</string>
     <string name="placeOnOther">auf dem anderen Computer</string>
     <string name="placeOther">Der andere Computer</string>
@@ -5488,6 +5502,11 @@
     <string name="settingsLocalSeatSaveFailed">Die Einstellung für das lokale Modell konnte nicht gespeichert werden. Versuch es noch einmal.</string>
     <string name="settingsMenuPaused">Pausiert</string>
     <string name="settingsModelsAutomaticChoice">Infinitary wählt für jede Aufgabe ein Modell. Nenne eines für die Aufgabe oder hefte Modelle an, die zuerst versucht werden.</string>
+    <string name="settingsModelsCapField">Crewmate gleichzeitig für %1$s</string>
+    <string name="settingsModelsCapLabel">Crewmate gleichzeitig</string>
+    <string name="settingsModelsCapNote">Wie viele Crewmate gleichzeitig durch dieses Modell arbeiten dürfen. Arbeit, die es nicht aufnehmen kann, wartet und sagt das, und beginnt, sobald ein Crewmate fertig ist. Nichts Laufendes wird angehalten.</string>
+    <string name="settingsModelsCapSaveFailed">Die Anzahl der Crewmate, die durch dieses Modell arbeiten, konnte nicht gespeichert werden. Versuch es noch einmal.</string>
+    <string name="settingsModelsCapUncapped">Kein Limit</string>
     <string name="settingsModelsDormantPins">Diese angehefteten Modelle waren vor dem Update inaktiv. Infinitary versucht sie erst, wenn du sie wiederherstellst. Wähle unter Projekte → Läuft auf wieder „Automatisch“, damit Infinitary den Computer auswählt.</string>
     <string name="settingsModelsHeading">Modelle</string>
     <string name="settingsModelsNotInUse">nicht in Gebrauch</string>
@@ -5856,6 +5875,13 @@
     <string name="settingsReasoningSaveFailed">Der Denkaufwand konnte nicht gespeichert werden. Deine vorherige Wahl wird weiter angezeigt. Versuch es noch einmal.</string>
     <string name="settingsReasoningSavedUnavailable">%1$s · gespeichert, nicht verfügbar</string>
     <string name="settingsReasoningUnavailable">Denkaufwand-Optionen nicht verfügbar</string>
+    <string name="settingsRoleModelPinFailed">Das Modell konnte nicht angeheftet werden. Bitte versuch es noch einmal.</string>
+    <string name="settingsRoleModelPinFailedPrefix">Das Modell konnte nicht angeheftet werden:\u0020</string>
+    <string name="settingsRoleModelStranded">%1$s – kein Abo hier bietet es an</string>
+    <string name="settingsRolePlanModel">Modell für Pläne</string>
+    <string name="settingsRolePlanModelDescription">Das Modell, das eine Aufgabe plant, die dein erster Offizier als Plan einordnet. Automatisch wählt für dich.</string>
+    <string name="settingsRoleReviewModel">Modell für Reviews</string>
+    <string name="settingsRoleReviewModelDescription">Das Modell, das deine Arbeit prüft, wenn ein Review läuft. Automatisch wählt für dich; ein angeheftetes Modell, das kein Abo hier anbietet, wird übergangen.</string>
     <string name="settingsRunbookArchitectureDescription">Bilde Teile, Verbindungen und Zustandsautomaten eines Projekts als Karte ab und sieh, was eine Änderung auf dieser Karte bewegt. Experimentell.</string>
     <string name="settingsRunbookArchitectureName">Erweiterte Architektur</string>
     <string name="settingsRunbookBatchesDescription">Merge deine freigegebenen Änderungen zusammen als einen gebündelten Pull Request, damit ihre Prüfungen einmal laufen. Schalte es ein, um es für ein Projekt zu wählen.</string>
@@ -6271,7 +6297,7 @@
     <string name="settingsSubscriptionsUseOnSelected">Ausgewählte Projekte</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Nur für %1$s verwendet</string>
     <string name="settingsSummaryPointAutomatic">Automatisch</string>
-    <string name="settingsSummaryPointDescriptionAutomatic">Dein erster Offizier und die Crew fassen eine Unterhaltung bei %1$s Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.</string>
+    <string name="settingsSummaryPointDescriptionAutomatic">Dein erster Offizier fasst eine Unterhaltung bei %1$s Tokens und deine Crew bei %2$s Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Dein erster Offizier und die Crew fassen eine Unterhaltung erst nahe der eigenen Grenze des jeweiligen Modells zusammen, die bei einer Million Tokens liegen kann.</string>
     <string name="settingsSummaryPointDescriptionTokens">Dein erster Offizier und die Crew fassen eine Unterhaltung bei %1$s Tokens zusammen, oder an der eigenen Grenze des Modells, wenn sie kleiner ist.</string>
     <string name="settingsSummaryPointDescriptionUnread">Dein erster Offizier und die Crew fassen lange Unterhaltungen zusammen, damit sie weniger kosten und ins Modell passen.</string>

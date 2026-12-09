@@ -18034,6 +18034,8 @@ ${events}` : prompt;
     string(),
     partialRecord(slotSchema, reasoningChoiceSchema)
   );
+  const MODEL_CAP_MIN = 1;
+  const modelCapSchema = number().int().min(MODEL_CAP_MIN);
   object({
     version: literal(1),
     /** offering → slots. An absent key or an empty array is OFF: never auto-picked, still pinnable. */
@@ -18044,6 +18046,8 @@ ${events}` : prompt;
     reasoning: reasoningOverridesSchema.optional(),
     /** Per offering, shared by every account; absent means Standard. */
     speed: record(string(), crewSpeedSchema).optional(),
+    /** Per offering: how many crewmate turns it runs at once (`modelCapSchema`); absent means uncapped. */
+    caps: record(string(), modelCapSchema).optional(),
     /**
      * offering → when it arrived as announced news (epoch ms), for the board's
      * "new" mark. Saved, so a later catalog read or a restart keeps the mark
@@ -18068,6 +18072,8 @@ ${events}` : prompt;
     label: string(),
     /** empty = off (in no slot); may carry more than one. */
     slots: array(slotSchema),
+    /** How many crewmate turns this model runs at once; absent means uncapped. */
+    cap: modelCapSchema.optional(),
     reasoningCapabilities: reasoningCapabilitiesSchema.optional(),
     speed: crewSpeedSchema.optional(),
     /** Union of fresh account capabilities, not a promise about a routed account. */
@@ -18285,7 +18291,12 @@ ${events}` : prompt;
     models: array(catalogModelViewSchema)
   });
   const modelPinSchema = object({ provider: string(), id: string() });
-  object({ provider: string(), id: string() });
+  const piModelRefViewSchema = object({ provider: string(), id: string() });
+  _enum(["review", "plan"]);
+  object({
+    review: piModelRefViewSchema.nullable(),
+    plan: piModelRefViewSchema.nullable()
+  });
   object({
     // Kept on the wire for older paired views; the home always reports true.
     dynamicRouting: boolean(),
@@ -20944,14 +20955,26 @@ ${events}` : prompt;
       credits: literal(true).optional()
     }).optional(),
     /**
-     * The models of this account held on a spent usage-credits allowance
-     * while it serves its others (docs/quota.md, "A hold on one model"):
-     * each model id, when the hold began and when it resets (epoch ms). A
-     * computer that runs work tells its home this with its sign-ins, so a
-     * task there on that model waits as one on the home's own accounts does.
-     * Absent when none stands.
+     * The models of this account held while it serves its others
+     * (docs/quota.md, "A hold on one model" and "A hold on a rate-limited
+     * model"): each model id, when the hold began and when it ends (epoch
+     * ms). A computer that runs work tells its home this with its sign-ins,
+     * so a task there on that model waits as one on the home's own accounts
+     * does. Absent when none stands.
+     *
+     * `slowDown` marks the provider asking its model to slow down: `resetsAt`
+     * is that wait's end, never a plan's reset. A home that does not list the
+     * change reads such an entry as a hold for a spent allowance ending at
+     * the same moment (`model-slow-down-holds.md`).
      */
-    modelHolds: array(object({ model: string(), since: number(), resetsAt: number() })).optional()
+    modelHolds: array(
+      object({
+        model: string(),
+        since: number(),
+        resetsAt: number(),
+        slowDown: literal(true).optional()
+      })
+    ).optional()
   });
   function asksOwnFolderSignIn(account) {
     return asksOwnFolderSignInOn({
@@ -21863,13 +21886,14 @@ ${events}` : prompt;
     /** Written before asynchronous preparation, so closing an unsent start is provably safe. */
     preparationStarted: boolean().optional()
   });
-  const placementWaitKindSchema = _enum(["model", "room", "other"]);
+  const placementWaitKindSchema = _enum(["model", "cap", "room", "other"]);
   object({
     kind: placementWaitKindSchema,
     words: string(),
     /**
      * The words as a fact, worded where they are shown; `words` is its English
-     * (docs/i18n.md, "Saved facts"). Only the premium-model and Use on waits carry one yet.
+     * (docs/i18n.md, "Saved facts"). The premium-model, model-full and Use on waits
+     * carry one so far.
      */
     said: saidPartSchema.optional(),
     /** When this kind of placement wait began; unchanged by fresh resource readings. */
@@ -22563,6 +22587,12 @@ ${events}` : prompt;
     resetsAt: number().optional(),
     /** The model held for usage credits while the plan has room (`docs/quota.md`, "A hold on one model"). */
     model: string().min(1).optional(),
+    /**
+     * The hold on `model` is the provider asking for room
+     * (`docs/quota.md`, "A hold on a rate-limited model"): `resetsAt` is the
+     * wait's end, never a plan's reset.
+     */
+    slowDown: literal(true).optional(),
     /**
      * Where the account is, for a task on a computer that runs work, which
      * runs on that computer's own sign-in ("on Mac mini", "as Builder");

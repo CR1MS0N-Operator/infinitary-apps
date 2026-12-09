@@ -956,6 +956,16 @@ export class IdleLadder {
     return this.accountHolds.heldBy(record);
   }
 
+  /** The model id a task's turns are routed to, without its provider. */
+  modelOf(taskId: string): string | undefined {
+    return this.accountHolds.modelOf(taskId);
+  }
+
+  /** What this ladder reads of serveability (`CrewFacts.serveability`). */
+  serveabilityOf(): AccountServeability | undefined {
+    return this.host.serveability;
+  }
+
   checkCutOffs(): void {
     this.accountHolds.checkCutOffs();
   }

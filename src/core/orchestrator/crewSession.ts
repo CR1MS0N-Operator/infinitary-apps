@@ -23,6 +23,7 @@ import { serveAnswerFiles } from "../session/answerFiles";
 import { SESSION_COMPACTION } from "../session/compaction";
 import { CREWMATE_RETRIES } from "../session/conversationRules";
 import type { OpenReads } from "../session/openReads";
+import { templateNeeds } from "../session/roles";
 import {
   ANTIGRAVITY_TOKEN,
   type ContractStamp,
@@ -133,6 +134,15 @@ export type CrewmateSpec = CrewmateToolDelegate & {
 
 /** The effort a crewmate asks for when routing named none. */
 const CREWMATE_THINKING: ThinkingLevel = "medium";
+
+/**
+ * The model requests one crewmate wake may spend before the turn stops
+ * with the typed cap failure. Deep multi-file work fits inside it (the
+ * captain's selection over the plan's 60); a wake stuck repeating tool
+ * calls ends cleanly at the cap, and its task stays steerable for a new
+ * wake instead of burning unbounded requests.
+ */
+export const CREWMATE_MAX_MODEL_TURNS = 100;
 
 /** A Claude session id, as the app mints it and the client reports it. */
 const CLAUDE_SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -419,8 +429,12 @@ function servedCrewmateSpec(
         stamp: crewmateContractStamp(instructions, tools),
       },
     },
-    // Crew turns are long by design: no time bound, the provider's retries.
-    bounds: { request: { retries: CREWMATE_RETRIES } },
+    // Crew turns are long by design: no time bound, the provider's retries,
+    // and the per-wake model-request cap that ends a stuck wake cleanly.
+    bounds: { request: { retries: CREWMATE_RETRIES, maxModelTurns: CREWMATE_MAX_MODEL_TURNS } },
     compaction: SESSION_COMPACTION,
+    // A crewmate and a review share this preset, so both roles' needs come
+    // from the role list (`roles.ts`), never from a value written here.
+    needs: templateNeeds("crewmate"),
   };
 }

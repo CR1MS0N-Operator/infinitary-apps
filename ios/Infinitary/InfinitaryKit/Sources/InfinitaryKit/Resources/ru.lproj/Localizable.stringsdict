@@ -2543,6 +2543,26 @@
       <string>%1$ld в работе</string>
     </dict>
   </dict>
+  <key>placeModelFullWait</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Ожидание: %2$@ уже выполняет %1$ld ход помощника, это максимум одновременно, и работающий ход никогда не приостанавливают ради места. Текущая работа остаётся там, где началась.</string>
+      <key>few</key>
+      <string>Ожидание: %2$@ уже выполняет %1$ld хода помощников, это максимум одновременно, и работающий ход никогда не приостанавливают ради места. Текущая работа остаётся там, где началась.</string>
+      <key>many</key>
+      <string>Ожидание: %2$@ уже выполняет %1$ld ходов помощников, это максимум одновременно, и работающий ход никогда не приостанавливают ради места. Текущая работа остаётся там, где началась.</string>
+      <key>other</key>
+      <string>Ожидание: %2$@ уже выполняет %1$ld хода помощников, это максимум одновременно, и работающий ход никогда не приостанавливают ради места. Текущая работа остаётся там, где началась.</string>
+    </dict>
+  </dict>
   <key>projectSummaryIdle</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

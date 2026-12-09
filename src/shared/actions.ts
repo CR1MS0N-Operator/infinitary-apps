@@ -51,7 +51,7 @@ import {
   type KnowledgeDirections,
   knowledgeDirectionChangeSchema,
 } from "./knowledge";
-import { reasoningChoiceSchema, slotSchema } from "./modelSlots";
+import { modelCapSchema, reasoningChoiceSchema, slotSchema } from "./modelSlots";
 import { panelLines } from "./panelActions";
 import { AUTOMATIC_COMPUTER } from "./placement";
 import type { Appearance, Layout } from "./preferences";
@@ -59,7 +59,7 @@ import { normalizePrivateSite, type PrivateSitesView } from "./privateSites";
 import { projectSettingsRead } from "./projectSettingsRead";
 import { projectSetupProposalSchema } from "./projectSetup";
 import { catalogEntry } from "./providers";
-import { type RoutingSettings, restoredPins } from "./quota";
+import { piModelRefViewSchema, type RoleModels, type RoutingSettings, restoredPins } from "./quota";
 import { reasoningWordInEnglish } from "./reasoning";
 import type { ReleaseNotesView } from "./releaseTracking";
 import { remoteLoginAddressSchema, remoteLoginWords } from "./remoteLogin";
@@ -71,6 +71,7 @@ import {
   runsHereOnly,
   runsOnSaid,
 } from "./repos";
+import { roleModelActions } from "./roleModelActions";
 import { savedResetLines } from "./savedResetActions";
 import { settingsActs } from "./settingsActs";
 import { costLimitValue, enabledValue, fontsValue, panelsSwitchValue } from "./settingValues";
@@ -1301,6 +1302,7 @@ const actionLines = {
     done: (v) =>
       `First mate model ${v.model ? `${(v.model as { provider: string; id: string }).provider}/${(v.model as { id: string }).id}` : "Auto"}`,
   },
+  ...roleModelActions,
   "firstmate-account": {
     area: "intelligence",
     tier: "asked",
@@ -1337,6 +1339,24 @@ const actionLines = {
     toRequest: (v) => [v.key, v.speed],
     readValue: (c) => ({ slots: c }),
     done: (v) => `${v.key}: ${SPEED_NAMES[crewSpeedSchema.parse(v.speed)]}`,
+  },
+  "crew-cap": {
+    area: "intelligence",
+    tier: "asked",
+    change: "inf:models:cap:set",
+    current: "inf:models:slots",
+    value: z.strictObject({
+      key: z.string().regex(/^[^/]+\/.+$/),
+      cap: modelCapSchema.nullable(),
+    }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Cap how many crewmate turns one provider/model offering runs at once, so work that model cannot take waits in words instead of starting; null clears the cap.",
+    // i18n-exempt: served to the first mate, a model, never shown
+    toRequest: (v) => [v.key, v.cap],
+    // i18n-exempt: served to the first mate, a model, never shown
+    readValue: (c) => ({ slots: c }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    done: (v) => `${v.key}: ${v.cap === null ? "no cap" : `${String(v.cap)} at once`}`,
   },
   "crew-reasoning": {
     area: "intelligence",
@@ -1682,6 +1702,7 @@ export type ActionName = keyof typeof actionLines;
 /** The value an action accepts, as its line's schema reads it (unknown where a line is built generically). */
 export type ActionValue<A extends ActionName> = z.input<(typeof actionLines)[A]["value"]>;
 export const ACTIONS: Record<ActionName, ActionLine> = actionLines;
+
 export const ACTION_NAMES = Object.keys(ACTIONS) as ActionName[];
 export type ActionActor =
   | {

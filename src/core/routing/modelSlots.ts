@@ -7,6 +7,7 @@ import {
   allStarterKeys,
   type ModelSlotsState,
   type ModelSlotsView,
+  modelCapSchema,
   offeringKey,
   parseOfferingKey,
   type ReasoningCapabilities,
@@ -412,6 +413,11 @@ export class ModelSlots {
     return this.read().speed?.[offeringKey(ref)] ?? "standard";
   }
 
+  /** How many crewmate turns this offering runs at once; undefined means uncapped. */
+  cap(ref: PiModelRef): number | undefined {
+    return this.read().caps?.[offeringKey(ref)];
+  }
+
   setSpeed(key: string, speed: CrewSpeed): void {
     const model = [...this.view().models, ...this.view().byName].find(
       (row) => offeringKey(row) === key,
@@ -424,6 +430,24 @@ export class ModelSlots {
     state.speed ??= {};
     if (speed === "standard") delete state.speed[key];
     else state.speed[key] = speed;
+    this.write(state);
+  }
+
+  /**
+   * Sets how many crewmate turns one offering runs at once; null clears its
+   * cap, so it is uncapped again. An unknown key is ignored, as a slot's own
+   * write is.
+   */
+  setCap(key: string, cap: number | null): void {
+    if (!this.offeredKeys().has(key)) return;
+    const parsed = cap === null ? null : modelCapSchema.safeParse(cap);
+    if (parsed !== null && !parsed.success)
+      throw new Error("A model's crewmates at once must be a whole number, one or more.");
+    const state = this.read();
+    state.caps ??= {};
+    if (parsed === null) delete state.caps[key];
+    else state.caps[key] = parsed.data;
+    if (Object.keys(state.caps).length === 0) delete state.caps;
     this.write(state);
   }
 
@@ -457,6 +481,8 @@ export class ModelSlots {
       if (key.startsWith(prefix)) dropMark(state, key);
     for (const key of Object.keys(state.reasoning ?? {}))
       if (key.startsWith(prefix)) delete state.reasoning?.[key];
+    for (const key of Object.keys(state.caps ?? {}))
+      if (key.startsWith(prefix)) delete state.caps?.[key];
     this.write(state);
   }
 
@@ -535,6 +561,7 @@ export class ModelSlots {
           id: model.id,
           label: rowLabel(model, row?.label),
           slots: state.assignments[key] ?? [],
+          ...(state.caps?.[key] !== undefined ? { cap: state.caps[key] } : {}),
           ...(model.provider === "openai-codex"
             ? {
                 speed: state.speed?.[key] ?? "standard",

@@ -38,8 +38,8 @@ import { modelTurnsErrorMessage } from "../session/bounds";
 import { compactionNow } from "../session/compaction";
 import { personalPluginSource, personalResources } from "../session/personalResources";
 import { projectSkillFolders } from "../session/projectResources";
+import { admissionRefusal } from "../session/roles";
 import {
-  admits,
   type ContractStamp,
   LOCAL_MACHINE_ID,
   type ModelSession,
@@ -501,6 +501,8 @@ class PiRollingSession implements ModelSession {
       instructions: { current: ServedInstructions | undefined };
       /** What a coding session opened at on its spec's model. */
       reasoning?: Reasoning;
+      /** Incremented on each prompt so the event-driven bash tool resets its per-turn background-job cap. */
+      bashTurn?: { current: number };
     },
   ) {
     if (options.stripFailed) stripFailedThinking(session.messages);
@@ -630,6 +632,7 @@ class PiRollingSession implements ModelSession {
     this.keptSteers = [];
     this.failure = undefined;
     this.modelTurns = 0;
+    if (this.options.bashTurn) this.options.bashTurn.current += 1;
     this.lastAssistant = undefined;
     this.served = [];
     this.servedPromptPending = true;
@@ -644,6 +647,7 @@ class PiRollingSession implements ModelSession {
         this.session,
         compactionNow(this.options.compaction),
         this.options.local ? LOCAL_CONTEXT_RESERVE : DEFAULT_COMPACTION_SETTINGS.reserveTokens,
+        this.options.local ? 4096 : DEFAULT_COMPACTION_SETTINGS.keepRecentTokens,
       );
       if (this.options.local) {
         const fits = async () =>
@@ -1320,6 +1324,7 @@ function budgetCustomCompaction(
   session: AgentSession,
   compaction: SessionCompaction | undefined,
   defaultReserve = DEFAULT_COMPACTION_SETTINGS.reserveTokens,
+  defaultKeepRecent = DEFAULT_COMPACTION_SETTINGS.keepRecentTokens,
 ): void {
   const model = session.model;
   if (!model) return;
@@ -1336,7 +1341,17 @@ function budgetCustomCompaction(
       ? within(stated.reserveTokens)
       : Math.min(DEFAULT_COMPACTION_SETTINGS.reserveTokens, Math.ceil(quarter / 0.8))
     : defaultReserve;
-  const ceiling = compactionCeiling(session, model, compaction, reserve);
+  const nonCustomKeepRecent =
+    compaction?.keepRecentTokens !== undefined
+      ? Math.max(1, Math.min(compaction.keepRecentTokens, defaultKeepRecent))
+      : defaultKeepRecent;
+  const ceiling = compactionCeiling(
+    session,
+    model,
+    compaction,
+    reserve,
+    custom ? undefined : nonCustomKeepRecent,
+  );
   // Pi triggers above window - reserve. Recompute rather than retaining a
   // previous large-window reserve when the next attachment uses a smaller model.
   const reserveTokens = Math.max(
@@ -1345,15 +1360,16 @@ function budgetCustomCompaction(
   );
   session.settingsManager.applyOverrides({
     compaction: {
-      ...(custom
-        ? {
-            // Kept turns and the summary share the history room below Pi's trigger:
-            // keeping more leaves the session above it right after compacting.
-            keepRecentTokens: stated?.keepRecentTokens
-              ? Math.max(1, Math.min(stated.keepRecentTokens, historyRoom - reserveTokens))
-              : Math.min(DEFAULT_COMPACTION_SETTINGS.keepRecentTokens, quarter),
-          }
-        : {}),
+      keepRecentTokens: custom
+        ? // Kept turns and the summary share the history room below Pi's trigger:
+          // keeping more leaves the session above it right after compacting.
+          stated?.keepRecentTokens
+          ? Math.max(1, Math.min(stated.keepRecentTokens, historyRoom - reserveTokens))
+          : Math.min(
+              compaction?.keepRecentTokens ?? DEFAULT_COMPACTION_SETTINGS.keepRecentTokens,
+              quarter,
+            )
+        : nonCustomKeepRecent,
       reserveTokens,
     },
   });
@@ -1378,12 +1394,14 @@ function compactionCeiling(
   model: NonNullable<AgentSession["model"]>,
   compaction: SessionCompaction | undefined,
   reserve: number,
+  keepRecentTokens?: number,
 ): number | undefined {
   let steps: number[] = [];
   const tiers = model.cost.tiers ?? [];
   if (compaction?.belowPriceStep && model.provider !== COPILOT_PROVIDER_ID && tiers.length > 0) {
     const kept =
-      piPrefixTokens(session) + session.settingsManager.getCompactionKeepRecentTokens(model);
+      piPrefixTokens(session) +
+      (keepRecentTokens ?? session.settingsManager.getCompactionKeepRecentTokens(model));
     steps = tiers
       .map((tier) => tier.inputTokensAbove)
       .filter((step) => step - reserve > kept + reserve);
@@ -1549,6 +1567,7 @@ async function openCoding(
   await resourceLoader.reload();
 
   const runBash = deps.runBash;
+  const bashTurn = { current: 0 };
   // A fenced session has only reads confined to its working copy: none of
   // Pi's own set, and no shell.
   const customTools: ToolDefinition[] = [
@@ -1557,14 +1576,16 @@ async function openCoding(
     ...(spec.fenced ? fencedPiReadTools(spec.cwd) : []),
     ...(runBash && !spec.fenced
       ? [
-          createEventBashTool((input) =>
-            runBash({
-              ownerId: spec.owner,
-              command: input.command,
-              cwd: spec.cwd,
-              ...(input.background !== undefined ? { background: input.background } : {}),
-              ...(spec.shell ? { shell: spec.shell } : {}),
-            }),
+          createEventBashTool(
+            (input) =>
+              runBash({
+                ownerId: spec.owner,
+                command: input.command,
+                cwd: spec.cwd,
+                ...(input.background !== undefined ? { background: input.background } : {}),
+                ...(spec.shell ? { shell: spec.shell } : {}),
+              }),
+            { turn: () => bashTurn.current },
           ),
         ]
       : []),
@@ -1617,6 +1638,7 @@ async function openCoding(
     stripFailed: spec.bounds?.watched !== undefined,
     stamp: record.stamp,
     instructions: { current: undefined },
+    bashTurn,
     ...(reasoning ? { reasoning } : {}),
   });
 }
@@ -1675,9 +1697,8 @@ export function createPiSessionFactory(deps: PiSessionDeps): SessionFactory {
       if (binding.backend !== "pi") {
         throw new Error(`A Pi session cannot serve a ${binding.backend} binding.`);
       }
-      if (!admits(PI_CONTROL_PROFILE, spec.needs)) {
-        throw new Error("A Pi session cannot steer the way this session needs.");
-      }
+      const refusal = admissionRefusal(PI_CONTROL_PROFILE, spec.needs);
+      if (refusal) throw new Error(`A Pi session ${refusal}.`);
       if (spec.builtins === "coding") {
         if (spec.shape.turns !== "rolling") {
           throw new Error("A Pi session serves the coding built-ins on a rolling session only.");

@@ -11,7 +11,8 @@ import {
   toolsFingerprint,
 } from "../pi/piResources";
 import { requestTimeoutErrorMessage, turnTimeoutErrorMessage } from "../session/bounds";
-import { SESSION_COMPACTION } from "../session/compaction";
+import { FIRSTMATE_AUTOMATIC_COMPACTION } from "../session/compaction";
+import { templateNeeds } from "../session/roles";
 import {
   type ContractStamp,
   LOCAL_MACHINE_ID,
@@ -129,6 +130,17 @@ export const FIRSTMATE_MAX_MODEL_TURNS = 40;
 /** Provider-side retries of one request (Pi's knob; the Claude client keeps its own). */
 export const FIRSTMATE_RETRIES = 2;
 
+/**
+ * Automatic fresh-session rotation bounds (INA2-53 Part 1): after 15 idle
+ * minutes (past the 5-minute ephemeral prompt-cache window) with at least
+ * 80k tokens in context, start fresh with the bounded seat digest instead
+ * of replaying a stale long transcript. Antigravity ignores spec.compaction,
+ * so it also rotates between turns once context reaches 100k tokens.
+ */
+export const FIRSTMATE_IDLE_ROTATE_MS = 15 * 60_000;
+export const FIRSTMATE_IDLE_ROTATE_TOKENS = 80_000;
+export const FIRSTMATE_ANTIGRAVITY_ROTATE_TOKENS = 100_000;
+
 export type SeatBinding = SessionBinding;
 
 export type SeatBackend = SeatBinding["backend"];
@@ -225,16 +237,20 @@ export function seatPausedLine(pause: SeatPauseClass, sentence: string, provider
 
 /**
  * The feed line once the seat runs somewhere new (`FirstmateAgent`'s
- * announced move): where Firstmate went, or, when its instructions changed,
- * that it carries on in a new conversation there.
+ * announced move): where Firstmate went, or, when its instructions changed
+ * or a long session rotated fresh, that it carries on in a new conversation.
  */
 export function seatMovedLine(
   to: { provider: string; model: string },
-  reason?: SeatPauseClass | "instructions",
+  reason?: SeatPauseClass | "instructions" | "rotated",
 ): string {
-  return reason === "instructions"
-    ? `Your first mate's instructions changed, so it carries on in a new conversation on ${to.provider} (${to.model}).`
-    : `Your first mate moved to ${to.provider} (${to.model}).`;
+  if (reason === "instructions") {
+    return `Your first mate's instructions changed, so it carries on in a new conversation on ${to.provider} (${to.model}).`;
+  }
+  if (reason === "rotated") {
+    return m.feedFirstmateFreshConversation();
+  }
+  return `Your first mate moved to ${to.provider} (${to.model}).`;
 }
 
 /** The instructions text and its sha (`instructions_sha` in the contract entry). */
@@ -324,8 +340,9 @@ export type SeatSessionInput = {
  * transcript under `firstmate/claude`, or the app's Pi-dialect record of an
  * Antigravity conversation, whose program keeps its own beside it under
  * `firstmate/antigravity` (the one reader tells them apart by a file's
- * first line, never its path). Its turns are steered, never
- * queued, so it needs a backend that steers natively.
+ * first line, never its path). Its turns are steered, never queued, so its
+ * `needs` comes from the seat's role (`SESSION_ROLES` in `../session/roles`),
+ * which names the native steer and why.
  */
 export function seatSessionSpec(input: SeatSessionInput): SessionSpec {
   const { paths, binding, tools } = input;
@@ -362,8 +379,8 @@ export function seatSessionSpec(input: SeatSessionInput): SessionSpec {
         retries: FIRSTMATE_RETRIES,
       },
     },
-    compaction: input.compaction ?? SESSION_COMPACTION,
-    needs: { steer: "native" },
+    compaction: input.compaction ?? FIRSTMATE_AUTOMATIC_COMPACTION,
+    needs: templateNeeds("seat"),
   };
 }
 

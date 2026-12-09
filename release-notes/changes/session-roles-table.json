@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "session-roles-table",
+      "reason": "Record the app's session roles and the facts each needs of its harness in one table that the session presets read, and refuse a harness that cannot report a fact a role needs; no screen changes."
+    }
+  ]
+}

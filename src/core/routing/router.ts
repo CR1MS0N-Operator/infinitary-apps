@@ -3,6 +3,8 @@ import { providerFencesReaders } from "@shared/providers";
 import {
   type CatalogModelView,
   type IntelligenceBucket,
+  type ModelRole,
+  type PiModelRefView,
   SLOTS,
   servedModelKey,
   servedProviderOf,
@@ -10,7 +12,12 @@ import {
 import { CREW_NEAR_FLOOR_PERCENT } from "@shared/quotaSignals";
 import type { RuleId, WorkShape } from "@shared/routingPolicy";
 import type { QuotaService } from "../quota/quotaService";
-import type { DecisionStore, RoutingCandidateFact, SelectionFacts } from "../storage/decisionStore";
+import type {
+  DecisionStore,
+  RolePinMiss,
+  RoutingCandidateFact,
+  SelectionFacts,
+} from "../storage/decisionStore";
 import type { SettingsStore } from "../storage/settingsStore";
 import {
   estimateTokens,
@@ -143,6 +150,8 @@ export type RoutePreview = {
   creditsAt?: string[];
   /** The computer that runs work whose sign-ins `spentAt` names; absent, this Mac's own. */
   spentOn?: string;
+  /** A role's model pinned in Settings that could not take this task (INA2-89). */
+  rolePinMissed?: { role: ModelRole; miss: RolePinMiss };
 };
 
 export type RouteOptions = {
@@ -306,6 +315,7 @@ export class Router {
       creditsAt,
       spentOn,
       named,
+      rolePinMissed,
     } = evaluation;
     if (spentAt && spentAt.length > 0) this.options.onSpentAt?.(spentAt, spentOn);
     if (creditsAt && creditsAt.length > 0) this.options.onCreditsAt?.(creditsAt, spentOn);
@@ -317,7 +327,7 @@ export class Router {
       rule: result.rule,
       served: result.choice ? (result.servedBucket ?? result.bucket) : null,
       reasons,
-      ...((candidates && candidates.length > 0) || accountId || selection || named
+      ...((candidates && candidates.length > 0) || accountId || selection || named || rolePinMissed
         ? {
             facts: {
               kind: "routing-candidates" as const,
@@ -325,6 +335,7 @@ export class Router {
               ...(accountId ? { accountId } : {}),
               ...(selection ? { selection } : {}),
               ...(named ? { named: named.served } : {}),
+              ...(rolePinMissed ? { rolePin: rolePinMissed } : {}),
             },
           }
         : {}),
@@ -352,8 +363,12 @@ export class Router {
     prompt: string,
     shape: WorkShape,
     options: PreparedRouteOptions,
-  ): { usual: RoutePreview; models: { ref: PiModelRef; slots: Slot[]; miss?: string }[] } {
-    const { input } = this.inputFor(prompt, shape, options);
+  ): {
+    usual: RoutePreview;
+    models: { ref: PiModelRef; slots: Slot[]; miss?: string }[];
+    pinnedServed: boolean;
+  } {
+    const { input, roleOffering } = this.inputFor(prompt, shape, options);
     const models = new Map<string, { ref: PiModelRef; slots: Slot[]; miss?: string }>();
     for (const placed of input.slotted ?? []) {
       const key = `${placed.provider}/${placed.id}`;
@@ -366,7 +381,14 @@ export class Router {
       const miss = preferenceMiss(input, ref);
       models.set(key, { ref, slots: [placed.slot], ...(miss ? { miss } : {}) });
     }
-    return { usual: this.evaluate(prompt, shape, options), models: [...models.values()] };
+    // Whether the model pinned for this task's role is one the same pool and
+    // project filter serve, so routing hands the task to it and the reviewer
+    // question has nothing to choose (`chooseReviewModel`).
+    return {
+      usual: this.evaluate(prompt, shape, options),
+      models: [...models.values()],
+      pinnedServed: Boolean(roleOffering),
+    };
   }
 
   /** The engine's input for one evaluation, and the facts the record reads beside it. */
@@ -442,9 +464,38 @@ export class Router {
     const useOnOnly = modelId
       ? !askPin && findNamedOffering(modelId, leftOut) !== undefined
       : available.length === 0 && leftOut.length > 0;
+    // The captain's pins for a role (docs/routing.md, "A pinned review or plan
+    // model"): the review's model stands ahead of a direction's pick and of
+    // every saved pin, and the plan's does the same for a task sorted as a
+    // plan on the ordinary bucket (R2), where a plan's own premium ask,
+    // escalation, named model, intelligence or operation keeps its rule.
+    // Either is the captain's own choice, so no level and no spent
+    // allowance passes it over; one nothing here serves is skipped, and the
+    // record says why.
+    const pinnedRole: ModelRole | null =
+      shape.kind === "review"
+        ? "review"
+        : tier.rule === "R2" && shape.kind === "plan"
+          ? "plan"
+          : null;
+    const rolePin = pinnedRole ? this.options.settings.getRoleModel(pinnedRole) : null;
+    const roleOffering = rolePin
+      ? findNamedOffering(servedModelKey(rolePin), available)
+      : undefined;
+    const rolePinMiss = rolePin && !roleOffering ? whyRolePinMissed(rolePin) : undefined;
+    /** Why the captain's pinned model cannot take this turn here. */
+    function whyRolePinMissed(pin: PiModelRefView): RolePinMiss {
+      const key = servedModelKey(pin);
+      if (leftOut.some((model) => servedModelKey(model) === key)) return "project";
+      return without && servedProviderOf(pin.provider) === without ? "moved" : "unserved";
+    }
     // R0's tier is whichever slot the named model sits in; a model in no
-    // slot (off, but still pinnable) leaves the engine's medium default.
-    const bucket = tier.bucket ?? (askPin ? this.slotOf(askPin) : undefined);
+    // slot (off, but still pinnable) leaves the engine's medium default. A
+    // pinned role's model names the level it sits in, as a named model does.
+    const bucket =
+      (roleOffering ? this.slotOf(roleOffering) : undefined) ??
+      tier.bucket ??
+      (askPin ? this.slotOf(askPin) : undefined);
     // Taking turns (INF-3782) reads, for each model a person placed that has
     // no allowance row, the newest routing row that chose it.
     const unowned = options.pool?.unowned ? kept(options.pool.unowned) : undefined;
@@ -462,7 +513,7 @@ export class Router {
       available,
       ...(routable ? { slotted: routable.models, slotNote: routable.note } : {}),
       ...(unowned ? { unowned } : {}),
-      pins: kept(askPin ? [askPin, ...pins] : pins),
+      pins: kept([...(askPin ? [askPin] : []), ...(roleOffering ? [roleOffering] : []), ...pins]),
       ...(bucket ? { bucket } : {}),
       ...(this.options.capabilityFor ? { capabilityFor: this.options.capabilityFor } : {}),
       ...(options.avoidProvider ? { avoidProvider: options.avoidProvider } : {}),
@@ -481,7 +532,11 @@ export class Router {
     if (prefer) input.prefer = prefer;
     return {
       input,
-      pins,
+      pins: [...(askPin ? [askPin] : []), ...(roleOffering ? [roleOffering] : []), ...pins],
+      pinnedRole,
+      rolePin,
+      roleOffering,
+      rolePinMiss,
       catalog,
       readings,
       pool,
@@ -499,6 +554,9 @@ export class Router {
     const {
       input,
       pins,
+      pinnedRole,
+      rolePin,
+      rolePinMiss,
       catalog,
       readings,
       pool,
@@ -538,6 +596,26 @@ export class Router {
     // never starts such a preview's task (`evaluatePlacement`).
     if (modelId && !askPin) {
       decision.reasons.push(`requested pin ${modelId} is not available; ignoring it`);
+    }
+    // The captain's own pin for a role took it or did not, in the record's
+    // own words, whichever the ladder did next.
+    if (pinnedRole && rolePin) {
+      const key = servedModelKey(rolePin);
+      const took = decision.choice ? servedModelKey(decision.choice) === key : false;
+      // i18n-exempt: record prose, which no screen reads (decisionStore.ts, "the reasons").
+      const miss = !rolePinMiss
+        ? (decision.preferPassed ?? "routing took another model first")
+        : rolePinMiss === "project"
+          ? "this task's project may not use it"
+          : rolePinMiss === "moved"
+            ? "the task moved off its provider"
+            : "no sign-in here serves it";
+      // i18n-exempt: record prose, which no screen reads (decisionStore.ts, "the reasons").
+      decision.reasons.push(
+        took
+          ? `the ${pinnedRole} model pinned in Settings, ${key}, took it`
+          : `the ${pinnedRole} model pinned in Settings, ${key}, could not take it: ${miss}`,
+      );
     }
     // The shape and the rule lead the record (S2): what the work was taken
     // to be is why this slot was asked for, so a routing decision reads
@@ -608,6 +686,9 @@ export class Router {
       preferenceRank,
       ...(modelId ? { named: { model: modelId, served: servesNamed, exact } } : {}),
       requiresReasoningWait: requiresReasoningWait(shape, result),
+      ...(pinnedRole && rolePinMiss
+        ? { rolePinMissed: { role: pinnedRole, miss: rolePinMiss } }
+        : {}),
       ...spentAt,
       ...creditsAtLevel(decision, catalog as RankedModel[], options.pool),
       candidates: decision.candidates.map((candidate) => {
@@ -699,8 +780,11 @@ export class Router {
    */
   holdsAtALevel(ref: PiModelRef, available?: readonly PiModelRef[]): boolean | undefined {
     const key = servedModelKey(ref);
-    if (this.options.settings.getRoutingSettings().pins.some((pin) => servedModelKey(pin) === key))
-      return true;
+    const pins = [
+      ...this.options.settings.getRoutingSettings().pins,
+      ...this.options.settings.getRoleModels(),
+    ];
+    if (pins.some((pin) => servedModelKey(pin) === key)) return true;
     const slots = this.options.slots;
     if (!slots || slots.slotsOf(ref).length > 0) return true;
     const models = [...(available ?? this.options.availableModels())];

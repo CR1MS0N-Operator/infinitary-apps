@@ -933,6 +933,7 @@
 "cardThreadSettingsNote" = "Als Kontext an den Verfasser gesendet. Eine Antwort gibt nie das Bauen frei.";
 "cardThreadSettingsSent" = "Einstellungen um %1$@ mit deiner Antwort gesendet";
 "cardThreadWaitModelCredits" = "Gespeichert, noch nicht gesendet: Das Modell dieser Aufgabe braucht zusätzliche Nutzung in deinem %1$@-Tarif, und die ist aufgebraucht. Es geht von selbst an %2$@, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird.";
+"cardThreadWaitModelSlowDown" = "Gespeichert, noch nicht gesendet: %2$@ begrenzt gerade die Anfragen an %1$@, deshalb wartet diese Aufgabe einen Moment. Es geht von selbst an %3$@, sobald die Wartezeit vorbei ist.";
 "cardThreadWaitReworkAuthor" = "Beantwortet. %1$@ aktualisiert diese Karte noch für die neue Version, und sie kommt zu dir zurück, sobald das erledigt ist.";
 "cardThreadWaitReworkChecks" = "Beantwortet. Die Überprüfungen laufen für die neue Version, und diese Karte kommt zu dir zurück, sobald sie fertig sind.";
 "cardThreadWhoCaptain" = "du";
@@ -1666,9 +1667,11 @@
 "feedFirstMateProblem" = "Erster Offizier · Problem: %1$@";
 "feedFirstMateSaid" = "Erster Offizier: %1$@";
 "feedFirstMateSet" = "Erster Offizier · %1$@";
+"feedFirstmateFreshConversation" = "Dein erster Offizier hat eine neue Unterhaltung mit dem jüngsten Kontext gestartet.";
 "feedFirstmateStepFiled" = "Für deinen ersten Offizier angelegt, als %1$@ zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte";
 "feedFirstmateStepFiledWhy" = "Für deinen ersten Offizier angelegt, als %1$@ zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte: %2$@";
 "feedHandedToFirstmate" = "An deinen ersten Offizier übergeben, der sie mit seinen eigenen Werkzeugen erledigt";
+"feedIntervalReviewStarted" = "Die App hat eine Zwischenprüfung der Version %1$@ gestartet";
 "feedMerged" = "Zusammengeführt";
 "feedMergesOnItsOwn" = "führt selbst zusammen";
 "feedModelCreditsRanOut" = "dieses Modell braucht zusätzliche Nutzung, und die ist aufgebraucht - es geht weiter, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird";
@@ -2262,8 +2265,13 @@
 "modelChoiceReviewAway" = "Das Review ging an einen anderen Anbieter als den des Erstellers; %1$@ wurde übergangen, obwohl es mehr Kontingent übrig hatte.";
 "modelChoiceReviewKept" = "%2$@, das Modell des anderen Anbieters auf dieser Stufe, hatte noch %1$@ %% oder weniger, deshalb blieb das Review beim Anbieter des Erstellers.";
 "modelChoiceReviewKeptCredits" = "%1$@, das Modell des anderen Anbieters auf dieser Stufe, hatte sein Kontingent aufgebraucht und hätte Guthaben verbraucht, deshalb blieb das Review beim Anbieter des Erstellers.";
+"modelReasonPinMoved" = "die Aufgabe ist von seinem Anbieter weggezogen";
+"modelReasonPinProject" = "das Projekt dieser Aufgabe erlaubt es womöglich nicht";
+"modelReasonPinUnserved" = "keine Anmeldung bietet es an";
+"modelReasonPlanPinPassed" = "Das Plan-Modell, das du festgelegt hast, konnte sie nicht übernehmen: %1$@";
 "modelReasonReviewKept" = "Review von %1$@ beim Anbieter des Erstellers";
 "modelReasonReviewKeptUnnamed" = "Review beim Anbieter des Erstellers";
+"modelReasonReviewPinPassed" = "Das Review-Modell, das du festgelegt hast, konnte sie nicht übernehmen: %1$@";
 "noticeAskInProject" = "%1$@ · %2$@";
 "noticeReadyToMerge" = "Bereit zum Zusammenführen";
 "noticeReply" = "Antwort";
@@ -2425,6 +2433,7 @@
 "panelChangeCardSize" = "Kartengröße";
 "panelChangeCopyStop" = "Kopie auf einem anderen Computer nicht mehr führen";
 "panelChangeCostLimit" = "Wann eine Aufgabe fragt, bevor sie mehr ausgibt";
+"panelChangeCrewCap" = "Wie viele Crewmate durch ein Modell arbeiten";
 "panelChangeCrewGrouping" = "Crew-Animation nach Projekt gruppieren";
 "panelChangeCrewModelNames" = "Modellnamen der Crew anzeigen";
 "panelChangeCrewReasoning" = "Wie gründlich die Crew nachdenkt";
@@ -2517,6 +2526,7 @@
 "panelMoveNotAsked" = "Nur dein eigener Klick oder Tastendruck in diesem Panel verschiebt eine Aufgabe. Es wurde nichts geschrieben.";
 "panelRailFolded" = "Panels aus Platzgründen eingeklappt";
 "panelRailMore" = "%1$@ weitere";
+"panelReadsSessions" = "die Unterhaltungen jeder Aufgabe und zu welcher Aufgabe ein Teil gehört";
 "panelReadsSettings" = "dein Erscheinungsbild, deine Musik und einige weitere Einstellungen";
 "panelRemoveBuilding" = "%2$@ wird gerade von %1$@ gebaut. Entferne es, sobald der Durchgang dieser Aufgabe endet.";
 "panelRemoveBuildingCrew" = "%1$@ wird gerade von einem Crewmitglied gebaut. Entferne es, sobald dieser Durchgang endet.";
@@ -4762,6 +4772,11 @@
 "settingsLocalSeatSaveFailed" = "Die Einstellung für das lokale Modell konnte nicht gespeichert werden. Versuch es noch einmal.";
 "settingsMenuPaused" = "Pausiert";
 "settingsModelsAutomaticChoice" = "Infinitary wählt für jede Aufgabe ein Modell. Nenne eines für die Aufgabe oder hefte Modelle an, die zuerst versucht werden.";
+"settingsModelsCapField" = "Crewmate gleichzeitig für %1$@";
+"settingsModelsCapLabel" = "Crewmate gleichzeitig";
+"settingsModelsCapNote" = "Wie viele Crewmate gleichzeitig durch dieses Modell arbeiten dürfen. Arbeit, die es nicht aufnehmen kann, wartet und sagt das, und beginnt, sobald ein Crewmate fertig ist. Nichts Laufendes wird angehalten.";
+"settingsModelsCapSaveFailed" = "Die Anzahl der Crewmate, die durch dieses Modell arbeiten, konnte nicht gespeichert werden. Versuch es noch einmal.";
+"settingsModelsCapUncapped" = "Kein Limit";
 "settingsModelsDormantPins" = "Diese angehefteten Modelle waren vor dem Update inaktiv. Infinitary versucht sie erst, wenn du sie wiederherstellst. Wähle unter Projekte → Läuft auf wieder „Automatisch“, damit Infinitary den Computer auswählt.";
 "settingsModelsHeading" = "Modelle";
 "settingsModelsNotInUse" = "nicht in Gebrauch";
@@ -5074,6 +5089,13 @@
 "settingsReasoningSaveFailed" = "Der Denkaufwand konnte nicht gespeichert werden. Deine vorherige Wahl wird weiter angezeigt. Versuch es noch einmal.";
 "settingsReasoningSavedUnavailable" = "%1$@ · gespeichert, nicht verfügbar";
 "settingsReasoningUnavailable" = "Denkaufwand-Optionen nicht verfügbar";
+"settingsRoleModelPinFailed" = "Das Modell konnte nicht angeheftet werden. Bitte versuch es noch einmal.";
+"settingsRoleModelPinFailedPrefix" = "Das Modell konnte nicht angeheftet werden: ";
+"settingsRoleModelStranded" = "%1$@ – kein Abo hier bietet es an";
+"settingsRolePlanModel" = "Modell für Pläne";
+"settingsRolePlanModelDescription" = "Das Modell, das eine Aufgabe plant, die dein erster Offizier als Plan einordnet. Automatisch wählt für dich.";
+"settingsRoleReviewModel" = "Modell für Reviews";
+"settingsRoleReviewModelDescription" = "Das Modell, das deine Arbeit prüft, wenn ein Review läuft. Automatisch wählt für dich; ein angeheftetes Modell, das kein Abo hier anbietet, wird übergangen.";
 "settingsRunbookArchitectureDescription" = "Bilde Teile, Verbindungen und Zustandsautomaten eines Projekts als Karte ab und sieh, was eine Änderung auf dieser Karte bewegt. Experimentell.";
 "settingsRunbookArchitectureName" = "Erweiterte Architektur";
 "settingsRunbookBatchesDescription" = "Merge deine freigegebenen Änderungen zusammen als einen gebündelten Pull Request, damit ihre Prüfungen einmal laufen. Schalte es ein, um es für ein Projekt zu wählen.";
@@ -5469,7 +5491,7 @@
 "settingsSubscriptionsUseOnSelected" = "Ausgewählte Projekte";
 "settingsSubscriptionsUseOnTagTitle" = "Nur für %1$@ verwendet";
 "settingsSummaryPointAutomatic" = "Automatisch";
-"settingsSummaryPointDescriptionAutomatic" = "Dein erster Offizier und die Crew fassen eine Unterhaltung bei %1$@ Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.";
+"settingsSummaryPointDescriptionAutomatic" = "Dein erster Offizier fasst eine Unterhaltung bei %1$@ Tokens und deine Crew bei %2$@ Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.";
 "settingsSummaryPointDescriptionModelLimit" = "Dein erster Offizier und die Crew fassen eine Unterhaltung erst nahe der eigenen Grenze des jeweiligen Modells zusammen, die bei einer Million Tokens liegen kann.";
 "settingsSummaryPointDescriptionTokens" = "Dein erster Offizier und die Crew fassen eine Unterhaltung bei %1$@ Tokens zusammen, oder an der eigenen Grenze des Modells, wenn sie kleiner ist.";
 "settingsSummaryPointDescriptionUnread" = "Dein erster Offizier und die Crew fassen lange Unterhaltungen zusammen, damit sie weniger kosten und ins Modell passen.";

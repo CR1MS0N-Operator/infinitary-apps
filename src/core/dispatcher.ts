@@ -1252,6 +1252,20 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return services.settings.getFirstmateModel();
     },
 
+    "inf:settings:role-model:get": () => ({
+      review: services.settings.getRoleModel("review"),
+      plan: services.settings.getRoleModel("plan"),
+    }),
+
+    // A role pin is tried first and passed over, saying so, when no account
+    // here serves it, so any model its row lists may be saved
+    // (docs/routing.md, "A pinned review or plan model").
+    "inf:settings:role-model:set": (role, model) => {
+      services.settings.setRoleModel(role, model);
+      emit("inf:models:changed", { ok: true });
+      return services.settings.getRoleModel(role);
+    },
+
     "inf:settings:local-orchestrator:get": () => services.localOrchestrator.view(),
 
     "inf:settings:local-orchestrator:set": async (setting) => {
@@ -1300,6 +1314,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:models:speed:set": (key, speed) => {
       services.slots.setSpeed(key, speed);
+      emit("inf:models:changed", { ok: true });
+      return services.slots.view();
+    },
+
+    "inf:models:cap:set": (key, cap) => {
+      services.slots.setCap(key, cap);
       emit("inf:models:changed", { ok: true });
       return services.slots.view();
     },

@@ -157,7 +157,7 @@ export function startHomeCrew({
   automaticPlacement: AutomaticPlacement;
   host: HostCapabilities;
   programQuestions: Pick<ProgramQuestions, "answerJson">;
-  slots: Pick<ModelSlots, "speed" | "nameOf" | "slotsOf">;
+  slots: Pick<ModelSlots, "speed" | "cap" | "nameOf" | "slotsOf">;
   settings: SettingsStore;
   homePersonalSet: Pick<HomePersonalSet, "current">;
   runbooks: Runbooks;
@@ -278,6 +278,7 @@ export function startHomeCrew({
     answerJson: (caller, instruction, text, signal) =>
       programQuestions.answerJson(caller, instruction, text, signal),
     crewSpeed: (model) => slots.speed(model),
+    modelCap: (model) => slots.cap(model),
     modelName: (model) => slots.nameOf(model),
     personalResourcesEnabled: () => settings.getPersonalResourcesEnabled(),
     summaryPoint: () => settings.getSummaryPoint(),
@@ -340,9 +341,12 @@ export function startHomeCrew({
     noteCutOff,
     // Crew delivery reads that fact: a lane is held while a cut-off stands
     // on its account, and the Firstmate hears the cut-off and its end.
+    // A turn that answers on a held model ends that model's slow-down.
+    modelServed: (accountId, model) => vault.slowDownHolds.served(accountId, model),
     serveability: {
       cutOff: (accountId) => vault.cutOff(accountId),
       modelHeld: (accountId, model) => vault.modelHolds.held(accountId, model),
+      slowDownHeld: (accountId, model) => vault.slowDownHolds.held(accountId, model),
       providerName: (accountId) => {
         const providerId = vault.get(accountId)?.providerId;
         return (providerId && catalogEntry(providerId)?.name) || providerId || "the provider";

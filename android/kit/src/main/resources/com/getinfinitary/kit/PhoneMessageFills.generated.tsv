@@ -985,6 +985,7 @@ cardThreadSettingsCount	count	count
 cardThreadSettingsNote		
 cardThreadSettingsSent	time	
 cardThreadWaitModelCredits	provider,who	
+cardThreadWaitModelSlowDown	model,provider,who	
 cardThreadWaitReworkAuthor	who	
 cardThreadWaitReworkChecks		
 cardThreadWhoCaptain		
@@ -1728,9 +1729,11 @@ feedFinished
 feedFirstMateProblem	problem	
 feedFirstMateSaid	text	
 feedFirstMateSet	text	
+feedFirstmateFreshConversation		
 feedFirstmateStepFiled	change	
 feedFirstmateStepFiledWhy	change,why	
 feedHandedToFirstmate		
+feedIntervalReviewStarted	head	
 feedMerged		
 feedMergesOnItsOwn		
 feedModelCreditsRanOut		
@@ -2348,8 +2351,13 @@ mergesOnItsOwn
 modelChoiceReviewAway	model	
 modelChoiceReviewKept	floor,model	
 modelChoiceReviewKeptCredits	model	
+modelReasonPinMoved		
+modelReasonPinProject		
+modelReasonPinUnserved		
+modelReasonPlanPinPassed	why	
 modelReasonReviewKept	task	
 modelReasonReviewKeptUnnamed		
+modelReasonReviewPinPassed	why	
 noticeAskInProject	ask,project	
 noticeReadyToMerge		
 noticeReply		
@@ -2522,6 +2530,7 @@ panelChangeAutomationState
 panelChangeCardSize		
 panelChangeCopyStop		
 panelChangeCostLimit		
+panelChangeCrewCap		
 panelChangeCrewGrouping		
 panelChangeCrewModelNames		
 panelChangeCrewReasoning		
@@ -2616,6 +2625,7 @@ panelMountTooMany
 panelMoveNotAsked		
 panelRailFolded		
 panelRailMore	count	
+panelReadsSessions		
 panelReadsSettings		
 panelRemoveBuilding	task,title	
 panelRemoveBuildingCrew	title	
@@ -3411,6 +3421,7 @@ phoneWorkspaceShow
 phoneWorkspaceTabs		
 placeAs	user	
 placeHere		
+placeModelFullWait	count,model	count
 placeOn	computer	
 placeOnOther		
 placeOther		
@@ -4942,6 +4953,11 @@ settingsLocalSeatRun
 settingsLocalSeatSaveFailed		
 settingsMenuPaused		
 settingsModelsAutomaticChoice		
+settingsModelsCapField	model	
+settingsModelsCapLabel		
+settingsModelsCapNote		
+settingsModelsCapSaveFailed		
+settingsModelsCapUncapped		
 settingsModelsDormantPins		
 settingsModelsHeading		
 settingsModelsNotInUse		
@@ -5268,6 +5284,13 @@ settingsReasoningNone
 settingsReasoningSaveFailed		
 settingsReasoningSavedUnavailable	reasoning	
 settingsReasoningUnavailable		
+settingsRoleModelPinFailed		
+settingsRoleModelPinFailedPrefix		
+settingsRoleModelStranded	model	
+settingsRolePlanModel		
+settingsRolePlanModelDescription		
+settingsRoleReviewModel		
+settingsRoleReviewModelDescription		
 settingsRunbookArchitectureDescription		
 settingsRunbookArchitectureName		
 settingsRunbookBatchesDescription		
@@ -5668,7 +5691,7 @@ settingsSubscriptionsUseOnSave
 settingsSubscriptionsUseOnSelected		
 settingsSubscriptionsUseOnTagTitle	projects	
 settingsSummaryPointAutomatic		
-settingsSummaryPointDescriptionAutomatic	tokens	
+settingsSummaryPointDescriptionAutomatic	firstmateTokens,tokens	
 settingsSummaryPointDescriptionModelLimit		
 settingsSummaryPointDescriptionTokens	tokens	
 settingsSummaryPointDescriptionUnread		

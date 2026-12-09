@@ -1303,7 +1303,7 @@ A wait names the check that refused it (`placementWait`).
 It names the model when a computer that could otherwise take the task was refused only for its model and none waits only for room, and names the model the captain named when no computer whose models were read serves it.
 Otherwise, when some computer was refused only for room, it names what that computer was short of: its own spare processing capacity, its own spare memory, or only the room set aside for other tasks that are starting (`PLACEMENT_HELD_WAIT`), read from its capacity before pending starts are taken off.
 Otherwise it names each computer's own reasons, in the words of the "Compared computers at start" lines.
-Each comparison's readings can change those words, so each wait also has a kind (`PlacementWaitKind`): a model, room on a computer, or another reason.
+Each comparison's readings can change those words, so each wait also has a kind (`PlacementWaitKind`): a model, the most turns that model may run at once, room on a computer, or another reason.
 Room covers spare processing capacity, spare memory, room set aside for other starts and a wait not yet compared, since under load one quarter-second processor reading to the next can trade them.
 Start now's answer and Task Details' Computer choice row carry the latest words.
 Activity says a wait once and again only when its kind changes, since every line about a task is a row in its Activity; the record's Now line keeps the words of the line that said that kind.

@@ -9,6 +9,7 @@ import {
   firstmatePinIsOffered,
   firstmateSeatDescription,
   nextFirstmateModel,
+  RoleModelRow,
 } from "./GeneralTab";
 import { FirstmateAccountSelect } from "./SubscriptionsTab";
 
@@ -216,5 +217,23 @@ describe("Firstmate account picker", () => {
     const html = render(null);
     expect(html).toMatch(/<option value="" disabled="" selected="">Not chosen yet<\/option>/);
     expect(render("acct_gone")).toContain("Not chosen yet");
+  });
+});
+
+// INA2-89: the captain pins the review model and the plan model too, one row
+// each beside the first mate's own.
+describe("Role model rows", () => {
+  it("gives the review and the plan a model row of their own", () => {
+    const html = renderToStaticMarkup(
+      <>
+        <RoleModelRow modelRole="review" />
+        <RoleModelRow modelRole="plan" />
+      </>,
+    );
+    expect(html).toContain('data-setting="review-model"');
+    expect(html).toContain('data-setting="plan-model"');
+    expect(html).toContain("Review model");
+    expect(html).toContain("Plan model");
+    expect(html).not.toContain("First mate");
   });
 });

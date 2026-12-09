@@ -1,6 +1,7 @@
 import type { CutOffClass } from "@shared/authFailure";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { IdleLadderHost } from "./idleLadder";
+import { type HeldByCutOff, modelHeldWakes, modelHoldOf } from "./modelHoldWakes";
 import {
   CUT_OFF_ONCE_PREFIX,
   cutOffOnce,
@@ -29,6 +30,8 @@ export type AccountServeability = {
    * cover (`AccountVault.modelHolds`, or a computer's row of its own account); absent, none.
    */
   modelHeld?(accountId: string, model: string): { since: number; resetsAt: number } | undefined;
+  /** A provider's slow-down on one model (`AccountVault.slowDownHolds`); absent, none. */
+  slowDownHeld?(accountId: string, model: string): { since: number; endsAt: number } | undefined;
   /** The account's provider as the captain names it. */
   providerName(accountId: string): string;
   /**
@@ -88,28 +91,30 @@ export class AccountHolds {
     return this.heldBy(record) !== undefined;
   }
 
-  heldBy(record: TaskAccount):
-    | {
-        account: string;
-        cutOff: { class: CutOffClass; since: number; resetsAt?: number; model?: string };
-      }
-    | undefined {
+  heldBy(record: TaskAccount): { account: string; cutOff: HeldByCutOff } | undefined {
     const account = this.servingAccount(record);
     if (!account) return undefined;
     const cutOff = this.host.serveability?.cutOff(account);
     if (cutOff) return { account, cutOff };
     const model = this.modelOf(record.id);
-    const held = model ? this.host.serveability?.modelHeld?.(account, model) : undefined;
+    if (!model) return undefined;
+    const held = modelHoldOf(this.host.serveability, account, model);
     return held
       ? {
           account,
-          cutOff: { class: "no_headroom", since: held.since, resetsAt: held.resetsAt, model },
+          cutOff: {
+            class: "no_headroom",
+            since: held.since,
+            resetsAt: held.resetsAt,
+            model,
+            ...(held.slowDown ? { slowDown: true as const } : {}),
+          },
         }
       : undefined;
   }
 
   /** The model id a task's turns are routed to, without its provider. */
-  private modelOf(taskId: string): string | undefined {
+  modelOf(taskId: string): string | undefined {
     const routed = this.host.tasks.get(taskId)?.model;
     return routed ? routed.slice(routed.indexOf("/") + 1) : undefined;
   }
@@ -172,7 +177,7 @@ export class AccountHolds {
       // Back means the cut-off ended: the one predicate. A failure after it
       // speaks for itself.
       if (serveability.cutOff(accountId)) continue;
-      if (heldModel && serveability.modelHeld?.(accountId, heldModel.model)) continue;
+      if (heldModel && modelHoldOf(serveability, accountId, heldModel.model)) continue;
       const tasks = (open.get(accountId) ?? []).filter(
         (task) => !heldModel || this.modelOf(task.id) === heldModel.model,
       );
@@ -205,32 +210,17 @@ export class AccountHolds {
    * and its end through the same back wake (`checkCutOffs`).
    */
   private checkModelHolds(accountId: string, tasks: readonly WakeTask[]): void {
-    const serveability = this.host.serveability;
-    if (!serveability?.modelHeld) return;
-    const byModel = new Map<string, WakeTask[]>();
-    for (const task of tasks) {
-      const model = this.modelOf(task.id);
-      if (!model) continue;
-      byModel.set(model, [...(byModel.get(model) ?? []), task]);
-    }
-    for (const [model, onModel] of byModel) {
-      const held = serveability.modelHeld(accountId, model);
-      if (!held) continue;
-      const once = cutOffOnce(modelHoldKey(accountId, model), held.since);
-      if (this.host.inbox.woken(ACCOUNT_WAKE_REF, once)) continue;
-      const wake = providerCutOffWake(
-        { id: accountId, provider: serveability.providerName(accountId), model },
-        { class: "no_headroom", since: held.since, resetsAt: held.resetsAt },
-        onModel,
-      );
-      this.recordAccountWake(
-        onModel,
-        wake,
-        // i18n-exempt: the decision ledger's reason, read by no person
-        `its model ${model} needs usage credits that are used up, so its lane holds with its guidance kept; the first mate heard it once for the model.`,
-        "provider-cut-off",
-      );
-    }
+    modelHeldWakes(
+      {
+        serveability: this.host.serveability,
+        modelOf: (taskId) => this.modelOf(taskId),
+        woken: (once) => this.host.inbox.woken(ACCOUNT_WAKE_REF, once),
+        record: (onModel, wake, reason, rule) =>
+          this.recordAccountWake(onModel, wake, reason, rule),
+      },
+      accountId,
+      tasks,
+    );
   }
 
   accountOf(taskId: string): string | undefined {

@@ -64,6 +64,7 @@ import type { AppPaths } from "../paths";
 import type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
 import type { AccountVaultOptions } from "./accountVaultOptions";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
+import type { LimitRefusedListener } from "./customApiAccounts";
 import { claudeLoginContext, MachineLogins } from "./machineLogins";
 import { ModelHoldBook } from "./modelHolds";
 import { modelLookup } from "./modelRuntime";
@@ -76,6 +77,7 @@ import {
 import { authPathIn, enforceAuthFileMode, PiAccountBackend } from "./piAccountBackend";
 import type { AuthInteractionBridge, ResolvedProviderAuth } from "./piAuth";
 import { piReasoningCapabilities } from "./reasoning";
+import { holdRefusedTurns, rowHolds, SlowDownHoldBook } from "./slowDownHolds";
 
 /**
  * The AccountVault: the one owner of the multi-account store matrix
@@ -147,16 +149,16 @@ export class AccountVault {
   private readonly lapsedRefresh = new Set<string>();
   /** `acceptedMark`'s counts, in memory: a restart starts every account at zero. */
   private readonly acceptedMarks = new Map<string, number>();
-
   private readonly pi: PiAccountBackend;
   private readonly now: () => number;
-  /** Spent allowances held on one model of an account (`./modelHolds`). */
-  readonly modelHolds = new ModelHoldBook({
-    row: (id) => this.registry.accounts.find((entry) => entry.id === id),
+  private readonly holdRows = {
+    row: (id: string) => this.registry.accounts.find((entry) => entry.id === id),
     save: () => this.saveRegistry(),
-    changed: (id) => this.cutOffChanged(id),
+    changed: (id: string) => this.cutOffChanged(id),
     now: () => this.now(),
-  });
+  };
+  readonly modelHolds = new ModelHoldBook(this.holdRows);
+  readonly slowDownHolds = new SlowDownHoldBook(this.holdRows);
   /** Who hears a cut-off recorded or cleared (`onCutOffChange`). */
   private readonly cutOffListeners = new Set<(accountId: string) => void>();
   private readonly loginListeners = new Set<(accountId: string) => void>();
@@ -189,6 +191,7 @@ export class AccountVault {
     for (const backend of [this.pi, ...(options.backends ?? [])]) {
       this.backends.set(backend.id, backend);
     }
+    holdRefusedTurns(this);
   }
 
   static create(
@@ -251,7 +254,11 @@ export class AccountVault {
         const status = await this.status(account.id);
         // Read after the status, so the row says what stands as it is sent.
         const cutOff = this.cutOff(account.id);
-        const modelHolds = this.modelHolds.standing(account.id);
+        // Both books stand on the row a computer sends its home.
+        const modelHolds = [
+          ...this.modelHolds.standing(account.id),
+          ...rowHolds(this.slowDownHolds, account.id),
+        ];
         return {
           id: account.id,
           providerId: account.providerId,
@@ -954,10 +961,10 @@ export class AccountVault {
   }
 
   /**
-   * The captain's Try again on a spent allowance a recheck saw unchanged:
-   * the hold ends on their word, the account goes by its provider's
-   * answers rather than its reading (`goesByAnswers`), and the next turn is
-   * the attempt. A refusal of it is held again, as any other.
+   * The captain's Try again on a spent allowance a recheck saw unchanged: the
+   * hold ends on their word - a rate limit on a model too - the account goes by
+   * its provider's answers rather than its reading (`goesByAnswers`), and the
+   * next turn is the attempt. A refusal of it is held again, as any other.
    */
   tryPastSpent(accountId: string): void {
     const account = this.registry.accounts.find((entry) => entry.id === accountId);
@@ -967,6 +974,7 @@ export class AccountVault {
       this.saveRegistry();
     }
     this.modelHolds.end(accountId);
+    this.slowDownHolds.end(accountId);
     if (this.cutOff(accountId)?.class === "no_headroom") this.clearCutOff(accountId);
   }
 
@@ -1421,7 +1429,7 @@ export class AccountVault {
   }
 
   /** A turn on a custom connection was refused with a 429 (`CustomApiAccountOwner.onLimitRefused`). */
-  onCustomLimitRefused(listener: (accountId: string) => void): () => void {
+  onCustomLimitRefused(listener: LimitRefusedListener): () => void {
     return this.pi.custom.onLimitRefused(listener);
   }
 

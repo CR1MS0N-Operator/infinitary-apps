@@ -18,12 +18,18 @@ source:
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
     "8049cabb52c45143"
+  "#a-model-at-its-cap":
+    "c34c0cdf04cae483"
   "#new-models":
     "b1f2cf4c64080fe7"
+  "#pin-a-model-for-reviews-or-plans":
+    "a75483a4911e854c"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
     "3df18a1eafaf612a"
+  "#when-a-provider-asks-for-room":
+    "67df022eae65e90b"
   "#sign-in-again":
     "8db1c0aa66b73938"
   "#custom-api":
@@ -209,6 +215,21 @@ Khi không tài khoản nào được phép chạy một dự án, công việc 
 Khi bạn có từ hai tài khoản trở lên của nhà cung cấp mà thuyền phó đang dùng, Cài đặt cho phép bạn chọn tài khoản mà thuyền phó trả lời trên đó.
 Một nhãn **thuyền phó** đánh dấu tài khoản đó.
 
+## Một mô hình ở mức tối đa {#a-model-at-its-cap}
+
+Bạn có thể bảo Infinitary chỉ chạy một vài trợ thủ qua một mô hình cùng lúc, dù có bao nhiêu tài khoản hay mức trí tuệ cung cấp nó.
+Điều đó giữ cho một mô hình được dùng nhiều không nhận hết mọi việc khi nhà cung cấp chậm lại hoặc hạn mức còn ít, trong khi phần còn lại của đội vẫn làm việc.
+Con số thuộc về chính mô hình: mọi tài khoản cung cấp nó đều dùng chung.
+
+Đặt nó trong **Mô hình**, trên bảng của chính mô hình, dưới **Số trợ thủ cùng lúc**, hoặc trên dòng của mô hình trong một kết nối tùy chỉnh.
+Để trống ô để không giới hạn, mọi mô hình bắt đầu như vậy; một hoặc nhiều hơn, không có tối đa.
+Nhấn Enter hoặc rời khỏi ô để lưu, và cùng con số đó hiện ở cả hai nơi.
+
+Khi mô hình đã chạy đúng số trợ thủ đó, việc mới trên nó sẽ chờ thay vì bắt đầu.
+Nhiệm vụ nói rõ lý do bằng lời: mô hình đã chạy bấy nhiêu lượt trợ thủ, mức tối đa cùng lúc.
+Không có gì đang chạy bị tạm dừng hay dừng lại để nhường chỗ.
+Ngay khi một lượt đó kết thúc, nhiệm vụ đang chờ tự bắt đầu, nên một mô hình bận không bao giờ chặn việc khác của bạn.
+
 ## Mô hình mới {#new-models}
 
 Khi một nhà cung cấp bắt đầu cung cấp một mô hình mới cho một trong các tài khoản của bạn, mô hình đó xuất hiện dưới **Không dùng** trong **Mô hình**, và một dòng trong Hoạt động sẽ báo điều đó.
@@ -217,6 +238,15 @@ Một lần kiểm tra không gửi yêu cầu nào, nên không dùng chút h�
 Amazon Bedrock và các kết nối API tùy chỉnh không được kiểm tra theo cách này.
 Để kiểm tra một tài khoản ngay lập tức, mở menu **⋯** của tài khoản và chọn **Kiểm tra mô hình mới**.
 Việc này không dùng hạn mức, và sau đó hàng sẽ ghi **Vừa kiểm tra xong** hoặc lý do lần kiểm tra không chạy được.
+
+## Ghim một mô hình cho lần rà soát hoặc kế hoạch {#pin-a-model-for-reviews-or-plans}
+
+Dưới **Mô hình của thuyền phó**, hai dòng **Mô hình rà soát** và **Mô hình lập kế hoạch** ghim mô hình mà thủy thủ đoàn dùng cho một lần rà soát độc lập và cho một tác vụ mà thuyền phó lập kế hoạch, chẳng hạn một trình lập kế hoạch chỉ đọc.
+Mô hình được ghim được thử trước thứ tự thông thường của các mô hình, và mô hình rà soát được ghim vẫn được dùng kể cả khi một mô hình của hãng khác đã đọc thay đổi.
+Mô hình lập kế hoạch được ghim sẽ lập kế hoạch cho những tác vụ mà thuyền phó xếp là kế hoạch, trừ kế hoạch yêu cầu gói cao cấp, kế hoạch nâng bậc sau một lần thử thất bại, kế hoạch khai báo một mức trí tuệ và kế hoạch giao một thao tác.
+Mô hình được ghim vẫn được dùng kể cả khi chỉ còn ít hạn mức, nên một mô hình được ghim có thể chạm tới các mô hình cao cấp mà không lựa chọn tự động nào bắt đầu trên đó; **Tự động** để lựa chọn như cũ.
+Khi chính các mô hình của tác vụ không thể cung cấp mô hình được ghim, Infinitary bỏ qua nó, nói rõ dưới mô hình của tác vụ và chọn như thường lệ.
+Thuyền phó chỉ hỏi mô hình nào nên rà soát khi chưa ghim mô hình rà soát, hoặc khi mô hình đã ghim không phải là mô hình mà lần rà soát đó dùng được.
 
 ## Khi một hạn mức hết {#when-an-allowance-runs-out}
 
@@ -253,6 +283,14 @@ Bật **Tự động dùng lượt đặt lại đã lưu** trong menu của tà
 Khi đó Infinitary chỉ dùng một lượt khi có công việc đang chờ và không tài khoản nào còn chỗ, và chỉ khi chờ hạn mức nạp lại sẽ mất lâu.
 Các tài khoản còn hạn mức luôn được dùng trước.
 Hoạt động ghi lại mỗi lần một lượt được dùng.
+
+### Khi nhà cung cấp yêu cầu chậm lại {#when-a-provider-asks-for-room}
+
+Nhà cung cấp có thể trả lời bằng giới hạn tần suất thay vì hạn mức đã hết.
+Đây là yêu cầu chậm lại, không phải gói đã cạn.
+Mô hình gặp giới hạn đó tạm dừng riêng trong khoảng thời gian nhà cung cấp yêu cầu, mọi việc khác vẫn tiếp tục, trên các mô hình khác của gói và trong phần còn lại của đoàn.
+Trước đây thủy thủ tự thử tiếp, và sau vài lần từ chối nhiệm vụ của họ trông như bị kẹt tại nhà cung cấp.
+Giờ nhiệm vụ nói rằng mô hình đang tạm dừng và tự tiếp tục khi hết thời gian chờ, hoặc ngay khi một lượt trên mô hình đó nhận được trả lời.
 
 ## Đăng nhập lại {#sign-in-again}
 

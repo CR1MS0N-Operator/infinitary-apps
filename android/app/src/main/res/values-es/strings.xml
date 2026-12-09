@@ -1200,6 +1200,7 @@
     <string name="cardThreadSettingsNote">Se enviaron al autor como contexto. Una respuesta nunca aprueba construir.</string>
     <string name="cardThreadSettingsSent">Ajustes enviados con tu respuesta a las %1$s</string>
     <string name="cardThreadWaitModelCredits">Guardado, aún sin enviar: el modelo de esta tarea necesita uso adicional en tu plan de %1$s, y está agotado. Le llega a %2$s por sí solo en cuanto el uso adicional vuelva a tener margen o el plan se restablezca.</string>
+    <string name="cardThreadWaitModelSlowDown">Guardado, aún sin enviar: %2$s está limitando las solicitudes a %1$s, así que esta tarea espera un momento. Le llega a %3$s por sí solo en cuanto termine la espera.</string>
     <string name="cardThreadWaitReworkAuthor">Respondido. %1$s todavía está actualizando esta tarjeta para la nueva versión, y vuelve a ti cuando termine.</string>
     <string name="cardThreadWaitReworkChecks">Respondido. Las comprobaciones se están ejecutando en la nueva versión, y esta tarjeta vuelve a ti cuando terminen.</string>
     <string name="cardThreadWhoCaptain">tú</string>
@@ -1983,9 +1984,11 @@
     <string name="feedFirstMateProblem">Primer oficial · problema: %1$s</string>
     <string name="feedFirstMateSaid">Primer oficial: %1$s</string>
     <string name="feedFirstMateSet">Primer oficial · %1$s</string>
+    <string name="feedFirstmateFreshConversation">Tu primer oficial inició una nueva conversación con el contexto reciente.</string>
     <string name="feedFirstmateStepFiled">Registrada para tu primer oficial cuando se fusionó %1$s, como indicaba su tarjeta de fusión</string>
     <string name="feedFirstmateStepFiledWhy">Registrada para tu primer oficial cuando se fusionó %1$s, como indicaba su tarjeta de fusión: %2$s</string>
     <string name="feedHandedToFirstmate">Entregada a tu primer oficial, que la hace con sus propias herramientas</string>
+    <string name="feedIntervalReviewStarted">La app inició una revisión de intervalo de la versión %1$s</string>
     <string name="feedMerged">Fusionada</string>
     <string name="feedMergesOnItsOwn">fusiona por su cuenta</string>
     <string name="feedModelCreditsRanOut">este modelo necesita uso adicional, y está agotado - sigue en cuanto el uso adicional vuelva a tener margen o el plan se restablezca</string>
@@ -2699,8 +2702,13 @@
     <string name="modelChoiceReviewAway">La revisión fue a un proveedor distinto del de quien construyó el cambio, dejando de lado %1$s, que tenía más asignación de sobra.</string>
     <string name="modelChoiceReviewKept">A %2$s, el modelo del otro proveedor en este nivel, le quedaba un %1$s%% o menos, así que la revisión se quedó en el proveedor de quien construyó el cambio.</string>
     <string name="modelChoiceReviewKeptCredits">%1$s, el modelo del otro proveedor en este nivel, había agotado su asignación y habría gastado créditos, así que la revisión se quedó en el proveedor de quien construyó el cambio.</string>
+    <string name="modelReasonPinMoved">la tarea se movió fuera de su proveedor</string>
+    <string name="modelReasonPinProject">puede que el proyecto de esta tarea no lo permita</string>
+    <string name="modelReasonPinUnserved">ninguna sesión iniciada lo ofrece</string>
+    <string name="modelReasonPlanPinPassed">El modelo de planificación que fijaste no pudo tomarla: %1$s</string>
     <string name="modelReasonReviewKept">Revisando %1$s en el proveedor de quien construyó el cambio</string>
     <string name="modelReasonReviewKeptUnnamed">Revisando en el proveedor de quien construyó el cambio</string>
+    <string name="modelReasonReviewPinPassed">El modelo de revisión que fijaste no pudo tomarla: %1$s</string>
     <string name="noticeAskInProject">%1$s · %2$s</string>
     <string name="noticeReadyToMerge">Listo para fusionar</string>
     <string name="noticeReply">Respuesta</string>
@@ -2917,6 +2925,7 @@
     <string name="panelChangeCardSize">Tamaño de las tarjetas</string>
     <string name="panelChangeCopyStop">Dejar de guardar una copia en otra computadora</string>
     <string name="panelChangeCostLimit">Cuándo una tarea pregunta antes de gastar más</string>
+    <string name="panelChangeCrewCap">Cuántos compañeros trabajan con un modelo</string>
     <string name="panelChangeCrewGrouping">Agrupar la animación de la tripulación por proyecto</string>
     <string name="panelChangeCrewModelNames">Mostrar los nombres de modelo de la tripulación</string>
     <string name="panelChangeCrewReasoning">Cuánto piensa la tripulación</string>
@@ -3019,6 +3028,7 @@
     <string name="panelMoveNotAsked">Solo tu propio clic o tecla en este panel mueve una tarea. No se escribió nada.</string>
     <string name="panelRailFolded">Paneles plegados por falta de espacio</string>
     <string name="panelRailMore">%1$s más</string>
+    <string name="panelReadsSessions">las conversaciones de cada tarea y a qué tarea pertenece una parte</string>
     <string name="panelReadsSettings">tu apariencia, tu música y algunos ajustes más</string>
     <string name="panelRemoveBuilding">%1$s está construyendo %2$s. Quítalo cuando termine el turno de esa tarea.</string>
     <string name="panelRemoveBuildingCrew">Un tripulante está construyendo %1$s. Quítalo cuando termine ese turno.</string>
@@ -3922,6 +3932,11 @@
     <string name="phoneWorkspaceTabs">Pestañas</string>
     <string name="placeAs">como %1$s</string>
     <string name="placeHere">aquí</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="one">Esperando: %2$s ya está ejecutando %1$s turno de compañeros, el máximo de este modelo, y un turno en marcha nunca se pausa para hacer sitio. El trabajo existente se queda donde empezó.</item>
+        <item quantity="many">Esperando: %2$s ya está ejecutando %1$s turnos de compañeros, el máximo de este modelo, y un turno en marcha nunca se pausa para hacer sitio. El trabajo existente se queda donde empezó.</item>
+        <item quantity="other">Esperando: %2$s ya está ejecutando %1$s turnos de compañeros, el máximo de este modelo, y un turno en marcha nunca se pausa para hacer sitio. El trabajo existente se queda donde empezó.</item>
+    </plurals>
     <string name="placeOn">en %1$s</string>
     <string name="placeOnOther">en la otra computadora</string>
     <string name="placeOther">La otra computadora</string>
@@ -5669,6 +5684,11 @@
     <string name="settingsLocalSeatSaveFailed">No se pudo guardar el ajuste del modelo local. Inténtalo de nuevo.</string>
     <string name="settingsMenuPaused">En pausa</string>
     <string name="settingsModelsAutomaticChoice">Infinitary elige un modelo para cada tarea. Indica uno para la tarea o fija los modelos que quieras probar primero.</string>
+    <string name="settingsModelsCapField">Compañeros a la vez con %1$s</string>
+    <string name="settingsModelsCapLabel">Compañeros a la vez</string>
+    <string name="settingsModelsCapNote">Cuántos compañeros pueden trabajar a la vez con este modelo. El trabajo que no puede asumir espera, diciéndolo, y empieza en cuanto un compañero termina. No se detiene nada de lo que ya está en marcha.</string>
+    <string name="settingsModelsCapSaveFailed">No se pudo guardar cuántos compañeros trabajan con este modelo. Inténtalo de nuevo.</string>
+    <string name="settingsModelsCapUncapped">Sin límite</string>
     <string name="settingsModelsDormantPins">Estos modelos fijados estaban inactivos antes de actualizar. Infinitary no los probará hasta que los restaures. Para que Infinitary vuelva a elegir dónde se ejecuta un proyecto, selecciona Automático en Proyectos → Se ejecuta en.</string>
     <string name="settingsModelsHeading">Modelos</string>
     <string name="settingsModelsNotInUse">sin usar</string>
@@ -6051,6 +6071,13 @@
     <string name="settingsReasoningSaveFailed">No se pudo guardar el razonamiento. Se sigue mostrando tu elección anterior. Inténtalo de nuevo.</string>
     <string name="settingsReasoningSavedUnavailable">%1$s · guardado, no disponible</string>
     <string name="settingsReasoningUnavailable">Opciones de razonamiento no disponibles</string>
+    <string name="settingsRoleModelPinFailed">No se pudo fijar ese modelo. Inténtalo de nuevo.</string>
+    <string name="settingsRoleModelPinFailedPrefix">No se pudo fijar ese modelo:\u0020</string>
+    <string name="settingsRoleModelStranded">%1$s: ninguna sesión iniciada lo ofrece aquí</string>
+    <string name="settingsRolePlanModel">Modelo de planificación</string>
+    <string name="settingsRolePlanModelDescription">El modelo que planifica una tarea que tu primer oficial clasifica como plan. Automático elige por ti.</string>
+    <string name="settingsRoleReviewModel">Modelo de revisión</string>
+    <string name="settingsRoleReviewModelDescription">El modelo que revisa tu trabajo cuando se hace una revisión. Automático elige por ti; un modelo fijado que ninguna sesión iniciada ofrece aquí se descarta.</string>
     <string name="settingsRunbookArchitectureDescription">Traza un mapa de las partes, los vínculos y las máquinas de estados de un proyecto, y ve qué mueve un cambio en ese mapa. Experimental.</string>
     <string name="settingsRunbookArchitectureName">Arquitectura avanzada</string>
     <string name="settingsRunbookBatchesDescription">Fusiona tus cambios aprobados juntos en una sola solicitud de incorporación de cambios por lotes, para que sus comprobaciones se ejecuten una vez. Actívalo para elegirlo en un proyecto.</string>
@@ -6471,7 +6498,7 @@
     <string name="settingsSubscriptionsUseOnSelected">Proyectos elegidos</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Solo se usa en %1$s</string>
     <string name="settingsSummaryPointAutomatic">Automático</string>
-    <string name="settingsSummaryPointDescriptionAutomatic">Tu primer oficial y la tripulación resumen una conversación a los %1$s tokens, o antes si un modelo cobra más a partir de un punto más bajo.</string>
+    <string name="settingsSummaryPointDescriptionAutomatic">Tu primer oficial resume una conversación a los %1$s tokens y tu tripulación a los %2$s tokens, o antes si un modelo cobra más a partir de un punto más bajo.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Tu primer oficial y la tripulación resumen una conversación solo cerca del límite propio de cada modelo, que puede ser un millón de tokens.</string>
     <string name="settingsSummaryPointDescriptionTokens">Tu primer oficial y la tripulación resumen una conversación a los %1$s tokens, o en el límite propio del modelo si es menor.</string>
     <string name="settingsSummaryPointDescriptionUnread">Tu primer oficial y la tripulación resumen las conversaciones largas para que cuesten menos y quepan en el modelo.</string>

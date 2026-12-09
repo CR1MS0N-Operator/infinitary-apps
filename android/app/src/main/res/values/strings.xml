@@ -1147,6 +1147,7 @@
     <string name="cardThreadSettingsNote">Sent to the author as context. A reply never approves building.</string>
     <string name="cardThreadSettingsSent">Settings sent with your reply at %1$s</string>
     <string name="cardThreadWaitModelCredits">Saved, not sent yet: this task\'s model needs extra usage on your %1$s plan, and it is used up. It goes to %2$s on its own once extra usage has room again or the plan resets.</string>
+    <string name="cardThreadWaitModelSlowDown">Saved, not sent yet: %2$s is limiting requests to %1$s, so this task waits for a moment. It goes to %3$s on its own once the wait ends.</string>
     <string name="cardThreadWaitReworkAuthor">Answered. %1$s is still updating this card for the new version, and it comes back to you when that is done.</string>
     <string name="cardThreadWaitReworkChecks">Answered. Checks are running on the new version, and this card comes back to you when they finish.</string>
     <string name="cardThreadWhoCaptain">you</string>
@@ -1920,9 +1921,11 @@
     <string name="feedFirstMateProblem">First mate · problem: %1$s</string>
     <string name="feedFirstMateSaid">First mate: %1$s</string>
     <string name="feedFirstMateSet">First mate · %1$s</string>
+    <string name="feedFirstmateFreshConversation">Your first mate started a new conversation with recent context.</string>
     <string name="feedFirstmateStepFiled">Filed for your first mate when %1$s merged, as its merge card listed</string>
     <string name="feedFirstmateStepFiledWhy">Filed for your first mate when %1$s merged, as its merge card listed: %2$s</string>
     <string name="feedHandedToFirstmate">Handed to your first mate, which does it with its own tools</string>
+    <string name="feedIntervalReviewStarted">The app started an interval review of version %1$s</string>
     <string name="feedMerged">Merged</string>
     <string name="feedMergesOnItsOwn">merges on its own</string>
     <string name="feedModelCreditsRanOut">this model needs extra usage, and it is used up - it goes on once extra usage has room again or the plan resets</string>
@@ -2612,8 +2615,13 @@
     <string name="modelChoiceReviewAway">The review went to a provider other than the builder\'s, passing over %1$s, which had more allowance to spare.</string>
     <string name="modelChoiceReviewKept">%2$s, the other provider\'s model at this level, had %1$s%% or less left, so the review stayed on the builder\'s provider.</string>
     <string name="modelChoiceReviewKeptCredits">%1$s, the other provider\'s model at this level, had used up its allowance and would have spent credits, so the review stayed on the builder\'s provider.</string>
+    <string name="modelReasonPinMoved">the task moved off its provider</string>
+    <string name="modelReasonPinProject">this task\'s project may not use it</string>
+    <string name="modelReasonPinUnserved">no sign-in serves it</string>
+    <string name="modelReasonPlanPinPassed">The plan model you pinned could not take it: %1$s</string>
     <string name="modelReasonReviewKept">Reviewing %1$s on the builder\'s provider</string>
     <string name="modelReasonReviewKeptUnnamed">Reviewing on the builder\'s provider</string>
+    <string name="modelReasonReviewPinPassed">The review model you pinned could not take it: %1$s</string>
     <string name="noticeAskInProject">%1$s · %2$s</string>
     <string name="noticeReadyToMerge">Ready to merge</string>
     <string name="noticeReply">Reply</string>
@@ -2819,6 +2827,7 @@
     <string name="panelChangeCardSize">Card size</string>
     <string name="panelChangeCopyStop">Stop keeping a copy on another computer</string>
     <string name="panelChangeCostLimit">When a task asks before it spends more</string>
+    <string name="panelChangeCrewCap">How many crewmates work through one model</string>
     <string name="panelChangeCrewGrouping">Group the crew animation by project</string>
     <string name="panelChangeCrewModelNames">Show the crew\'s model names</string>
     <string name="panelChangeCrewReasoning">How hard the crew thinks</string>
@@ -2919,6 +2928,7 @@
     <string name="panelMoveNotAsked">Only your own click or key in this panel moves a task. Nothing was written.</string>
     <string name="panelRailFolded">Panels folded for room</string>
     <string name="panelRailMore">%1$s more</string>
+    <string name="panelReadsSessions">each task\'s conversations, and which task a part belongs to</string>
     <string name="panelReadsSettings">your look, music and a few other settings</string>
     <string name="panelRemoveBuilding">%2$s is being built by %1$s. Remove it once that task\'s turn ends.</string>
     <string name="panelRemoveBuildingCrew">%1$s is being built by a crewmate. Remove it once that turn ends.</string>
@@ -3795,6 +3805,10 @@
     <string name="phoneWorkspaceTabs">Tabs</string>
     <string name="placeAs">as %1$s</string>
     <string name="placeHere">here</string>
+    <plurals name="placeModelFullWait">
+        <item quantity="one">Waiting: %2$s is already running %1$s crewmate turn, the most it may run at once, and a running turn is never paused to make room. Existing work stays where it started.</item>
+        <item quantity="other">Waiting: %2$s is already running %1$s crewmate turns, the most it may run at once, and a running turn is never paused to make room. Existing work stays where it started.</item>
+    </plurals>
     <string name="placeOn">on %1$s</string>
     <string name="placeOnOther">on the other computer</string>
     <string name="placeOther">The other computer</string>
@@ -5488,6 +5502,11 @@
     <string name="settingsLocalSeatSaveFailed">The local model setting could not be saved. Try again.</string>
     <string name="settingsMenuPaused">Paused</string>
     <string name="settingsModelsAutomaticChoice">Infinitary chooses a model for each task. Name one for a task, or pin models to try first.</string>
+    <string name="settingsModelsCapField">Crewmates at once for %1$s</string>
+    <string name="settingsModelsCapLabel">Crewmates at once</string>
+    <string name="settingsModelsCapNote">How many crewmates may work through this model at once. Work it cannot take waits, saying so, and starts when a crewmate finishes. Nothing already running is stopped.</string>
+    <string name="settingsModelsCapSaveFailed">Could not save how many crewmates work through this model. Please try again.</string>
+    <string name="settingsModelsCapUncapped">No limit</string>
     <string name="settingsModelsDormantPins">These pins were off before the upgrade. Infinitary won’t try them unless you restore them. To let Infinitary choose where a project runs again, choose Automatic in Projects → Runs on.</string>
     <string name="settingsModelsHeading">Models</string>
     <string name="settingsModelsNotInUse">not in use</string>
@@ -5856,6 +5875,13 @@
     <string name="settingsReasoningSaveFailed">Could not save reasoning. Your previous choice is still shown. Try again.</string>
     <string name="settingsReasoningSavedUnavailable">%1$s · saved, unavailable</string>
     <string name="settingsReasoningUnavailable">Reasoning choices unavailable</string>
+    <string name="settingsRoleModelPinFailed">Could not pin that model. Please try again.</string>
+    <string name="settingsRoleModelPinFailedPrefix">Could not pin that model:\u0020</string>
+    <string name="settingsRoleModelStranded">%1$s — no sign-in here serves it</string>
+    <string name="settingsRolePlanModel">Plan model</string>
+    <string name="settingsRolePlanModelDescription">The model that plans a task the first mate sorts as a plan. Auto chooses for you.</string>
+    <string name="settingsRoleReviewModel">Review model</string>
+    <string name="settingsRoleReviewModelDescription">The model that reviews your work when a review runs. Auto chooses for you; a pinned model no sign-in here serves is passed over.</string>
     <string name="settingsRunbookArchitectureDescription">Map a project\'s parts, links and state machines, and see what a change moves on that map. Experimental.</string>
     <string name="settingsRunbookArchitectureName">Advanced architecture</string>
     <string name="settingsRunbookBatchesDescription">Merge your approved changes together as one batch pull request, so their checks run once. Turn it on to choose it for a project.</string>
@@ -6271,7 +6297,7 @@
     <string name="settingsSubscriptionsUseOnSelected">Selected projects</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Used only on %1$s</string>
     <string name="settingsSummaryPointAutomatic">Automatic</string>
-    <string name="settingsSummaryPointDescriptionAutomatic">Your first mate and crew summarize a conversation at %1$s tokens, or sooner where a model charges more past a lower point.</string>
+    <string name="settingsSummaryPointDescriptionAutomatic">Your first mate summarizes a conversation at %1$s tokens and your crew at %2$s tokens, or sooner where a model charges more past a lower point.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Your first mate and crew summarize a conversation only near each model\'s own limit, which can be a million tokens.</string>
     <string name="settingsSummaryPointDescriptionTokens">Your first mate and crew summarize a conversation at %1$s tokens, or at a model\'s own limit when it is smaller.</string>
     <string name="settingsSummaryPointDescriptionUnread">Your first mate and crew summarize long conversations so they cost less and fit the model.</string>

@@ -49,8 +49,15 @@ import {
   withDeliveryLine,
 } from "./intentBrief";
 import { unnamedBackgroundWork } from "./jobWakes";
-import { lostComputer, lostStartLine, lostTwiceReason, type StartStep } from "./lostStarts";
-import { namedModelDiffers, namedModelServed } from "./namedModel";
+import {
+  lostComputer,
+  lostStartLine,
+  lostTwiceReason,
+  type StartStep,
+  stillNeeds,
+} from "./lostStarts";
+import { CapSeats, heldForModelCap } from "./modelCapHold";
+import { namedModelDiffers, namedModelFor, namedModelServed } from "./namedModel";
 import { heldForPremium, PremiumUnasked, stopUnaskedPremium } from "./premiumHold";
 import { heldForGo, keepAskedGo } from "./readyGo";
 import { ReasoningHolds } from "./reasoningHolds";
@@ -203,22 +210,8 @@ export class CrewStarts {
     }
   >();
 
-  /**
-   * Whether a lost start still needs the computer it lost: the task still
-   * runs there, or its brief still reads that source's live work there
-   * (`CrewBrief.liveSources`). One whose need changed - its Runs on moved,
-   * its basis or replacement link changed, its source closed or moved -
-   * waits no more, and its next loss starts the count again.
-   */
-  private stillNeeds(record: TaskRecord, lost: { device?: string; source?: string }): boolean {
-    if (!lost.device) return false;
-    if (!this.core.options.machines?.computers().includes(lost.device)) return false;
-    if (lost.source)
-      return this.core.briefs
-        .liveSources(record.id)
-        .some((source) => source.id === lost.source && source.deviceId === lost.device);
-    return this.core.placement.placementOf(record) === lost.device;
-  }
+  /** The seats starts in flight hold on a capped model (`CapSeats`). */
+  readonly capSeats = new CapSeats();
 
   private readonly settle: StartSettle;
   readonly reasoning: ReasoningHolds;
@@ -655,6 +648,7 @@ export class CrewStarts {
         (model) => stopUnaskedPremium(this.core, taskId, model),
       );
       task.session = session;
+      this.core.starts.capSeats.release(taskId); // Counted by its session now.
       // Done can close the task while its session opens. Check before the
       // dispatch write, with no await between the check and the write.
       this.core.sessions.endIfLetGo(task);
@@ -756,6 +750,7 @@ export class CrewStarts {
       this.captainStarts.delete(taskId);
       personal?.beginLiveTask(taskId);
     } catch (caught) {
+      this.core.starts.capSeats.release(taskId); // Its session never opened.
       const message = caught instanceof Error ? caught.message : String(caught);
       const current = this.core.tasks.get(taskId) === task;
       // A start that lost a computer it needs - the one it runs on, or the
@@ -1083,7 +1078,7 @@ export class CrewStarts {
     // (INF-5142 part 4). One whose computer is gone from the list waits no more.
     const lost = this.lostAt.get(taskId);
     if (lost?.device) {
-      if (!this.stillNeeds(record, lost)) {
+      if (!stillNeeds(this.core, record, lost)) {
         // Its need moved on: it waits no more, and that loss counts no more.
         lost.device = undefined;
         lost.source = undefined;
@@ -1270,6 +1265,8 @@ export class CrewStarts {
         return;
       }
       if (heldWithNoModel(this.core, record, routed, ignoreAsk)) return;
+      // Held after routing names the model, so a pin or a name waits alike.
+      if (heldForModelCap(this.core, record, routed, ignoreAsk)) return;
       // A wait it said before, such as for the named model, is over.
       if (!selected) this.core.options.tasks.placement.setPlacementWait(taskId, null);
       if (!ignoreAsk && routed && requiresReasoningWait(shape, routed)) {
@@ -1302,6 +1299,7 @@ export class CrewStarts {
         )
       )
         return;
+      if (routed?.choice) this.core.starts.capSeats.reserve(taskId, routed.choice);
       // Kept until its brief is written (`startTask`): any failure before
       // that, the project's checks included, leaves it for the next start.
       const captainStart = this.captainStarts.has(taskId);
@@ -1388,6 +1386,8 @@ export class CrewStarts {
         );
       }
     } catch (caught) {
+      // A throw before `startTask`'s own catch reached neither release: the seat stays held.
+      this.core.starts.capSeats.release(taskId);
       // A quit stops a start, whoever began it; it did not fail. The row
       // stays as the quit left it for the next launch, which starts a queued
       // row again and returns a claimed one that began nothing

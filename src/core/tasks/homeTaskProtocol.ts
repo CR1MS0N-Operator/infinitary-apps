@@ -55,7 +55,7 @@ export function startHomeTaskProtocol({
   cardStore: CardStore;
   crewRecords: ReturnType<typeof startHomeCrewRecords>;
   ledger: DecisionStore;
-  settings: Pick<SettingsStore, "getRoutingSettings">;
+  settings: Pick<SettingsStore, "getRoutingSettings" | "getRoleModel">;
   /** The window's search of earlier work, in the record process when the host has one. */
   searchClosed: RecordReader | undefined;
   modelLabel: (model: string) => string | undefined;
@@ -111,6 +111,9 @@ export function startHomeTaskProtocol({
       modelReasonOf(record, {
         decisions: ledger,
         pins: () => settings.getRoutingSettings().pins,
+        // A review's or a plan's model pinned in Settings is pinned too, on
+        // the tasks routing reads that role's pin for.
+        rolePin: (role) => settings.getRoleModel(role),
         keyOf: (ref) => tasks.resolve(ref)?.key || undefined,
       }),
     // The record's Why this model: the comparison that same decision saved (INF-1714).

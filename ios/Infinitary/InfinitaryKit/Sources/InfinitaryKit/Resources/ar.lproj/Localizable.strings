@@ -933,6 +933,7 @@
 "cardThreadSettingsNote" = "أُرسلت إلى الكاتب كسياق. الرد لا يوافق على البناء أبدًا.";
 "cardThreadSettingsSent" = "أُرسلت الإعدادات مع ردك في %1$@";
 "cardThreadWaitModelCredits" = "تمّ الحفظ ولم يُرسَل بعد: يحتاج نموذج هذه المهمة إلى استخدام إضافي في باقة %1$@ لديك، وقد نفد. يصل إلى %2$@ تلقائيًا عندما يتوفر الاستخدام الإضافي من جديد أو تتجدد الباقة.";
+"cardThreadWaitModelSlowDown" = "تمّ الحفظ ولم يُرسَل بعد: يحدّ %2$@ من الطلبات إلى %1$@، لذا تنتظر هذه المهمة قليلًا. يصل إلى %3$@ تلقائيًا عند انتهاء الانتظار.";
 "cardThreadWaitReworkAuthor" = "تمّ الرد. لا يزال %1$@ يحدّث هذه البطاقة للنسخة الجديدة، وتعود إليك عندما ينتهي.";
 "cardThreadWaitReworkChecks" = "تمّ الرد. الفحوصات قيد التشغيل على النسخة الجديدة، وتعود إليك هذه البطاقة عندما تنتهي.";
 "cardThreadWhoCaptain" = "أنت";
@@ -1666,9 +1667,11 @@
 "feedFirstMateProblem" = "نائب القبطان · مشكلة: %1$@";
 "feedFirstMateSaid" = "نائب القبطان: %1$@";
 "feedFirstMateSet" = "نائب القبطان · %1$@";
+"feedFirstmateFreshConversation" = "بدأ نائب القبطان محادثة جديدة بالسياق الأخير.";
 "feedFirstmateStepFiled" = "سُجّلت لنائب القبطان عند دمج %1$@، كما ذكرت بطاقة الدمج";
 "feedFirstmateStepFiledWhy" = "سُجّلت لنائب القبطان عند دمج %1$@، كما ذكرت بطاقة الدمج: %2$@";
 "feedHandedToFirstmate" = "سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة";
+"feedIntervalReviewStarted" = "بدأ التطبيق مراجعة دورية للنسخة %1$@";
 "feedMerged" = "دُمجت";
 "feedMergesOnItsOwn" = "يدمج تلقائيًا";
 "feedModelCreditsRanOut" = "يحتاج هذا النموذج إلى استخدام إضافي، وقد نفد - يستمر العمل عندما يتوفر الاستخدام الإضافي من جديد أو تتجدد الباقة";
@@ -2262,8 +2265,13 @@
 "modelChoiceReviewAway" = "ذهبت المراجعة إلى مزوّد غير مزوّد من بنى التغيير، وتُرك %1$@ مع أن رصيده المتبقي كان أكبر.";
 "modelChoiceReviewKept" = "لم يبقَ لـ %2$@، نموذج المزوّد الآخر في هذا المستوى، إلا %1$@%% أو أقل، لذا بقيت المراجعة لدى مزوّد من بنى التغيير.";
 "modelChoiceReviewKeptCredits" = "استنفد %1$@، نموذج المزوّد الآخر في هذا المستوى، رصيده وكان سيستهلك الاعتمادات، لذا بقيت المراجعة لدى مزوّد من بنى التغيير.";
+"modelReasonPinMoved" = "انتقلت المهمة بعيدًا عن مزوّده";
+"modelReasonPinProject" = "مشروع هذه المهمة قد لا يسمح باستخدامه";
+"modelReasonPinUnserved" = "لا تسجيل دخول يوفّره";
+"modelReasonPlanPinPassed" = "نموذج التخطيط الذي ثبّتته لم يستطع أخذها: %1$@";
 "modelReasonReviewKept" = "مراجعة %1$@ لدى مزوّد من بنى التغيير";
 "modelReasonReviewKeptUnnamed" = "المراجعة لدى مزوّد من بنى التغيير";
+"modelReasonReviewPinPassed" = "نموذج المراجعة الذي ثبّتته لم يستطع أخذها: %1$@";
 "noticeAskInProject" = "%1$@ · %2$@";
 "noticeReadyToMerge" = "جاهز للدمج";
 "noticeReply" = "رد";
@@ -2425,6 +2433,7 @@
 "panelChangeCardSize" = "حجم البطاقات";
 "panelChangeCopyStop" = "إيقاف الاحتفاظ بنسخة على حاسوب آخر";
 "panelChangeCostLimit" = "متى تسأل المهمة قبل أن تنفق أكثر";
+"panelChangeCrewCap" = "كم رفيقًا يعمل عبر نموذج واحد";
 "panelChangeCrewGrouping" = "تجميع رسوم الطاقم المتحركة حسب المشروع";
 "panelChangeCrewModelNames" = "إظهار أسماء نماذج الطاقم";
 "panelChangeCrewReasoning" = "مدى تفكير الطاقم";
@@ -2517,6 +2526,7 @@
 "panelMoveNotAsked" = "لا ينقل مهمةً إلا نقرك أو مفتاحك أنت في هذه اللوحة. لم يُكتب شيء.";
 "panelRailFolded" = "طُويت اللوحات لتوفير المساحة";
 "panelRailMore" = "%1$@ أخرى";
+"panelReadsSessions" = "محادثات كل مهمة، والمهمة التي ينتمي إليها كل جزء";
 "panelReadsSettings" = "مظهرك وموسيقاك وبعض الإعدادات الأخرى";
 "panelRemoveBuilding" = "تبني %1$@ اللوحة %2$@ الآن. أزِلها بعد انتهاء دور هذه المهمة.";
 "panelRemoveBuildingCrew" = "يبني فرد من الطاقم %1$@ الآن. أزِلها بعد انتهاء هذا الدور.";
@@ -4762,6 +4772,11 @@
 "settingsLocalSeatSaveFailed" = "تعذّر حفظ إعداد النموذج المحلي. أعِد المحاولة.";
 "settingsMenuPaused" = "متوقف مؤقتًا";
 "settingsModelsAutomaticChoice" = "يختار Infinitary نموذجًا لكل مهمة. حدّد نموذجًا للمهمة أو ثبّت نماذج لتجربتها أولاً.";
+"settingsModelsCapField" = "الرفاق في وقت واحد مع %1$@";
+"settingsModelsCapLabel" = "الرفاق في وقت واحد";
+"settingsModelsCapNote" = "كم رفيقًا يمكنه العمل عبر هذا النموذج في وقت واحد. العمل الذي لا يستطيع أخذه ينتظر ويقول ذلك، ويبدأ فور انتهاء رفيق. لا يُوقف أي عمل جارٍ.";
+"settingsModelsCapSaveFailed" = "تعذّر حفظ عدد الرفاق الذين يعملون عبر هذا النموذج. أعِد المحاولة.";
+"settingsModelsCapUncapped" = "بلا حد";
 "settingsModelsDormantPins" = "لم تكن هذه النماذج المثبّتة مفعّلة قبل التحديث. لن يجرّبها Infinitary حتى تستعيدها. ليختار Infinitary حاسوب المشروع مجددًا، اختر «تلقائي» في المشاريع ← التشغيل على.";
 "settingsModelsHeading" = "النماذج";
 "settingsModelsNotInUse" = "غير مستخدم";
@@ -5074,6 +5089,13 @@
 "settingsReasoningSaveFailed" = "تعذّر حفظ الاستدلال. لا يزال اختيارك السابق معروضًا. أعِد المحاولة.";
 "settingsReasoningSavedUnavailable" = "%1$@ · محفوظ، غير متاح";
 "settingsReasoningUnavailable" = "خيارات الاستدلال غير متاحة";
+"settingsRoleModelPinFailed" = "تعذّر تثبيت هذا النموذج. حاول مرة أخرى.";
+"settingsRoleModelPinFailedPrefix" = "تعذّر تثبيت هذا النموذج: ";
+"settingsRoleModelStranded" = "%1$@ — لا يوفّره أي تسجيل دخول هنا";
+"settingsRolePlanModel" = "نموذج التخطيط";
+"settingsRolePlanModelDescription" = "النموذج الذي يخطّط مهمة يصنّفها نائب القبطان كخطة. يختار الوضع التلقائي عنك.";
+"settingsRoleReviewModel" = "نموذج المراجعة";
+"settingsRoleReviewModelDescription" = "النموذج الذي يراجع عملك عند إجراء مراجعة. يختار الوضع التلقائي عنك؛ ويُتجاوز النموذج المثبّت الذي لا يوفّره أي تسجيل دخول هنا.";
 "settingsRunbookArchitectureDescription" = "ارسم خريطة لأجزاء المشروع وروابطه وآلات حالاته، وانظر ما يحرّكه التغيير على تلك الخريطة. تجريبي.";
 "settingsRunbookArchitectureName" = "البنية المتقدمة";
 "settingsRunbookBatchesDescription" = "ادمج تغييراتك الموافق عليها معًا في طلب سحب مجمّع واحد، فتعمل فحوصها مرة واحدة. فعّله لتختاره لمشروع.";
@@ -5469,7 +5491,7 @@
 "settingsSubscriptionsUseOnSelected" = "مشاريع مختارة";
 "settingsSubscriptionsUseOnTagTitle" = "يُستخدم فقط في %1$@";
 "settingsSummaryPointAutomatic" = "تلقائي";
-"settingsSummaryPointDescriptionAutomatic" = "يلخّص نائب القبطان والطاقم المحادثة عند %1$@ من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.";
+"settingsSummaryPointDescriptionAutomatic" = "يلخّص نائب القبطان المحادثة عند %1$@ من الرموز والطاقم عند %2$@ من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.";
 "settingsSummaryPointDescriptionModelLimit" = "يلخّص نائب القبطان والطاقم المحادثة فقط قرب حدّ كل نموذج، وقد يبلغ مليون رمز.";
 "settingsSummaryPointDescriptionTokens" = "يلخّص نائب القبطان والطاقم المحادثة عند %1$@ من الرموز، أو عند حدّ النموذج نفسه إن كان أصغر.";
 "settingsSummaryPointDescriptionUnread" = "يلخّص نائب القبطان والطاقم المحادثات الطويلة لتقلّ كلفتها وتتسع في النموذج.";

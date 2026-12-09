@@ -2,6 +2,11 @@
   "modelChoiceReviewAway": "Das Review ging an einen anderen Anbieter als den des Erstellers; {model} wurde übergangen, obwohl es mehr Kontingent übrig hatte.",
   "modelChoiceReviewKept": "{model}, das Modell des anderen Anbieters auf dieser Stufe, hatte noch {floor} % oder weniger, deshalb blieb das Review beim Anbieter des Erstellers.",
   "modelChoiceReviewKeptCredits": "{model}, das Modell des anderen Anbieters auf dieser Stufe, hatte sein Kontingent aufgebraucht und hätte Guthaben verbraucht, deshalb blieb das Review beim Anbieter des Erstellers.",
+  "modelReasonPinMoved": "die Aufgabe ist von seinem Anbieter weggezogen",
+  "modelReasonPinProject": "das Projekt dieser Aufgabe erlaubt es womöglich nicht",
+  "modelReasonPinUnserved": "keine Anmeldung bietet es an",
+  "modelReasonPlanPinPassed": "Das Plan-Modell, das du festgelegt hast, konnte sie nicht übernehmen: {why}",
   "modelReasonReviewKept": "Review von {task} beim Anbieter des Erstellers",
-  "modelReasonReviewKeptUnnamed": "Review beim Anbieter des Erstellers"
+  "modelReasonReviewKeptUnnamed": "Review beim Anbieter des Erstellers",
+  "modelReasonReviewPinPassed": "Das Review-Modell, das du festgelegt hast, konnte sie nicht übernehmen: {why}"
 }

@@ -64,6 +64,9 @@ const isolatedUnit = [
   "src/core/axi/cli.test.ts",
   "src/core/axi/browserCommands.test.ts",
   "src/core/accounts/claudeAccounts.test.ts",
+  // The seat's fresh-session rotation resolves Claude access, and importing
+  // the SDK writes a process environment variable.
+  "src/core/orchestrator/firstmateSeat.rotation.test.ts",
   // Each reads settings through the Claude SDK's own reader, and importing
   // the SDK writes a process environment variable.
   "src/core/claude/claudeAccess.test.ts",
@@ -145,6 +148,8 @@ const isolatedUnit = [
   "src/core/placed/placedModelLabel.test.ts",
   // It loads the Claude client's tools, whose import sets an environment variable.
   "src/core/session/answerFiles.test.ts",
+  // It loads the shipped harnesses' factories, and the Claude SDK's import sets an environment variable.
+  "src/core/session/roles.test.ts",
   "src/main/commandStarter.test.ts",
   // It puts its Electron stand-in in Node's module cache for the updater library.
   "src/main/host/macUpdateFeed.test.ts",
