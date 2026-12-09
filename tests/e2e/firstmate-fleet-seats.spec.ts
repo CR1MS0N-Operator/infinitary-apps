@@ -15,6 +15,7 @@ import {
   crewmateReport,
   FLEET_BRANCH_REPORT_MARKER,
   FLEET_CEILING_MARKER,
+  FLEET_LANE_MARKER,
   FLEET_LEAD_REPORT_MARKER,
   FLEET_OPEN_MARKER,
   FLEET_ROUTE_MARKER,
@@ -181,6 +182,27 @@ test("a second first mate takes its project's words, keeps its own record, and r
           { timeout: 120_000 },
         )
         .toEqual([true, true, true, true, true]);
+    });
+
+    await test.step("each seat's lane keeps its own turn", async () => {
+      // Both seats are woken without waiting for the first answer: each lane
+      // must take its own words, and only its own.
+      await focus(BRANCH_PROJECT_KEY);
+      await say(FLEET_LANE_MARKER);
+      await focus(LEAD_PROJECT_KEY);
+      await say(FLEET_LANE_MARKER);
+      await expect
+        .poll(() => recorded(seatTwoSessions).includes(`${SEAT_ANSWER} 2 kept its lane.`), {
+          timeout: 120_000,
+        })
+        .toBe(true);
+      await expect
+        .poll(() => recorded(leadSessions).includes(`${SEAT_ANSWER} 1 kept its lane.`), {
+          timeout: 120_000,
+        })
+        .toBe(true);
+      expect(recorded(seatTwoSessions)).not.toContain(`${SEAT_ANSWER} 1 kept its lane.`);
+      expect(recorded(leadSessions)).not.toContain(`${SEAT_ANSWER} 2 kept its lane.`);
     });
 
     await test.step("words about the project run on its owner, and the rest on the lead", async () => {

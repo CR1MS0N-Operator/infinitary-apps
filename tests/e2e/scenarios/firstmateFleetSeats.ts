@@ -29,6 +29,8 @@ export const crewmateReport = (repo: string) =>
 export const FLEET_HOLD_MARKER = "fleet proof: hold this turn";
 export const FLEET_HELD_ANSWER = "Seat 1 carried on after holding its turn.";
 export const FLEET_CARRY_ON_MARKER = "fleet proof: carry on";
+/** Two seats are woken at once; each must answer in its own lane. */
+export const FLEET_LANE_MARKER = "fleet proof: keep your lane";
 export const FLEET_UNOWNED_MARKER = "fleet proof: words about a project with no seat";
 export const SEAT_ANSWER = "Seat";
 
@@ -119,6 +121,8 @@ export const firstmateFleetSeats: Scenario = Object.assign(
         return { calls: CEILING_CALLS };
       }
       if (latestUserTail.includes(FLEET_CARRY_ON_MARKER)) return { text: FLEET_HELD_ANSWER };
+      if (latestUserTail.includes(FLEET_LANE_MARKER))
+        return { text: `${SEAT_ANSWER} ${seatReading(body)} kept its lane.` };
       if (latestUserTail.includes(FLEET_UNOWNED_MARKER))
         return { text: `${SEAT_ANSWER} ${seatReading(body)} took the unowned project.` };
       if (latestUserTail.includes(FLEET_ROUTE_MARKER))
