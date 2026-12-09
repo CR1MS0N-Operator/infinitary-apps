@@ -41,6 +41,12 @@ function selectTargets(args: readonly string[]): readonly CliFilterTarget[] {
     }
     return matched;
   }
+  // Mirror the Tailscale helper's default: a Mac host builds both darwin
+  // architectures because the universal app ships to Intel and Apple
+  // silicon alike; every other host builds only its own.
+  if (process.platform === "darwin") {
+    return CLI_FILTER_TARGETS.filter((t) => t.platform === "darwin");
+  }
   const hostArch = process.arch === "arm64" ? "arm64" : "x64";
   const matched = CLI_FILTER_TARGETS.filter(
     (t) => t.platform === process.platform && t.arch === hostArch,
