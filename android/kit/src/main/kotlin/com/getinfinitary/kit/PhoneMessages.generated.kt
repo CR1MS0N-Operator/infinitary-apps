@@ -985,6 +985,7 @@ object PhoneMessages {
     fun `cardThreadSettingsNote`(): String = PhoneWords.format("cardThreadSettingsNote", listOf())
     fun `cardThreadSettingsSent`(`time`: String): String = PhoneWords.format("cardThreadSettingsSent", listOf(`time`))
     fun `cardThreadWaitModelCredits`(`provider`: String, `who`: String): String = PhoneWords.format("cardThreadWaitModelCredits", listOf(`provider`, `who`))
+    fun `cardThreadWaitModelSlowDown`(`model`: String, `provider`: String, `who`: String): String = PhoneWords.format("cardThreadWaitModelSlowDown", listOf(`model`, `provider`, `who`))
     fun `cardThreadWaitReworkAuthor`(`who`: String): String = PhoneWords.format("cardThreadWaitReworkAuthor", listOf(`who`))
     fun `cardThreadWaitReworkChecks`(): String = PhoneWords.format("cardThreadWaitReworkChecks", listOf())
     fun `cardThreadWhoCaptain`(): String = PhoneWords.format("cardThreadWhoCaptain", listOf())

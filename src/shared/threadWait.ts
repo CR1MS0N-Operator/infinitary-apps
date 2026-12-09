@@ -115,6 +115,8 @@ function heldWords(hold: AccountHold | undefined, who: string, now: number): str
   const there = hold.where ? ` ${hold.where}` : "";
   switch (hold.class) {
     case "no_headroom": {
+      if (hold.model && hold.slowDown)
+        return `${m.cardThreadWaitModelSlowDown({ provider, model: hold.model, who })} ${SOONER}`;
       if (hold.model) return `${m.cardThreadWaitModelCredits({ provider, who })} ${SOONER}`;
       const reset = hold.resetsAt !== undefined ? formatResetText(hold.resetsAt, now) : undefined;
       return reset

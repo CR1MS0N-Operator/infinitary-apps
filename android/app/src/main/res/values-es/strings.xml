@@ -1194,6 +1194,7 @@
     <string name="cardThreadSettingsNote">Se enviaron al autor como contexto. Una respuesta nunca aprueba construir.</string>
     <string name="cardThreadSettingsSent">Ajustes enviados con tu respuesta a las %1$s</string>
     <string name="cardThreadWaitModelCredits">Guardado, aún sin enviar: el modelo de esta tarea necesita uso adicional en tu plan de %1$s, y está agotado. Le llega a %2$s por sí solo en cuanto el uso adicional vuelva a tener margen o el plan se restablezca.</string>
+    <string name="cardThreadWaitModelSlowDown">Guardado, aún sin enviar: %2$s está limitando las solicitudes a %1$s, así que esta tarea espera un momento. Le llega a %3$s por sí solo en cuanto termine la espera.</string>
     <string name="cardThreadWaitReworkAuthor">Respondido. %1$s todavía está actualizando esta tarjeta para la nueva versión, y vuelve a ti cuando termine.</string>
     <string name="cardThreadWaitReworkChecks">Respondido. Las comprobaciones se están ejecutando en la nueva versión, y esta tarjeta vuelve a ti cuando terminen.</string>
     <string name="cardThreadWhoCaptain">tú</string>

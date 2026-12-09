@@ -507,6 +507,7 @@
   "cardThreadSettingsNote": "已作為背景資訊送給作者。回覆絕不代表核准建置。",
   "cardThreadSettingsSent": "設定已在 {time} 隨你的回覆送出",
   "cardThreadWaitModelCredits": "已儲存，尚未傳送：這個任務的模型需要你 {provider} 方案的額外用量，而它已用完。額外用量重新有餘裕或方案重置後，它會自動傳給 {who}。",
+  "cardThreadWaitModelSlowDown": "已儲存，尚未傳送：{provider} 正在限制傳往 {model} 的要求，因此這個任務會稍等片刻。等待結束後，它會自動傳給 {who}。",
   "cardThreadWaitReworkAuthor": "已回答。{who} 仍在為新版本更新這張卡片，完成後它會回到你面前。",
   "cardThreadWaitReworkChecks": "已回答。新版本的檢查執行中，檢查結束後這張卡片會回到你面前。",
   "cardThreadWhoCaptain": "你",

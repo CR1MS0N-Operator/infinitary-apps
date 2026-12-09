@@ -33586,6 +33586,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Saved, not sent yet: this task's model needs extra usage on your ${provider} plan, and it is used up. It goes to ${who} on its own once extra usage has room again or the plan resets.`;
   }
+  function cardThreadWaitModelSlowDown(input2) {
+    const model = input2.model;
+    const provider = input2.provider;
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمّ الحفظ ولم يُرسَل بعد: يحدّ ${provider} من الطلبات إلى ${model}، لذا تنتظر هذه المهمة قليلًا. يصل إلى ${who} تلقائيًا عند انتهاء الانتظار.`;
+      case "de":
+        return `Gespeichert, noch nicht gesendet: ${provider} begrenzt gerade die Anfragen an ${model}, deshalb wartet diese Aufgabe einen Moment. Es geht von selbst an ${who}, sobald die Wartezeit vorbei ist.`;
+      case "es":
+        return `Guardado, aún sin enviar: ${provider} está limitando las solicitudes a ${model}, así que esta tarea espera un momento. Le llega a ${who} por sí solo en cuanto termine la espera.`;
+      case "fr":
+        return `Enregistré, pas encore envoyé : ${provider} limite les requêtes vers ${model}, cette tâche attend donc un moment. Le message part tout seul vers ${who} dès que l’attente est terminée.`;
+      case "ja":
+        return `保存しました（まだ送信していません）。${provider} が ${model} へのリクエストを制限しているため、このタスクはしばらく待機します。待ち時間が終わると、自動で ${who} に届きます。`;
+      case "ko":
+        return `저장했어요. 아직 보내지 않았어요. ${provider}에서 ${model}로의 요청을 제한하고 있어서 이 작업은 잠시 기다려요. 대기가 끝나면 ${who}에게 자동으로 전달돼요.`;
+      case "pt-BR":
+        return `Salvo, ainda não enviado: o ${provider} está limitando as solicitações para ${model}, então esta tarefa espera um momento. Vai para ${who} sozinho assim que a espera terminar.`;
+      case "vi":
+        return `Đã lưu, chưa gửi: ${provider} đang giới hạn yêu cầu tới ${model}, nên tác vụ này chờ một lát. Tác vụ sẽ tự đến ${who} khi hết chờ.`;
+      case "zh-Hans":
+        return `已保存，尚未发送：${provider} 正在限制发往 ${model} 的请求，因此这个任务会稍等片刻。等待结束后，它会自动发给 ${who}。`;
+      case "zh-Hant":
+        return `已儲存，尚未傳送：${provider} 正在限制傳往 ${model} 的要求，因此這個任務會稍等片刻。等待結束後，它會自動傳給 ${who}。`;
+      case "en-XA":
+        return `[Šáṽéð, ñöţ šéñţ ýéţ: ${provider} îš ļîɱîţîñĝ ŕéǫûéšţš ţö ${model}, šö ţĥîš ţášķ ŵáîţš ƒöŕ á ɱöɱéñţ. Îţ ĝöéš ţö ${who} öñ îţš öŵñ öñçé ţĥé ŵáîţ éñðš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Saved, not sent yet: ‬${provider}‮ is limiting requests to ‬${model}‮, so this task waits for a moment. It goes to ‬${who}‮ on its own once the wait ends.‬`;
+    }
+    return `Saved, not sent yet: ${provider} is limiting requests to ${model}, so this task waits for a moment. It goes to ${who} on its own once the wait ends.`;
+  }
   function cardThreadWaitReworkAuthor(input2) {
     const who = input2.who;
     switch (currentLanguage()) {
@@ -166347,6 +166379,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardThreadSettingsNote,
     cardThreadSettingsSent,
     cardThreadWaitModelCredits,
+    cardThreadWaitModelSlowDown,
     cardThreadWaitReworkAuthor,
     cardThreadWaitReworkChecks,
     cardThreadWhoCaptain,
@@ -171398,6 +171431,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardThreadSettingsNote": [],
     "cardThreadSettingsSent": ["time"],
     "cardThreadWaitModelCredits": ["provider", "who"],
+    "cardThreadWaitModelSlowDown": ["model", "provider", "who"],
     "cardThreadWaitReworkAuthor": ["who"],
     "cardThreadWaitReworkChecks": [],
     "cardThreadWhoCaptain": [],
@@ -189005,14 +189039,26 @@ ${startersHtml()}`;
       credits: literal(true).optional()
     }).optional(),
     /**
-     * The models of this account held on a spent usage-credits allowance
-     * while it serves its others (docs/quota.md, "A hold on one model"):
-     * each model id, when the hold began and when it resets (epoch ms). A
-     * computer that runs work tells its home this with its sign-ins, so a
-     * task there on that model waits as one on the home's own accounts does.
-     * Absent when none stands.
+     * The models of this account held while it serves its others
+     * (docs/quota.md, "A hold on one model" and "A hold on a rate-limited
+     * model"): each model id, when the hold began and when it ends (epoch
+     * ms). A computer that runs work tells its home this with its sign-ins,
+     * so a task there on that model waits as one on the home's own accounts
+     * does. Absent when none stands.
+     *
+     * `slowDown` marks the provider asking its model to slow down: `resetsAt`
+     * is that wait's end, never a plan's reset. A home that does not list the
+     * change reads such an entry as a hold for a spent allowance ending at
+     * the same moment (`model-slow-down-holds.md`).
      */
-    modelHolds: array(object({ model: string(), since: number(), resetsAt: number() })).optional()
+    modelHolds: array(
+      object({
+        model: string(),
+        since: number(),
+        resetsAt: number(),
+        slowDown: literal(true).optional()
+      })
+    ).optional()
   });
   const machineLoginOutcomeSchema = _enum(["signed-out", "kept", "not-signed-out"]);
   const appFollowStepSchema = _enum(["getting", "waiting", "restarting", "cannot", "failed"]);
@@ -193057,6 +193103,12 @@ ${startersHtml()}`;
     resetsAt: number().optional(),
     /** The model held for usage credits while the plan has room (`docs/quota.md`, "A hold on one model"). */
     model: string().min(1).optional(),
+    /**
+     * The hold on `model` is the provider asking for room
+     * (`docs/quota.md`, "A hold on a rate-limited model"): `resetsAt` is the
+     * wait's end, never a plan's reset.
+     */
+    slowDown: literal(true).optional(),
     /**
      * Where the account is, for a task on a computer that runs work, which
      * runs on that computer's own sign-in ("on Mac mini", "as Builder");

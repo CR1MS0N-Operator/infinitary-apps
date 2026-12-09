@@ -977,6 +977,7 @@
   {"said":{"m":"cardThreadSettingsNote"},"words":"Sent to the author as context. A reply never approves building."},
   {"said":{"m":"cardThreadSettingsSent","a":{"time":"‹time›"}},"words":"Settings sent with your reply at ‹time›"},
   {"said":{"m":"cardThreadWaitModelCredits","a":{"provider":"‹provider›","who":"‹who›"}},"words":"Saved, not sent yet: this task's model needs extra usage on your ‹provider› plan, and it is used up. It goes to ‹who› on its own once extra usage has room again or the plan resets."},
+  {"said":{"m":"cardThreadWaitModelSlowDown","a":{"model":"‹model›","provider":"‹provider›","who":"‹who›"}},"words":"Saved, not sent yet: ‹provider› is limiting requests to ‹model›, so this task waits for a moment. It goes to ‹who› on its own once the wait ends."},
   {"said":{"m":"cardThreadWaitReworkAuthor","a":{"who":"‹who›"}},"words":"Answered. ‹who› is still updating this card for the new version, and it comes back to you when that is done."},
   {"said":{"m":"cardThreadWaitReworkChecks"},"words":"Answered. Checks are running on the new version, and this card comes back to you when they finish."},
   {"said":{"m":"cardThreadWhoCaptain"},"words":"you"},

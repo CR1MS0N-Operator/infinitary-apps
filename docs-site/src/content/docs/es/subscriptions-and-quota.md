@@ -28,6 +28,8 @@ source:
     "16dffff33b0481de"
   "#saved-codex-resets":
     "3df18a1eafaf612a"
+  "#when-a-provider-asks-for-room":
+    "67df022eae65e90b"
   "#sign-in-again":
     "8db1c0aa66b73938"
   "#custom-api":
@@ -267,6 +269,14 @@ Activa **Usar restablecimientos guardados por sí solo** en el menú de la cuent
 Entonces Infinitary solo usa uno cuando hay trabajo en espera y ninguna cuenta tiene asignación, y solo cuando esperar a que la asignación se renueve llevaría mucho tiempo.
 Las cuentas a las que les queda asignación siempre van primero.
 Actividad dice cada vez que usa uno.
+
+### Cuando un proveedor pide espacio {#when-a-provider-asks-for-room}
+
+Un proveedor puede responder con un límite de peticiones en vez de con una asignación agotada.
+Eso es una petición de ir más despacio, no un plan vacío.
+El modelo que lo encontró se pausa solo durante la espera que pida el proveedor, y todo lo demás sigue trabajando, en los otros modelos de esa suscripción y en el resto de tu tripulación.
+Antes, el crewmate seguía intentándolo por su cuenta, y tras unos cuantos rechazos su tarea se leía como atascada en su proveedor.
+Ahora la tarea dice que el modelo está en pausa y sigue por sí sola cuando termina la espera, o en cuanto un turno en ese modelo responde.
 
 ## Volver a iniciar sesión {#sign-in-again}
 

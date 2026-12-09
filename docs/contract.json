@@ -22107,6 +22107,10 @@
                                 },
                                 "resetsAt": {
                                   "type": "number"
+                                },
+                                "slowDown": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -42732,6 +42736,10 @@
                   },
                   "resetsAt": {
                     "type": "number"
+                  },
+                  "slowDown": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -42940,6 +42948,10 @@
                     },
                     "resetsAt": {
                       "type": "number"
+                    },
+                    "slowDown": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
@@ -43153,6 +43165,10 @@
                     },
                     "resetsAt": {
                       "type": "number"
+                    },
+                    "slowDown": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
@@ -65459,6 +65475,10 @@
                           "type": "string",
                           "minLength": 1
                         },
+                        "slowDown": {
+                          "type": "boolean",
+                          "const": true
+                        },
                         "where": {
                           "type": "string"
                         }
@@ -67428,6 +67448,10 @@
                     "type": "string",
                     "minLength": 1
                   },
+                  "slowDown": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "where": {
                     "type": "string"
                   }
@@ -69312,6 +69336,10 @@
                         "model": {
                           "type": "string",
                           "minLength": 1
+                        },
+                        "slowDown": {
+                          "type": "boolean",
+                          "const": true
                         },
                         "where": {
                           "type": "string"
@@ -75406,6 +75434,10 @@
                       "type": "string",
                       "minLength": 1
                     },
+                    "slowDown": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "where": {
                       "type": "string"
                     }
@@ -77288,6 +77320,10 @@
                     "model": {
                       "type": "string",
                       "minLength": 1
+                    },
+                    "slowDown": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "where": {
                       "type": "string"
@@ -132420,6 +132456,10 @@
                                           "type": "string",
                                           "minLength": 1
                                         },
+                                        "slowDown": {
+                                          "type": "boolean",
+                                          "const": true
+                                        },
                                         "where": {
                                           "type": "string"
                                         }
@@ -134663,6 +134703,10 @@
                           },
                           "resetsAt": {
                             "type": "number"
+                          },
+                          "slowDown": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -138328,6 +138372,10 @@
                         "type": "string",
                         "minLength": 1
                       },
+                      "slowDown": {
+                        "type": "boolean",
+                        "const": true
+                      },
                       "where": {
                         "type": "string"
                       }
@@ -141552,6 +141600,10 @@
                           "type": "string",
                           "minLength": 1
                         },
+                        "slowDown": {
+                          "type": "boolean",
+                          "const": true
+                        },
                         "where": {
                           "type": "string"
                         }
@@ -143483,6 +143535,10 @@
                         "model": {
                           "type": "string",
                           "minLength": 1
+                        },
+                        "slowDown": {
+                          "type": "boolean",
+                          "const": true
                         },
                         "where": {
                           "type": "string"
@@ -152321,6 +152377,10 @@
                                 },
                                 "resetsAt": {
                                   "type": "number"
+                                },
+                                "slowDown": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -154331,6 +154391,10 @@
                                 },
                                 "resetsAt": {
                                   "type": "number"
+                                },
+                                "slowDown": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -159090,6 +159154,10 @@
                         },
                         "resetsAt": {
                           "type": "number"
+                        },
+                        "slowDown": {
+                          "type": "boolean",
+                          "const": true
                         }
                       },
                       "required": [

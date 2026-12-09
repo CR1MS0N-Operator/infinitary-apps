@@ -1194,6 +1194,7 @@
     <string name="cardThreadSettingsNote">Envoyés à l’auteur comme contexte. Une réponse n’autorise jamais à construire.</string>
     <string name="cardThreadSettingsSent">Réglages envoyés avec votre réponse à %1$s</string>
     <string name="cardThreadWaitModelCredits">Enregistré, pas encore envoyé : le modèle de cette tâche a besoin d’utilisation supplémentaire sur votre forfait %1$s, et elle est épuisée. Le message part tout seul vers %2$s dès que l’utilisation supplémentaire a de nouveau de la marge ou que le forfait se réinitialise.</string>
+    <string name="cardThreadWaitModelSlowDown">Enregistré, pas encore envoyé : %2$s limite les requêtes vers %1$s, cette tâche attend donc un moment. Le message part tout seul vers %3$s dès que l’attente est terminée.</string>
     <string name="cardThreadWaitReworkAuthor">Réponse donnée. %1$s met encore cette carte à jour pour la nouvelle version, et elle vous revient quand c’est fait.</string>
     <string name="cardThreadWaitReworkChecks">Réponse donnée. Les vérifications sont en cours sur la nouvelle version, et cette carte vous revient quand elles se terminent.</string>
     <string name="cardThreadWhoCaptain">vous</string>

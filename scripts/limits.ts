@@ -620,6 +620,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "the lane stops retrying and the first mate is told once: a steer, a fresh conversation or another model goes on",
     },
   },
+  // Both ends of one model's hold on the wait its Retry-After asks for
+  // (docs/quota.md, "A hold on a rate-limited model"): the plan card's picks,
+  // so a refusal always waits at least a moment and never past ten minutes.
+  "src/core/pi/slowDownHolds.ts": {
+    SLOW_DOWN_MIN_MS: outside("the provider's own Retry-After is read; a refusal that names none waits this floor, and its task goes on by itself when the wait ends"),
+    SLOW_DOWN_MAX_MS: outside("a wait past this is the model leaving the routing pool for its length, so the pin passes over it and the ladder falls to the next level"),
+  },
   "src/core/storage/scheduleStore.ts": {
     RUN_RETENTION_CAP: physical("the oldest settled runs are deleted for good"),
   },
