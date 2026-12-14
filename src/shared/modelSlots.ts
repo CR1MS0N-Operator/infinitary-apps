@@ -168,7 +168,7 @@ export const STARTER_SLOTS: StarterMap = {
     "us.anthropic.claude-sonnet-5-5": ["medium"],
     "us.anthropic.claude-haiku-5-5": ["low"],
   },
-  // Kimi Code starts with these two only (captain, 2026-10-19): "k3 high,
+  // Kimi Code started with these two only (captain, 2026-10-19): "k3 high,
   // kimi-for-coding medium only", and Kimi K3.1 Pro, the expensive row the
   // captain named (INA2-113), takes premium.
   "kimi-coding": {
