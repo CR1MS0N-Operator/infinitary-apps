@@ -53,6 +53,8 @@ export const FIRSTMATE_PAUSE_CARD_IDS = [
 export const FIRSTMATE_QUIET_CARD_ID = "card-fm-quiet";
 /** The Firstmate failure card (the agent-down set): Retry, until a turn ends clean. */
 export const FIRSTMATE_FAILURE_CARD_ID = "card-fm-turn-failure";
+/** The move-ask card raised when a held model's only fallback fails the cost/slot gate. */
+export const FIRSTMATE_FALLBACK_ASK_CARD_ID = "card-fm-fallback-ask";
 /** The first mate's own sign-in card, raised when its turn fails for want of a sign-in. */
 export const FIRSTMATE_SIGN_IN_CARD_ID = "card-fm-auth";
 /**
@@ -849,6 +851,41 @@ export function firstmateQuietCard(body: string, turnId?: string): HostCard {
     },
     { note: true },
   );
+}
+
+/**
+ * The move-ask card for a held model whose fallback is gated (costlier, lower
+ * slot, or unknown price or slot): the captain chooses whether to move.
+ */
+export function firstmateFallbackAskCard(input: {
+  question: string;
+  to: { provider: string; id: string; name?: string };
+}): HostCard {
+  return hostCard({
+    id: FIRSTMATE_FALLBACK_ASK_CARD_ID,
+    title: "Your first mate needs a new model",
+    meta: FIRSTMATE_CARD_META,
+    body: `<p>${escapeHtml(input.question)}</p>`,
+    actions: [
+      {
+        id: "move-flagship",
+        label: moveLabel(input.to.name ?? input.to.id),
+        variant: "primary",
+        default: true,
+        effect: {
+          kind: "host",
+          op: "move-flagship",
+          arg: `${input.to.provider}/${input.to.id}`,
+        },
+      },
+      {
+        id: "open-settings",
+        label: "Open settings",
+        variant: "secondary",
+        effect: { kind: "open", target: "subscriptions" },
+      },
+    ],
+  });
 }
 
 /**

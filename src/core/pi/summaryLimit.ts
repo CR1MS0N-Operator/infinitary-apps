@@ -1,5 +1,6 @@
 import {
   type AssistantMessage,
+  type AssistantMessageEvent,
   createAssistantMessageEventStream,
   isContextOverflow,
 } from "@earendil-works/pi-ai";
@@ -74,6 +75,12 @@ export function failedOutOfTime(
   return message.stopReason === "error" && (timeoutMs ?? 0) > 0 && elapsedMs >= (timeoutMs ?? 0);
 }
 
+/** The next healthy model of the same provider a failed summary may be tried on once. */
+export type SummaryAlternates = (model: {
+  provider: string;
+  id: string;
+}) => { provider: string; id: string } | undefined;
+
 export type SummaryGuard = {
   runtime: ModelRuntime;
   /**
@@ -81,6 +88,12 @@ export type SummaryGuard = {
    * request, or only later summaries while `early` runs.
    */
   stop(): void;
+  /**
+   * The last summary request could not be written anywhere: the
+   * conversation is context-full, so its owner opens a fresh one without
+   * treating the fold as an ordinary turn failure.
+   */
+  failed?(): boolean;
   /**
    * Run the summary written before a prompt that already fits. One that
    * fails at the limit refuses every later summary at once but not the
@@ -98,13 +111,20 @@ export type SummaryGuard = {
  * whole timeouts before it gives up. Pi's `completeSummarization` is the one
  * path every summary call takes and the only sender of retention `none`, as
  * `observeRequests` reads it.
+ *
+ * Bounded recovery: a summary the provider failed is tried once on the next
+ * healthy model of the same provider and account (`alternates`) with the
+ * same timeout. A second failure marks the conversation context-full so its
+ * owner opens a fresh one instead of retrying the same fold forever.
  */
 export function guardSummaries(
   runtime: ModelRuntime,
   timeoutMs: number = SUMMARY_TIMEOUT_MS,
+  alternates?: SummaryAlternates,
 ): SummaryGuard {
   let stopped = false;
   let summariesStopped = false;
+  let summaryFailed = false;
   let inEarly = false;
   const stop = () => {
     if (inEarly) summariesStopped = true;
@@ -114,27 +134,75 @@ export function guardSummaries(
     if (stopped) return refused(model);
     if (options?.cacheRetention !== "none") return runtime.streamSimple(model, context, options);
     if (summariesStopped) return refused(model);
-    // The session's model carries the seat's per-reply cap (`boundedModel`); the catalog's does not.
-    const own = runtime.getModel(model.provider, model.id)?.maxTokens ?? 0;
-    const asked = options.maxTokens ?? model.maxTokens;
     const sent = { ...options, timeoutMs };
-    const sentAt = Date.now();
-    const source = runtime.streamSimple(model, context, {
-      ...sent,
-      ...(own > asked ? { maxTokens: own } : {}),
-    });
-    // Registered before Pi awaits the result, so a retry Pi schedules after it is refused.
-    void source.result().then(
-      (message) => {
-        if (
-          failedTooLarge(message) ||
-          failedOutOfTime(message, Date.now() - sentAt, sent.timeoutMs)
-        )
+    const out = createAssistantMessageEventStream();
+    void (async () => {
+      let current = model;
+      let triedAlternate = false;
+      for (;;) {
+        const sentAt = Date.now();
+        // The session's model carries the seat's per-reply cap (`boundedModel`); the catalog's does not.
+        const own = runtime.getModel(current.provider, current.id)?.maxTokens ?? 0;
+        const asked = options.maxTokens ?? model.maxTokens;
+        let source: ReturnType<ModelRuntime["streamSimple"]>;
+        try {
+          source = runtime.streamSimple(current, context, {
+            ...sent,
+            ...(own > asked ? { maxTokens: own } : {}),
+          });
+        } catch (error) {
+          out.push(errorEvent(current, error instanceof Error ? error.message : String(error)));
+          return;
+        }
+        let terminal: AssistantMessageEvent | undefined;
+        try {
+          for await (const event of source) {
+            if (event.type === "done" || event.type === "error") {
+              terminal = event;
+              break;
+            }
+            out.push(event);
+          }
+        } catch {
+          // A stream that threw is read through its own result below.
+        }
+        let failed: AssistantMessage | undefined;
+        if (terminal?.type === "error") failed = terminal.error;
+        else if (terminal?.type === "done") {
+          const message = terminal.message;
+          if (
+            failedTooLarge(message) ||
+            failedOutOfTime(message, Date.now() - sentAt, sent.timeoutMs)
+          )
+            failed = message;
+        }
+        if (failed && failed.stopReason === "error") {
+          if (!triedAlternate && alternates) {
+            triedAlternate = true;
+            const next = alternates({ provider: current.provider, id: current.id });
+            const nextModel = next ? runtime.getModel(next.provider, next.id) : undefined;
+            if (nextModel) {
+              current = nextModel;
+              continue;
+            }
+          }
           stop();
-      },
-      () => {},
-    );
-    return source;
+          summaryFailed = true;
+          out.push(terminal ?? errorEvent(current, failed.errorMessage ?? SUMMARY_FAILED_TEXT));
+          return;
+        }
+        if (terminal) {
+          out.push(terminal);
+          return;
+        }
+        // A source that ended with no terminal event could not be written either.
+        stop();
+        summaryFailed = true;
+        out.push(errorEvent(current, SUMMARY_FAILED_TEXT));
+        return;
+      }
+    })();
+    return out;
   };
   const wrapped = new Proxy(runtime, {
     get(target, property) {
@@ -148,6 +216,7 @@ export function guardSummaries(
   return {
     runtime: wrapped,
     stop,
+    failed: () => summaryFailed,
     early: async (run) => {
       inEarly = true;
       try {
@@ -162,8 +231,10 @@ export function guardSummaries(
   };
 }
 
-function refused(model: Parameters<ModelRuntime["streamSimple"]>[0]) {
-  const stream = createAssistantMessageEventStream();
+function errorEvent(
+  model: Parameters<ModelRuntime["streamSimple"]>[0],
+  errorMessage: string,
+): AssistantMessageEvent {
   const zero = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
   const message: AssistantMessage = {
     role: "assistant",
@@ -173,9 +244,14 @@ function refused(model: Parameters<ModelRuntime["streamSimple"]>[0]) {
     model: model.id,
     usage: { ...zero, totalTokens: 0, cost: { ...zero, total: 0 } },
     stopReason: "error",
-    errorMessage: SUMMARY_FAILED_TEXT,
+    errorMessage,
     timestamp: Date.now(),
   };
-  stream.push({ type: "error", reason: "error", error: message });
+  return { type: "error", reason: "error", error: message };
+}
+
+function refused(model: Parameters<ModelRuntime["streamSimple"]>[0]) {
+  const stream = createAssistantMessageEventStream();
+  stream.push(errorEvent(model, SUMMARY_FAILED_TEXT));
   return stream;
 }

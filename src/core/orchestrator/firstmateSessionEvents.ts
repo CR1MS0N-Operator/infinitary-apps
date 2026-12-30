@@ -12,7 +12,7 @@ import type { FirstmateContext } from "./firstmateContext";
 import { servedTurn } from "./firstmateLane";
 import type { FirstmateQuiet } from "./firstmateQuiet";
 import { type FirstmateSeat, formatFlagshipError } from "./firstmateSeat";
-import { conversationSpent, type FirstmateTurn, turnFailureReason } from "./firstmateTurn";
+import { type FirstmateTurn, turnFailureReason } from "./firstmateTurn";
 import { firstmateTimeLimitCut } from "./seat";
 import type { HeldRead } from "./turnSources";
 import type { TurnTimeLimit } from "./turnWakes";
@@ -210,12 +210,15 @@ export class FirstmateSessionEvents {
     }
     if (event.type === "turn_failed") {
       // A provider-failed turn resolves instead of throwing, so runTurn's
-      // catch never sees it - this is that failure's only path to a card
-      // (auth decision or retryable error). The flag also tells runTurn to
-      // release the inbox batch it delivered.
+      // catch never sees it. The failure is kept on the turn and its one card
+      // is written at turn end (FirstmateBreaker.showTurnFailure), so a refused
+      // and a plain failure in one turn produce a single card revision.
       this.host.turn.failed = true;
       this.host.turn.contextOverflow = event.contextOverflow === true;
       this.host.turn.replyRefused = event.replyRefused;
+      this.host.turn.summaryFailure = event.requestKind === "summary";
+      this.host.turn.retryAfterMs = event.retryAfterMs;
+      this.host.turn.status = event.status;
       this.limitCut = firstmateTimeLimitCut(event.error) ?? this.limitCut;
       if (event.cutOff && this.host.seat.boundAccountId) {
         this.host.options.noteCutOff?.(this.host.seat.boundAccountId, event.cutOff);
@@ -237,18 +240,19 @@ export class FirstmateSessionEvents {
       this.host.options.broadcastEvent(labeled);
       this.host.turn.error = labeled.error;
       this.host.turn.failureKind ??= turnFailureReason(event.error, true);
-      // A policy that withholds bypass holds every model of the client alike,
-      // so its card's own words are the way out, never another model.
-      const words = event.bypassWithheld ? undefined : turnRefusalWords(event.error, event);
-      this.host.turn.refusal = words ? this.host.seat.refusals.met(words, event) : undefined;
-      this.host.seat.noteRunaway(event.error);
+      // A summary request's failure says nothing of the model's health or the
+      // seat's refusals: only a turn's failure enters them.
+      if (!this.host.turn.summaryFailure) {
+        // A policy that withholds bypass holds every model of the client alike,
+        // so its card's own words are the way out, never another model.
+        const words = event.bypassWithheld ? undefined : turnRefusalWords(event.error, event);
+        this.host.turn.refusal = words ? this.host.seat.refusals.met(words, event) : undefined;
+        this.host.seat.noteRunaway(event.error);
+      }
       if (event.cutOff) this.host.turn.cutOff = event.cutOff;
       if (event.cutOff && this.host.seat.pausesOnCutOff()) {
         this.host.turn.pausing = pausing;
         if (this.host.turn.pausing) return;
-      }
-      if (!conversationSpent(this.host.turn) || this.host.contextRecoveryAttempted()) {
-        this.host.seat.raiseSessionFailureCard(event.error);
       }
     } else if (event.type === "turn_end" || event.type === "tool_end") {
       if (event.type === "turn_end" && !this.host.turn.failed && !this.host.turn.interrupted) {

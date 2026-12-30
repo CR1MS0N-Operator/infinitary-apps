@@ -200502,6 +200502,16 @@
                                 "serverReason": {
                                   "type": "string"
                                 },
+                                "retryAfterMs": {
+                                  "type": "number"
+                                },
+                                "status": {
+                                  "type": "number"
+                                },
+                                "requestKind": {
+                                  "type": "string",
+                                  "const": "summary"
+                                },
                                 "replyRefused": {
                                   "type": "object",
                                   "properties": {
@@ -203190,6 +203200,16 @@
                                     },
                                     "serverReason": {
                                       "type": "string"
+                                    },
+                                    "retryAfterMs": {
+                                      "type": "number"
+                                    },
+                                    "status": {
+                                      "type": "number"
+                                    },
+                                    "requestKind": {
+                                      "type": "string",
+                                      "const": "summary"
                                     },
                                     "replyRefused": {
                                       "type": "object",
@@ -208328,6 +208348,16 @@
               },
               "serverReason": {
                 "type": "string"
+              },
+              "retryAfterMs": {
+                "type": "number"
+              },
+              "status": {
+                "type": "number"
+              },
+              "requestKind": {
+                "type": "string",
+                "const": "summary"
               },
               "replyRefused": {
                 "type": "object",

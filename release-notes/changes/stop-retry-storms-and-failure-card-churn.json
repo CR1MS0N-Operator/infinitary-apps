@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "stop-retry-storms-and-failure-card-churn",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Your first mate and crewmates wait out a provider limit instead of retrying in a loop",
+      "body": "When a custom provider says a model is rate-limited or no longer offered, the app now waits out a cooldown instead of retrying in a loop. If the same provider has a model that costs no more and sits at the same or higher slot, your first mate moves to it and says so in the feed; a costlier or lower one waits for your OK on a card. A failed summary no longer counts as a model failure or rewrites the failure card, and the conversation goes on in a fresh one. Failure cards stop updating on every countdown tick, while sign-in or stuck problems still appear at once.",
+      "noPicture": "The change is the absence of repeated failure cards and retry attempts, plus a feed line when the first mate moves; no single lasting screen shows it.",
+      "noDocsSite": "No docs-site page describes failure cards, retry waits, or summary recovery.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

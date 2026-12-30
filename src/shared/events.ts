@@ -241,6 +241,20 @@ export const turnFailedSchema = z.object({
    */
   serverReason: z.string().optional(),
   /**
+   * The provider's own wait before another try (`Retry-After`), in ms, as
+   * the custom connection's guarded transport read it; absent when it gave
+   * none, and from every other backend. Absent on an older side.
+   */
+  retryAfterMs: z.number().optional(),
+  /** The HTTP status the provider answered with, when the backend read one. Absent on an older side. */
+  status: z.number().optional(),
+  /**
+   * What kind of request failed: `summary` when a summary request failed, not
+   * a turn. Summary failures never strike a model's health or rewrite the
+   * failure card. Absent on a turn, and on an older side.
+   */
+  requestKind: z.literal("summary").optional(),
+  /**
    * The app itself refused a custom connection's reply, or the conversation
    * that holds one, by the named rule (`ReplyRefused`): `error` says the same
    * in words, and neither holds anything from the reply. Absent from every

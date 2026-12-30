@@ -13,6 +13,7 @@ import { INTEGRATIONS_WORDS } from "@shared/integrations";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setup } from "../../../tests/helpers/cardServiceHarness";
 import { seedTask } from "../tasks/seedTask";
+import { FAILURE_CARD_THROTTLE_MS } from "./failureCardPolicy";
 import {
   FIRSTMATE_FAILURE_CARD_ID,
   FIRSTMATE_FAILURE_TITLE,
@@ -377,7 +378,8 @@ describe("host cards", () => {
     const { cardStore, make } = setup(undefined, () => clock);
     let cards = make();
     cards.hostCards.addFirstmateFailureCard("<p>The provider refused the turn.</p>");
-    clock = 2000;
+    // The failure card is throttled to one rewrite per ten minutes (SCR-1596).
+    clock = 1000 + FAILURE_CARD_THROTTLE_MS;
     cards.hostCards.addFirstmateFailureCard("<p>The provider refused the turn again.</p>");
     expect(face(cards.get(FIRSTMATE_FAILURE_CARD_ID))).toEqual({
       id: FIRSTMATE_FAILURE_CARD_ID,
@@ -588,7 +590,8 @@ describe("host cards", () => {
     // Intent: INF-6994's approved plan, piece 2: a card shown while the first
     // mate is down "stays up until the first mate answers in its thread",
     // also when the host revises it (a recheck's new time, a repeated failure).
-    const { cardStore, make } = setup();
+    let clock = 1000;
+    const { cardStore, make } = setup(undefined, () => clock);
     const cards = make();
     const pause = {
       pause: "refused" as const,
@@ -602,6 +605,7 @@ describe("host cards", () => {
     cards.addMessage(FIRSTMATE_FAILURE_CARD_ID, "captain", "try later");
 
     cards.hostCards.addFirstmatePauseCard({ ...pause, body: "Claude still is not answering." });
+    clock = 1000 + FAILURE_CARD_THROTTLE_MS;
     cards.hostCards.addFirstmateFailureCard("<p>The turn failed again.</p>");
     expect(cards.get("card-fm-refused")?.body).toContain("Claude still is not answering.");
     expect(cards.get(FIRSTMATE_FAILURE_CARD_ID)?.body).toBe("<p>The turn failed again.</p>");

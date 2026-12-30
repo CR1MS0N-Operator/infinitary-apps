@@ -556,7 +556,7 @@ export class PiRollingSession implements ModelSession {
     text: string,
     parts: PromptParts,
     reserve: number,
-  ): Promise<true | { error: string; contextOverflow?: true }> {
+  ): Promise<true | { error: string; contextOverflow?: true; requestKind?: "summary" }> {
     const window = this.session.model?.contextWindow ?? 0;
     if (window <= 0) return true;
     const room = window - Math.min(reserve, DEFAULT_COMPACTION_SETTINGS.reserveTokens);
@@ -608,7 +608,15 @@ export class PiRollingSession implements ModelSession {
       // A summary cut for room, cut at its whole allowance or out of time had no way to be written either.
       const sent = sentRequests.get(this.session) ?? [];
       if (sent.some((call) => call.seq > sentBefore && summaryAtLimit(call))) return pastWindow;
-      return { error };
+      // Every bounded try at the summary failed: the conversation is context-full
+      // (SUMMARY_FAILED_TEXT, the guard's own mark), never an ordinary turn failure.
+      if (this.options.summaries?.failed?.())
+        return {
+          error: SUMMARY_FAILED_TEXT,
+          contextOverflow: true as const,
+          requestKind: "summary" as const,
+        };
+      return { error, requestKind: "summary" as const };
     }
     return (await measure()).total <= room ? true : pastWindow;
   }
@@ -623,6 +631,7 @@ export class PiRollingSession implements ModelSession {
     error: string;
     contextOverflow?: true;
     windowTooSmall?: true;
+    requestKind?: "summary";
   }): void {
     const taskId = this.options.owner;
     for (const listener of [...this.readListeners]) {

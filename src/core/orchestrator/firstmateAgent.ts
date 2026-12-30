@@ -31,6 +31,7 @@ import { AskCapture } from "./askCapture";
 import { CommandWaits, commandStore } from "./commandWaits";
 import { DecisionCapture, type ServedInput } from "./decisionCapture";
 import { feedbackStuck, startFeedbackTask } from "./feedbackStart";
+import { recordTurnFailure, showTurnEndFailure, turnFailureRelease } from "./firstmateBreaker";
 import { FirstmateContext } from "./firstmateContext";
 import { FirstmateLane, servedTurn } from "./firstmateLane";
 import { premiumCanServe } from "./firstmateModelPick";
@@ -1415,7 +1416,8 @@ export class FirstmateAgent {
     this.turn.error = message;
     this.turn.failureKind ??= turnFailureReason(message, false);
     this.seat.noteRunaway(message);
-    this.seat.raiseSessionFailureCard(message);
+    // The failure card is written once at the turn's end (closeTurn), so a
+    // thrown turn and a refused one never write two cards for one failure.
   }
 
   private endTurn(
@@ -1483,12 +1485,13 @@ export class FirstmateAgent {
     const failed = end.failure !== undefined;
     const cutOff = end.failure?.cutOff;
     const pausing = end.failure?.pausing ?? false;
+    const heldUntil = recordTurnFailure(this.seat.breaker, end.failure, failed, pausing);
     if (inboxRows && inboxRows.length > 0) {
       const ids = inboxRows.map((row) => row.id);
       if (end.kind === "failed") {
         this.options.inbox.holds.releaseAfterProviderFailure(
           ids,
-          cutOff?.resetsAt !== undefined ? { notBefore: cutOff.resetsAt } : {},
+          turnFailureRelease(cutOff, heldUntil),
         );
       } else if (end.kind === "broke") {
         this.options.inbox.release(ids);
@@ -1533,10 +1536,11 @@ export class FirstmateAgent {
         this.options.inbox.markDelivered(ids);
         this.options.inbox.holds.releaseAfterProviderFailure(
           ids,
-          cutOff?.resetsAt !== undefined ? { notBefore: cutOff.resetsAt } : {},
+          turnFailureRelease(cutOff, heldUntil),
         );
       }
     } else {
+      this.seat.breaker.noteAnswered();
       this.options.supervisor.cards.hostCards.withdrawHostCard(
         FIRSTMATE_FAILURE_CARD_ID,
         "recovered",
@@ -1596,6 +1600,7 @@ export class FirstmateAgent {
     const trigger = this.heldWords().length > 0 ? "captain" : "operation";
     this.recordDigest(failed);
     const recoverContext = end.failure?.recoverContext ?? false;
+    const recoveryAttemptedBefore = this.contextRecoveryAttempted;
     if (!failed) this.contextRecoveryAttempted = false;
     if (recoverContext) {
       this.contextRecoveryAttempted = true;
@@ -1634,7 +1639,13 @@ export class FirstmateAgent {
     );
     this.running = false;
     this.lane.turnEnded();
-    this.seat.refusals.turnEnded(session, end);
+    const refusedStuck = this.seat.refusals.turnEnded(session, end);
+    showTurnEndFailure(this.seat.breaker, end, {
+      stuck: refusedStuck,
+      summary: this.turn.summaryFailure === true || (end.failure?.recoverContext ?? false),
+      recoveryAttempted: recoveryAttemptedBefore,
+      heldUntil,
+    });
     const tookIn = this.steers.redeliverUndeliveredSteers(session);
     if (recoverContext) this.seat.detach();
     this.quiet.clear();

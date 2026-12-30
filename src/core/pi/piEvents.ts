@@ -13,7 +13,7 @@ import { isMessageTooBig } from "@shared/plainProblem";
 import { BEDROCK_PROVIDER_ID } from "@shared/providers";
 import type { SessionEvent } from "../session/session";
 import { bedrockCode } from "./bedrock";
-import { customRefusalReason, customReplyRefusal } from "./customApiStream";
+import { customRefusalReason, customReplyRefusal, customWaitFacts } from "./customApiStream";
 import { reportedCountsOf } from "./usagePresence";
 
 const [COMPACTION_TOOL, RETRY_TOOL] = PROGRESS_TOOL_NAMES;
@@ -94,6 +94,7 @@ export function fmEventsFromPiEvent(event: unknown, taskId: string, provider?: s
             ? classifyBedrockCode(bedrockCode(typed.message as AssistantMessage))
             : { error }),
           ...customFactsOf(typed.message),
+          ...(/summari[sz]/i.test(error) ? { requestKind: "summary" as const } : {}),
           ...(spent ? { cutOff: spent } : {}),
           // Pi's overflow reading misses a request too big for the Codex
           // client's connection (`isMessageTooBig`), which is the same limit.
@@ -226,11 +227,22 @@ function closingText(message: unknown): string | undefined {
 }
 
 /** What a custom connection's failed turn carries beside its words. */
-function customFactsOf(message: unknown): { serverReason?: string; replyRefused?: ReplyRefused } {
+function customFactsOf(message: unknown): {
+  serverReason?: string;
+  replyRefused?: ReplyRefused;
+  retryAfterMs?: number;
+  status?: number;
+} {
   if (!message || typeof message !== "object") return {};
-  const serverReason = customRefusalReason(message as AssistantMessage);
-  const replyRefused = customReplyRefusal(message as AssistantMessage);
-  return { ...(serverReason ? { serverReason } : {}), ...(replyRefused ? { replyRefused } : {}) };
+  const typedMessage = message as AssistantMessage;
+  const serverReason = customRefusalReason(typedMessage);
+  const replyRefused = customReplyRefusal(typedMessage);
+  const wait = customWaitFacts(typedMessage);
+  return {
+    ...(serverReason ? { serverReason } : {}),
+    ...(replyRefused ? { replyRefused } : {}),
+    ...wait,
+  };
 }
 
 function errorFromMessage(message: unknown): string | undefined {

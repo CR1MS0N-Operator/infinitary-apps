@@ -64,7 +64,32 @@ export function startHomeSessionFactories({
         runBash: (input) => jobs.run(input),
         speedCapabilities: (accountId, id) =>
           accountId ? served.speeds(accountId, id) : undefined,
-        onServedSpeed: (accountId, id, speed) => served.noteServedSpeed(accountId, id, speed),
+        onServedSpeed: (accountId, id, speed) => {
+          served.noteServedSpeed(accountId, id, speed);
+          vault.breaker.noteAnswered(accountId, id);
+        },
+        // A failed summary gets one retry on another model of the same provider
+        // and account, never a held one; a second failure fails the summary.
+        summaryAlternates: (model) => {
+          for (const row of vault.availableModelsByAccount()) {
+            if (row.providerId !== model.provider) continue;
+            if (
+              vault.breaker.accountHeld(row.accountId) ||
+              vault.cutOff(row.accountId)?.class === "no_headroom"
+            ) {
+              continue;
+            }
+            const candidate = row.models.find(
+              (entry) =>
+                entry.provider === model.provider &&
+                entry.id !== model.id &&
+                !vault.breaker.routeHeld(row.accountId, entry.id) &&
+                !vault.modelHolds.held(row.accountId, entry.id),
+            );
+            if (candidate) return { provider: candidate.provider, id: candidate.id };
+          }
+          return undefined;
+        },
         onServedPaid: homeQuota.noteServedPaid,
         persistentOffered: (accountId, id) =>
           accountId ? served.persistent(accountId, id) : false,

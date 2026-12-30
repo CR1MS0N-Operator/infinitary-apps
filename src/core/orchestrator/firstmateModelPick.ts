@@ -166,6 +166,53 @@ export function otherModelFor(
   return deriveFrom(options, others);
 }
 
+/**
+ * Ordered fallback candidates for a held first-mate model (same slot ladder as
+ * the automatic pick), leaving out models `held` still holds and `current`.
+ */
+export function fallbackCandidates(
+  options: ModelPickOptions,
+  current: ModelRef,
+  held: (model: ModelRef) => boolean,
+): ModelRef[] {
+  const pool = firstmateCandidates(options).filter(
+    (model) => !held(model) && !(model.provider === current.provider && model.id === current.id),
+  );
+  const poolKeys = new Set(pool.map((model) => `${model.provider}/${model.id}`));
+  const catalog = options.quotaModels()?.models ?? [];
+  const ordered: ModelRef[] = [];
+  const seen = new Set<string>();
+  const add = (model: ModelRef) => {
+    const key = `${model.provider}/${model.id}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    ordered.push(model);
+  };
+  const reads = (model: ModelRef) => options.readsPictures?.(model) !== false;
+  for (const bucket of ["high", "medium", "premium", "low"] as const) {
+    const inSlot: ModelRef[] = [];
+    for (const model of catalog) {
+      const provider = servedProviderOf(model.provider);
+      if (!poolKeys.has(`${provider}/${model.id}`)) continue;
+      if (allowanceSpent(model)) continue;
+      if (slotsOf(options, { provider, id: model.id }).includes(bucket)) {
+        inSlot.push({ provider, id: model.id });
+      }
+    }
+    for (const entry of pool) {
+      if (
+        slotsOf(options, entry).includes(bucket) &&
+        !inSlot.some((model) => model.provider === entry.provider && model.id === entry.id)
+      ) {
+        inSlot.push(entry);
+      }
+    }
+    for (const model of inSlot.filter(reads)) add(model);
+  }
+  for (const model of pool) add(model);
+  return ordered;
+}
+
 /** Models that can answer the first mate: its provider's role, and an account the seat can stand on. */
 function firstmateCandidates(options: ModelPickOptions): ModelRef[] {
   const serves = new Map<string, boolean>();

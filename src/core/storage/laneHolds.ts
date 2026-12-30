@@ -56,7 +56,7 @@ export class LaneHolds {
    */
   releaseAfterProviderFailure(
     ids: number[],
-    options: { notBefore?: number; refusal?: string } = {},
+    options: { notBefore?: number; refusal?: string; dueAt?: number } = {},
   ): { failures: number; refusals: number } {
     this.changed();
     if (ids.length === 0) return { failures: 0, refusals: 0 };
@@ -88,7 +88,9 @@ export class LaneHolds {
         update.run(
           failures,
           now,
-          Math.max(now + inboxBackoffMs(failures), notBefore),
+          options.dueAt !== undefined
+            ? Math.max(options.dueAt, notBefore, now)
+            : Math.max(now + inboxBackoffMs(failures), notBefore),
           refusal,
           refusals,
           row.id,

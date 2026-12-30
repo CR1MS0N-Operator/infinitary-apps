@@ -356,6 +356,22 @@ const ROW_CHANGES: {
     to: { "claude-opus-5-5": { since: 1798000000000, resetsAt: 1798100000000 } },
     signIn: false,
   },
+  routeHolds: {
+    to: {
+      "claude-opus-5-5": {
+        since: 1798000000000,
+        until: 1798000060000,
+        reason: "rate_limit",
+        strikes: 3,
+        evidence: "status 429",
+      },
+    },
+    signIn: false,
+  },
+  accountHold: {
+    to: { since: 1798000000000, resetsAt: 1798100000000, reason: "quota" },
+    signIn: false,
+  },
   keepGoingOnCredits: { to: true, signIn: false },
   servedOnCredits: { to: true, signIn: false },
   useSavedResets: { to: true, signIn: false },
@@ -427,7 +443,10 @@ it("reads the same sign-in until the compared account's own sign-in changes", ()
         check([...picked, changes[next]!], next + 1);
   };
   check([], 0);
-  expect(combinations).toBe(1 + 44 + 946 + 13244);
+  const changesPerList = (Object.keys(ROW_CHANGES).length + 1) * 2 + 2;
+  const choose2 = (total: number) => (total * (total - 1)) / 2;
+  const choose3 = (total: number) => (total * (total - 1) * (total - 2)) / 6;
+  expect(combinations).toBe(1 + changesPerList + choose2(changesPerList) + choose3(changesPerList));
 });
 
 // Claude Code 2.1.346 loads each of these from any folder above the working copy (the AGENTS.md ones

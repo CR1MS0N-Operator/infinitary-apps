@@ -496,6 +496,12 @@ export type TaskRuntime = {
   lastTurnRefused?: { category?: string };
   /** The server's reason beside `lastTurnError`, consumed with it (`turn_failed`'s `serverReason`). */
   lastTurnServerReason?: string;
+  /** The provider's Retry-After beside a 429 failure (`turn_failed`'s `retryAfterMs`). */
+  lastTurnRetryAfterMs?: number;
+  /** The HTTP status beside a provider failure (`turn_failed`'s `status`). */
+  lastTurnStatus?: number;
+  /** `lastTurnError` is a summary request's failure, never a turn's. */
+  lastTurnSummary?: true;
   /** `lastTurnError` is the app's own refusal of a custom connection's reply, consumed with it (`turn_failed`'s `replyRefused`). */
   lastTurnReplyRefused?: ReplyRefused;
   /** `lastTurnError` is a Claude Code policy that left the client in neither permission bypass nor auto mode, as the backend typed it. */

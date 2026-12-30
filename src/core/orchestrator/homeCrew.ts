@@ -532,7 +532,18 @@ export function startHomeCrew({
     // on its account, and the Firstmate hears the cut-off and its end.
     serveability: {
       cutOff: (accountId) => vault.cutOff(accountId),
-      modelHeld: (accountId, model) => vault.modelHolds.held(accountId, model),
+      modelHeld: (accountId, model) => {
+        const spent = vault.modelHolds.held(accountId, model);
+        if (spent) return spent;
+        const accountHold = vault.breaker.accountHeld(accountId);
+        if (accountHold?.resetsAt !== undefined)
+          return { since: accountHold.since, resetsAt: accountHold.resetsAt };
+        const route = vault.breaker.routeHeld(accountId, model);
+        return route
+          ? { since: route.since, resetsAt: route.until, limit: route.reason }
+          : undefined;
+      },
+      recordFailure: (accountId, failure) => vault.breaker.recordRouteFailure(accountId, failure),
       providerName: (accountId) => {
         const providerId = vault.get(accountId)?.providerId;
         return (providerId && catalogEntry(providerId)?.name) || providerId || "the provider";

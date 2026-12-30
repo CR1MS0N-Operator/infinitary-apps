@@ -27,6 +27,7 @@ import type { FirstmatePaused } from "../storage/settingsStore";
 import { QUIT_SETTLE_MS } from "./crewRuntime";
 import type { BeginDecision } from "./decisionCapture";
 import type { FirstmateAgentOptions } from "./firstmateAgent";
+import { FirstmateBreaker, summaryAlternateFor } from "./firstmateBreaker";
 import {
   crewOnlyFirstmate,
   deriveModelForProvider,
@@ -186,6 +187,7 @@ export class FirstmateSeat {
     | undefined;
 
   readonly refusals: FirstmateRefusals;
+  readonly breaker: FirstmateBreaker;
 
   constructor(
     private readonly options: FirstmateAgentOptions,
@@ -197,9 +199,13 @@ export class FirstmateSeat {
     );
     this.localSeat = options.localOrchestrator;
     this.refusals = new FirstmateRefusals(options, this);
+    this.breaker = new FirstmateBreaker(options, this);
     this.summaryPoint = new SeatSummaryPoint(options.settings);
     this.seats = options.seats ?? {
-      pi: createPiSessionFactory({ agentDir: options.paths.piAgentDir }),
+      pi: createPiSessionFactory({
+        agentDir: options.paths.piAgentDir,
+        summaryAlternates: (model) => summaryAlternateFor(options, model),
+      }),
     };
   }
 
@@ -1532,7 +1538,10 @@ export class FirstmateSeat {
    * was, so the way back can ask; a move back forgets it. The attachment
    * that carries it out tells its first turn (`announceMove`).
    */
-  async moveFlagship(target: string): Promise<void> {
+  async moveFlagship(
+    target: string,
+    automatic?: { reason: "rate_limit" | "deprecated"; recordLine: string },
+  ): Promise<void> {
     // Provider ids hold no slash; model ids may (`deepseek/deepseek-v4-pro`).
     const slash = target.indexOf("/");
     const providerId = slash < 0 ? target : target.slice(0, slash);
@@ -1572,9 +1581,13 @@ export class FirstmateSeat {
         class: pause.class,
       });
     }
-    flagship?.record("moved", accountId ?? null, [
-      `from ${fromProvider ?? "no provider"}${pause ? `: ${pause.class}` : ""}`,
-      "the captain chose it on the card",
+    flagship?.record(automatic ? "fallback" : "moved", accountId ?? null, [
+      ...(automatic
+        ? [automatic.recordLine]
+        : [
+            `from ${fromProvider ?? "no provider"}${pause ? `: ${pause.class}` : ""}`,
+            "the captain chose it on the card",
+          ]),
     ]);
     if (this.boundSeat) {
       this.pendingMove = {
@@ -1583,8 +1596,12 @@ export class FirstmateSeat {
           model: this.boundSeat.model,
         },
         fromIdentity: this.boundSeat.identity,
-        by: "captain",
-        ...(pause ? { reason: pause.class } : {}),
+        by: automatic ? "app" : "captain",
+        ...(automatic
+          ? { reason: automatic.reason === "deprecated" ? "unavailable" : "no_headroom" }
+          : pause
+            ? { reason: pause.class }
+            : {}),
       };
     }
     this.captainChoseWaitingMove();
@@ -1742,11 +1759,14 @@ export class FirstmateSeat {
   raiseTurnFailureCard(message: string): void {
     // The agent-down set (ruling D6): a host card under a stable id, so
     // repeated failures (a provider outage across several turns) revise
-    // one card in place instead of stacking copies.
+    // one card in place instead of stacking copies; the stack deduplicates
+    // and throttles. A runaway stop escalates at once.
     const body = this.runawayRefused
       ? `${message}\n\nFirstmate will not try again until you press Retry.`
       : message;
-    this.options.supervisor.cards.hostCards.addFirstmateFailureCard(body);
+    this.options.supervisor.cards.hostCards.addFirstmateFailureCard(body, {
+      runStop: this.runawayRefused,
+    });
   }
 
   /**

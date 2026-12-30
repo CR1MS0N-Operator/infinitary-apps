@@ -492,6 +492,9 @@ export class CrewTurns {
     task.lastTurnStartShortage = undefined;
     task.lastTurnRefused = undefined;
     task.lastTurnServerReason = undefined;
+    task.lastTurnRetryAfterMs = undefined;
+    task.lastTurnStatus = undefined;
+    task.lastTurnSummary = undefined;
     task.lastTurnReplyRefused = undefined;
     task.retryFoldSteered = undefined;
     task.heardRows = undefined;
@@ -925,10 +928,13 @@ export class CrewTurns {
     const modelRefused = providerError !== undefined ? task.lastTurnRefused : undefined;
     const bypassWithheld = providerError !== undefined ? task.lastTurnBypassWithheld : undefined;
     const serverReason = providerError !== undefined ? task.lastTurnServerReason : undefined;
+    const retryAfterMs = providerError !== undefined ? task.lastTurnRetryAfterMs : undefined;
+    const status = providerError !== undefined ? task.lastTurnStatus : undefined;
+    const summaryFailure = providerError !== undefined && task.lastTurnSummary === true;
     const startShortage = providerError !== undefined ? task.lastTurnStartShortage : undefined;
     const replyRefused = providerError !== undefined ? task.lastTurnReplyRefused : undefined;
     const refusal =
-      providerError === undefined || disconnecting || startShortage
+      providerError === undefined || disconnecting || startShortage || summaryFailure
         ? undefined
         : turnRefusalWords(providerError, {
             refused: modelRefused,
@@ -936,6 +942,36 @@ export class CrewTurns {
             serverReason,
             replyRefused,
           });
+    // The shared breaker counts a turn's 429 or 410 on the model its account
+    // last served, never a summary request's failure or a computer's own sign-in.
+    let heldUntil: number | undefined;
+    if (
+      providerError &&
+      !summaryFailure &&
+      task.accountId &&
+      this.core.facts.machineOf(task.id) === LOCAL_MACHINE_ID
+    ) {
+      const model = task.session?.modelRef()?.id;
+      const reason =
+        status === 410 ||
+        (/mode\s*deprecated|deprecated/i.test(providerError) && status === undefined)
+          ? "deprecated"
+          : status === 429 ||
+              /\b429\b|rate.?limit|limiting requests|too many requests/i.test(providerError)
+            ? "rate_limit"
+            : undefined;
+      if (model && reason) {
+        const serveability = this.core.facts.serveability();
+        const opened = serveability?.recordFailure?.(task.accountId, {
+          model,
+          reason,
+          evidence: providerError.slice(0, 200),
+          ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
+          ...(status !== undefined ? { status } : {}),
+        });
+        heldUntil = opened?.until ?? serveability?.modelHeld?.(task.accountId, model)?.resetsAt;
+      }
+    }
     task.lastTurnError = undefined;
     task.lastTurnCutOff = undefined;
     task.lastTurnContextOverflow = undefined;
@@ -944,6 +980,9 @@ export class CrewTurns {
     task.lastTurnStartShortage = undefined;
     task.lastTurnRefused = undefined;
     task.lastTurnServerReason = undefined;
+    task.lastTurnRetryAfterMs = undefined;
+    task.lastTurnStatus = undefined;
+    task.lastTurnSummary = undefined;
     task.lastTurnReplyRefused = undefined;
     task.lastTurnBypassWithheld = undefined;
     const recoverContext = overflowed && !windowTooSmall && !task.contextRecovered;
@@ -1119,11 +1158,13 @@ export class CrewTurns {
           inFlight,
           cutOff?.class === "no_headroom" && cutOff.resetsAt !== undefined
             ? { notBefore: cutOff.resetsAt }
-            : cutOff
-              ? {}
-              : refusal !== undefined
-                ? { refusal }
-                : {},
+            : heldUntil !== undefined
+              ? { dueAt: heldUntil }
+              : cutOff
+                ? {}
+                : refusal !== undefined
+                  ? { refusal }
+                  : {},
         );
       } else if (tooLong) {
         this.core.watch.releaseTooLong(inFlight, tooLong);

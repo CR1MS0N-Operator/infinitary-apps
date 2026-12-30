@@ -57,7 +57,7 @@ import { PiRollingSession, recordContract } from "./rollingSession";
 import { servedPaidRuntime } from "./servedPaid";
 import { ServedPrefix } from "./servedPrefix";
 import { endSpentRetries } from "./spentRetry";
-import { guardSummaries } from "./summaryLimit";
+import { guardSummaries, type SummaryAlternates } from "./summaryLimit";
 import { piToolsOf } from "./toolSpec";
 import type { ModelRuntime } from "./types";
 import { answerUnansweredCalls } from "./unansweredCalls";
@@ -132,6 +132,8 @@ export type PiSessionDeps = {
   }) => Promise<BashOutcome>;
   /** A summary request's provider timeout; `SUMMARY_TIMEOUT_MS` unless a test shortens it. */
   summaryTimeoutMs?: number;
+  /** The next healthy model of the same provider and account a failed summary is tried on once. */
+  summaryAlternates?: SummaryAlternates;
 };
 
 /** Pi's coding set: the full toolset a crewmate gets - its worktree is the isolation. */
@@ -309,7 +311,9 @@ async function openRolling(
   const summaryBudget: { maxTokens: number | undefined } = { maxTokens: undefined };
   const observed = observeRequests(binding.runtime, () => summaryBudget.maxTokens);
   // A local model keeps its own bounded summaries and terminal failures.
-  const summaries = local ? undefined : guardSummaries(observed.runtime, deps.summaryTimeoutMs);
+  const summaries = local
+    ? undefined
+    : guardSummaries(observed.runtime, deps.summaryTimeoutMs, deps.summaryAlternates);
   const { session } = await createAgentSession({
     cwd: spec.cwd,
     agentDir: deps.agentDir,
@@ -479,7 +483,7 @@ async function openCoding(
   const builtins = spec.fenced ? [] : PI_CODING_BUILTINS.filter((name) => !customNames.has(name));
   const summaryBudget: { maxTokens: number | undefined } = { maxTokens: undefined };
   const observed = observeRequests(runtime, () => summaryBudget.maxTokens);
-  const summaries = guardSummaries(observed.runtime, deps.summaryTimeoutMs);
+  const summaries = guardSummaries(observed.runtime, deps.summaryTimeoutMs, deps.summaryAlternates);
   const { session } = await createAgentSession({
     cwd: spec.cwd,
     agentDir: deps.agentDir,

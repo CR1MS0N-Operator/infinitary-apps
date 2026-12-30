@@ -7,7 +7,7 @@ import {
 } from "@shared/authFailure";
 import type { AccountBudget } from "@shared/budget";
 import type { CredentialStamp } from "../accounts/credentialHealth";
-import type { ModelHold } from "./modelHolds";
+import type { AccountHold, ModelHold, RouteHold } from "./modelHolds";
 
 /**
  * One account's row in the vault's `registry.json` (`AccountVault`, its one
@@ -37,6 +37,10 @@ export type AccountRecord = {
   cutOff?: AccountCutOff;
   /** One model's spent allowances (`./modelHolds`); absent is none, as on an older row. */
   modelHolds?: Record<string, ModelHold>;
+  /** The shared breaker's per-model rate-limit and deprecation holds (`./modelHolds`). */
+  routeHolds?: Record<string, RouteHold>;
+  /** The whole account's hold from the shared breaker's roll-up (`./modelHolds`). */
+  accountHold?: AccountHold;
   /**
    * Keep going on credits (docs/quota.md): once the allowance is spent, the
    * account keeps serving on its provider's credits. Absent is off, as on a

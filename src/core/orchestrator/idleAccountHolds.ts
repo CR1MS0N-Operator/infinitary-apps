@@ -34,6 +34,18 @@ export type AccountServeability = {
     accountId: string,
     model: string,
   ): { since: number; resetsAt: number; limit?: string } | undefined;
+  /** Record a 429 or 410 failure on the shared breaker (`ModelHoldBook.recordFailure`). */
+  recordFailure?(
+    accountId: string,
+    failure: {
+      model: string;
+      reason: "rate_limit" | "deprecated" | "quota" | "server";
+      evidence: string;
+      retryAfterMs?: number;
+      resetsAt?: number;
+      status?: number;
+    },
+  ): { opened: "model" | "account" | null; until?: number } | undefined;
   /** The account's provider as the captain names it. */
   providerName(accountId: string): string;
   /**

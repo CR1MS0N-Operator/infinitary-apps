@@ -64,6 +64,7 @@ import type { AppPaths } from "../paths";
 import type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
 import { AccountVaultCustom } from "./accountVaultCustom";
 import type { AccountVaultOptions } from "./accountVaultOptions";
+import { BreakerVault, type CustomLimitRefusedListener } from "./breakerVault";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { OPENAI_VOICE_MISSES, type OpenAiVoiceMiss } from "./customApiAccounts";
 import { type CustomApiSecrets, startCustomApiKeys } from "./customApiKeys";
@@ -161,6 +162,7 @@ export class AccountVault {
     changed: (id) => this.cutOffChanged(id),
     now: () => this.now(),
   });
+  readonly breaker = new BreakerVault(this);
   /** Who hears a cut-off recorded or cleared (`onCutOffChange`). */
   private readonly cutOffListeners = new Set<(accountId: string) => void>();
   private readonly loginListeners = new Set<(accountId: string) => void>();
@@ -809,9 +811,9 @@ export class AccountVault {
     return this.cutOff(accountId)?.class === "no_headroom";
   }
 
-  /** The models of the account a spent allowance holds now (`AccountPool.heldModels`). */
+  /** The models of the account a spent allowance or route hold holds now (`AccountPool.heldModels`). */
   heldModels(accountId: string): string[] {
-    return this.modelHolds.standing(accountId).map((hold) => hold.model);
+    return this.modelHolds.heldModels(accountId);
   }
 
   cutOff(accountId: string): AccountCutOff | undefined {
@@ -1377,7 +1379,7 @@ export class AccountVault {
   }
 
   /** A turn on a custom connection was refused with a 429 (`CustomApiAccountOwner.onLimitRefused`). */
-  onCustomLimitRefused(listener: (accountId: string) => void): () => void {
+  onCustomLimitRefused(listener: CustomLimitRefusedListener): () => void {
     return this.pi.custom.onLimitRefused(listener);
   }
 
