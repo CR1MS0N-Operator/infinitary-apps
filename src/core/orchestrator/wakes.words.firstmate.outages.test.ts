@@ -5,6 +5,7 @@
  * failing, answering again, and a provider cutting the crew off and coming
  * back.
  */
+import { describe, expect, it } from "vitest";
 import {
   WAKE_AT as AT,
   type FirstmateOutageWakeKind,
@@ -13,6 +14,9 @@ import {
   WAKE_TASK as TASK,
   type WordsCases,
 } from "../../../tests/helpers/wakeWords";
+import { DEPRECATED_HOLD_UNTIL } from "../pi/modelHolds";
+import { providerCutOffWake } from "./outageWakes";
+import { renderWake } from "./wakes";
 
 const CASES: WordsCases<FirstmateOutageWakeKind> = {
   "claude-disconnected": [
@@ -351,6 +355,39 @@ const CASES: WordsCases<FirstmateOutageWakeKind> = {
         "[fm-op] Claude needs usage credits for claude-fable-5-2, and they are used up, so the crewmates on that model are paused while its other models serve: task 479823ee \"Restructure the wakes file\". Their guidance is kept, and nothing is sent to claude-fable-5-2 until a reading shows usage credits again or it resets at Thu, Nov 5, 12:32 PM PST; you will hear when it answers again. Nothing moves a crewmate to another model on its own; that is yours to weigh, task by task, and the goal is that its work goes on. When the wait is long for that work and a model is named for it, infinitary-task-axi update its key unstick move carries it on in place, at its level, with its branch, working copy and record. When the reset is near, waiting can cost less than a change of model, which may start its conversation over. The captain's own choices come first: a standing direction to wait, or their Wait on the card for this allowance, already answers for the task, so it waits and you do not ask them again. Ask them first when a direction says to ask, or when the wait is long and they named the task's model. A task with no model named here waits for the reset.",
     },
     {
+      name: "one model rate-limited by the shared breaker",
+      wake: {
+        facts: {
+          kind: "provider-cut-off",
+          provider: "Claude",
+          class: "no_headroom",
+          since: AT,
+          resetsAt: AT + 300_000,
+          model: "claude-opus-5-5",
+          reason: "rate_limit",
+          tasks: [TASK],
+        },
+      },
+      words:
+        "[fm-op] Claude rate-limited claude-opus-5-5, so the crewmates on that model are paused while its other models serve: task 479823ee \"Restructure the wakes file\". Their guidance is kept, and nothing is sent to claude-opus-5-5 until its rate limit clears or it resets at Thu, Nov 5, 10:37 AM PST; you will hear when it answers again. Nothing moves a crewmate to another model on its own; that is yours to weigh, task by task, and the goal is that its work goes on. When the wait is long for that work and a model is named for it, infinitary-task-axi update its key unstick move carries it on in place, at its level, with its branch, working copy and record. When the reset is near, waiting can cost less than a change of model, which may start its conversation over. The captain's own choices come first: a standing direction to wait, or their Wait on the card for this allowance, already answers for the task, so it waits and you do not ask them again. Ask them first when a direction says to ask, or when the wait is long and they named the task's model. A task with no model named here waits for the reset.",
+    },
+    {
+      name: "one model quarantined as deprecated",
+      wake: {
+        facts: {
+          kind: "provider-cut-off",
+          provider: "Claude",
+          class: "no_headroom",
+          since: AT,
+          model: "muse-ember-1.1-free",
+          reason: "deprecated",
+          tasks: [TASK],
+        },
+      },
+      words:
+        "[fm-op] Claude no longer serves muse-ember-1.1-free, so the crewmates on that model are paused while its other models serve: task 479823ee \"Restructure the wakes file\". Their guidance is kept, and nothing is sent to muse-ember-1.1-free until a catalog refresh drops muse-ember-1.1-free from the provider's list; you will hear when it answers again. Nothing moves a crewmate to another model on its own; that is yours to weigh, task by task, and the goal is that its work goes on. When the wait is long for that work and a model is named for it, infinitary-task-axi update its key unstick move carries it on in place, at its level, with its branch, working copy and record. When the reset is near, waiting can cost less than a change of model, which may start its conversation over. The captain's own choices come first: a standing direction to wait, or their Wait on the card for this allowance, already answers for the task, so it waits and you do not ask them again. Ask them first when a direction says to ask, or when the wait is long and they named the task's model. A task with no model named here waits for the reset.",
+    },
+    {
       // #982: an Antigravity model group's own weekly limit, spent.
       name: "one model group's own limit used up",
       wake: {
@@ -430,3 +467,31 @@ const CASES: WordsCases<FirstmateOutageWakeKind> = {
 };
 
 pinWakeWords("the first mate's outage wakes, byte for byte", CASES, "America/Los_Angeles");
+
+describe("breaker route hold wakes", () => {
+  it("keeps a deprecated quarantine off the usage-reset clock", () => {
+    // Intent: upstream issue #3699, a route hold's wake says why in words and never prints the quarantine's far reset.
+    const wake = providerCutOffWake(
+      {
+        id: "acct_a",
+        provider: "Claude",
+        model: "muse-ember-1.1-free",
+        reason: "deprecated",
+      },
+      { class: "no_headroom", since: AT, resetsAt: DEPRECATED_HOLD_UNTIL },
+      [TASK],
+    );
+    expect(wake.facts).toMatchObject({
+      kind: "provider-cut-off",
+      model: "muse-ember-1.1-free",
+      reason: "deprecated",
+    });
+    expect((wake.facts as { resetsAt?: number }).resetsAt).toBeUndefined();
+    const words = renderWake(wake, { timeZone: "America/Los_Angeles" });
+    expect(words).toContain("Claude no longer serves muse-ember-1.1-free");
+    expect(words).toContain(
+      "until a catalog refresh drops muse-ember-1.1-free from the provider's list",
+    );
+    expect(words).not.toContain("2096");
+  });
+});

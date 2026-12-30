@@ -540,7 +540,7 @@ export function startHomeCrew({
           return { since: accountHold.since, resetsAt: accountHold.resetsAt };
         const route = vault.breaker.routeHeld(accountId, model);
         return route
-          ? { since: route.since, resetsAt: route.until, limit: route.reason }
+          ? { since: route.since, resetsAt: route.until, reason: route.reason }
           : undefined;
       },
       recordFailure: (accountId, failure) => vault.breaker.recordRouteFailure(accountId, failure),

@@ -149,6 +149,24 @@ describe("shared breaker", () => {
     expect(book.recordFailure("acct_a", rateLimit("model-a"), HALF).opened).toBeNull();
   });
 
+  it("ends route and account holds only on a full clear, never with a named usage hold", () => {
+    // Intent: upstream issue #3699, a usage hold's cleanup clears only usage holds; a standing route or account hold lasts its wait.
+    const { book } = setup({ acct_a: {} });
+    for (let i = 0; i < 3; i += 1) book.recordFailure("acct_a", rateLimit("model-a"), HALF);
+    book.hold("acct_a", "model-a", { resetsAt: START + 600_000 });
+    book.holdAccount("acct_a", { reason: "quota", resetsAt: START + 20 * 60_000 });
+    book.end("acct_a", ["model-a"]);
+    expect(book.held("acct_a", "model-a")).toBeUndefined();
+    expect(book.routeHeld("acct_a", "model-a")).toMatchObject({
+      reason: "rate_limit",
+      until: START + 60_000,
+    });
+    expect(book.accountHeld("acct_a")).toMatchObject({ reason: "quota" });
+    book.end("acct_a");
+    expect(book.routeHeld("acct_a", "model-a")).toBeUndefined();
+    expect(book.accountHeld("acct_a")).toBeUndefined();
+  });
+
   it("quarantines a model at once on 410 ModelDeprecated without deleting anything", () => {
     // Intent: upstream issue #3699, a 410 ModelDeprecated holds the model immediately.
     const { book } = setup({ acct_a: {} });
@@ -265,6 +283,15 @@ describe("shared breaker", () => {
     expect(breakerFailureReason("429 Too Many Requests", 429)).toBe("rate_limit");
     expect(breakerFailureReason("rate limit exceeded")).toBe("rate_limit");
     expect(breakerFailureReason("model is deprecated")).toBe("deprecated");
+    expect(breakerFailureReason("ModelDeprecated")).toBe("deprecated");
+    expect(breakerFailureReason("410 ModelDeprecated")).toBe("deprecated");
+    expect(
+      breakerFailureReason("the model parameter is deprecated, use model_id instead"),
+    ).toBeUndefined();
+    expect(
+      breakerFailureReason("the model parameter is deprecated, use model_id instead", 400),
+    ).toBeUndefined();
+    expect(breakerFailureReason("deprecated model parameter")).toBeUndefined();
     expect(breakerFailureReason("model not found", 404)).toBeUndefined();
     expect(breakerFailureReason("a plain server error", 500)).toBeUndefined();
     // A deprecated word alone without 410 or a model-deprecation shape stays noise.

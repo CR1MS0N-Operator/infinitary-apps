@@ -1,4 +1,5 @@
 import type { CutOffClass } from "@shared/authFailure";
+import type { RouteHoldReason } from "../pi/modelHolds";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { IdleLadderHost } from "./idleLadder";
 import {
@@ -27,13 +28,14 @@ export type AccountServeability = {
   cutOff(accountId: string): { class: CutOffClass; since: number; resetsAt?: number } | undefined;
   /**
    * A hold on one model of the account, for usage credits the plan does not
-   * cover, or for its model group's own spent limit (`limit`)
-   * (`AccountVault.modelHolds`, or a computer's row of its own account); absent, none.
+   * cover, for its model group's own spent limit (`limit`), or for the shared
+   * breaker's route hold (`reason`) (`AccountVault.modelHolds` or the shared
+   * breaker, or a computer's row of its own account); absent, none.
    */
   modelHeld?(
     accountId: string,
     model: string,
-  ): { since: number; resetsAt: number; limit?: string } | undefined;
+  ): { since: number; resetsAt: number; limit?: string; reason?: RouteHoldReason } | undefined;
   /** The half-open probe fence at a turn attempt (`ModelHoldBook.probeGate`). */
   probeGate?(accountId: string, model: string): { ok: true } | { ok: false; until: number };
   /** Record a 429 or 410 failure on the shared breaker (`ModelHoldBook.recordFailure`). */
@@ -128,6 +130,7 @@ export class AccountHolds {
           resetsAt?: number;
           model?: string;
           limit?: string;
+          reason?: RouteHoldReason;
         };
       }
     | undefined {
@@ -146,6 +149,7 @@ export class AccountHolds {
             resetsAt: held.resetsAt,
             model,
             ...(held.limit !== undefined ? { limit: held.limit } : {}),
+            ...(held.reason !== undefined ? { reason: held.reason } : {}),
           },
         }
       : undefined;
@@ -277,6 +281,7 @@ export class AccountHolds {
           provider: serveability.providerName(accountId),
           model,
           ...(held.limit !== undefined ? { limit: held.limit } : {}),
+          ...(held.reason !== undefined ? { reason: held.reason } : {}),
         },
         { class: "no_headroom", since: held.since, resetsAt: held.resetsAt },
         onModel,
@@ -286,9 +291,13 @@ export class AccountHolds {
         onModel,
         wake,
         // i18n-exempt: the decision ledger's reason, read by no person
-        held.limit !== undefined
-          ? `its model ${model} is in the ${held.limit} group, whose own limit is used up, so its lane holds with its guidance kept; the first mate heard it once for the model.`
-          : `its model ${model} needs usage credits that are used up, so its lane holds with its guidance kept; the first mate heard it once for the model.`,
+        held.reason === "deprecated"
+          ? `its model ${model} is deprecated, so its lane holds with its guidance kept; the first mate heard it once for the model.`
+          : held.reason === "rate_limit"
+            ? `its model ${model} is rate limited, so its lane holds with its guidance kept; the first mate heard it once for the model.`
+            : held.limit !== undefined
+              ? `its model ${model} is in the ${held.limit} group, whose own limit is used up, so its lane holds with its guidance kept; the first mate heard it once for the model.`
+              : `its model ${model} needs usage credits that are used up, so its lane holds with its guidance kept; the first mate heard it once for the model.`,
         "provider-cut-off",
       );
     }

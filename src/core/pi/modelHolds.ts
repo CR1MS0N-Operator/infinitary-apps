@@ -50,8 +50,9 @@ export function breakerFailureReason(
   if (status === 410) return "deprecated";
   if (status === 429) return "rate_limit";
   if (
-    status === undefined &&
-    /mode\s*deprecated|\bmodel\b[^.]{0,60}\bdeprecat|deprecat\w*[^.]{0,60}\bmodel\b/i.test(error)
+    /\bmodel[\s_-]*(?:is\s+|has\s+been\s+)?deprecat\w*|\bdeprecat\w*[\s_-]+model\b(?!\s+(?:parameter|param|field|argument|option)\b)/i.test(
+      error,
+    )
   )
     return "deprecated";
   if (/\b429\b|rate.?limit|limiting requests|too many requests/i.test(error)) return "rate_limit";
@@ -383,25 +384,20 @@ export class ModelHoldBook {
     return rose.ended.length > 0;
   }
 
-  /** End the named holds on the account, or every one. */
+  /** End the named usage holds on the account, or every hold when no model is named. */
   end(accountId: string, models?: readonly string[]): void {
     const row = this.rows.row(accountId);
     if (!row) return;
     let changed = endHolds(row, models);
-    const route = row.routeHolds;
-    if (route) {
-      const kept = Object.entries(route).filter(
-        ([model]) => models !== undefined && !models.includes(model),
-      );
-      if (kept.length !== Object.keys(route).length) {
-        if (kept.length > 0) row.routeHolds = Object.fromEntries(kept);
-        else delete row.routeHolds;
+    if (models === undefined) {
+      if (row.routeHolds) {
+        delete row.routeHolds;
         changed = true;
       }
-    }
-    if (models === undefined && row.accountHold) {
-      delete row.accountHold;
-      changed = true;
+      if (row.accountHold) {
+        delete row.accountHold;
+        changed = true;
+      }
     }
     if (!changed) return;
     this.rows.save();

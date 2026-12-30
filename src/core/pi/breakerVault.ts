@@ -1,4 +1,4 @@
-import type { ModelHoldBook, RouteFailure } from "./modelHolds";
+import type { ModelHoldBook, RouteFailure, RouteHoldReason } from "./modelHolds";
 
 /** Who hears a custom connection's 429 refusal and what the breaker needs of it. */
 export type CustomLimitRefusedListener = (
@@ -29,7 +29,7 @@ export class BreakerVault {
   routeHeld(
     accountId: string,
     model: string,
-  ): { since: number; until: number; reason: string } | undefined {
+  ): { since: number; until: number; reason: RouteHoldReason } | undefined {
     return this.host.modelHolds.routeHeld(accountId, model);
   }
 

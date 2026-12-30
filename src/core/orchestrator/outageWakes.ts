@@ -12,6 +12,7 @@ import type { ReplyRefused } from "@shared/customReplyRules";
 import { formatDurationShort } from "@shared/durationWords";
 import type { Slot } from "@shared/modelSlots";
 import { seatTool } from "../axi/appToolWords";
+import type { RouteHoldReason } from "../pi/modelHolds";
 import { formatServedLocalTime } from "../prompts/timeZone";
 import type { KindWords, TypedWake, WakeFacts, WakeTask } from "./wakes";
 
@@ -148,6 +149,8 @@ export type OutageFacts =
        * names it, when that and not usage credits is what is spent.
        */
       limit?: string;
+      /** Why the shared breaker holds `model`, when that is what holds it. */
+      reason?: RouteHoldReason;
       /**
        * The open tasks on the account, or on the held model, that wait; for
        * a spent allowance each with the move it can make.
@@ -427,7 +430,13 @@ export function heldModelOf(key: string): { accountId: string; model: string } |
 }
 
 export function providerCutOffWake(
-  account: { id: string; provider: string; model?: string; limit?: string },
+  account: {
+    id: string;
+    provider: string;
+    model?: string;
+    limit?: string;
+    reason?: RouteHoldReason;
+  },
   cutOff: { class: CutOffClass; since: number; resetsAt?: number },
   tasks: readonly WakeTask[],
   options: {
@@ -446,7 +455,9 @@ export function providerCutOffWake(
       provider: account.provider,
       class: cutOff.class,
       since: cutOff.since,
-      ...(cutOff.class === "no_headroom" && cutOff.resetsAt !== undefined
+      ...(cutOff.class === "no_headroom" &&
+      cutOff.resetsAt !== undefined &&
+      account.reason !== "deprecated"
         ? {
             resetsAt: cutOff.resetsAt,
             ...(now !== undefined ? { waitMs: Math.max(0, cutOff.resetsAt - now) } : {}),
@@ -454,6 +465,7 @@ export function providerCutOffWake(
         : {}),
       ...(account.model ? { model: account.model } : {}),
       ...(account.model && account.limit !== undefined ? { limit: account.limit } : {}),
+      ...(account.model && account.reason !== undefined ? { reason: account.reason } : {}),
       tasks: tasks
         .filter((task) => !moves(task))
         .map((task) => ({ id: task.id, title: task.title, ...spentMoves?.get(task.id) })),
@@ -539,8 +551,20 @@ function pausedWays(cutOff: CutOffClass): string {
 type CutOffFacts = Extract<WakeFacts, { kind: "provider-cut-off" }>;
 
 export function cutOffOpening(
-  facts: Pick<CutOffFacts, "class" | "provider" | "model" | "limit">,
+  facts: Pick<CutOffFacts, "class" | "provider" | "model" | "limit" | "reason">,
 ): string {
+  if (facts.model && facts.reason === "rate_limit")
+    // i18n-exempt: served to the first mate, never shown to a person
+    return `${facts.provider} rate-limited ${facts.model}, so the crewmates on that model are paused while its other models serve`;
+  if (facts.model && facts.reason === "deprecated")
+    // i18n-exempt: served to the first mate, never shown to a person
+    return `${facts.provider} no longer serves ${facts.model}, so the crewmates on that model are paused while its other models serve`;
+  if (facts.model && facts.reason === "quota")
+    // i18n-exempt: served to the first mate, never shown to a person
+    return `${facts.provider} has used up the quota for ${facts.model}, so the crewmates on that model are paused while its other models serve`;
+  if (facts.model && facts.reason === "server")
+    // i18n-exempt: served to the first mate, never shown to a person
+    return `${facts.provider} had a server error on ${facts.model}, so the crewmates on that model are paused while its other models serve`;
   if (facts.model && facts.limit !== undefined)
     // i18n-exempt: served to the first mate, never shown to a person
     return `${facts.provider}'s own limit for its ${facts.limit} group, which ${facts.model} is in, is used up, so the crewmates on that group's models are paused while its other models serve`;
@@ -594,6 +618,18 @@ function cutOffWayBack(facts: CutOffFacts, timeZone?: string): string {
     case "signed_out":
       return "until the captain signs in again";
     case "no_headroom":
+      if (facts.reason === "deprecated")
+        // i18n-exempt: served to the first mate, never shown to a person
+        return `until a catalog refresh drops ${facts.model} from the provider's list`;
+      if (facts.reason === "rate_limit")
+        // i18n-exempt: served to the first mate, never shown to a person
+        return `until its rate limit clears or it resets${resetText(facts, timeZone)}`;
+      if (facts.reason === "quota")
+        // i18n-exempt: served to the first mate, never shown to a person
+        return `until its quota resets${resetText(facts, timeZone)}`;
+      if (facts.reason === "server")
+        // i18n-exempt: served to the first mate, never shown to a person
+        return "until it answers again";
       if (facts.model)
         // i18n-exempt: served to the first mate, never shown to a person
         return `until a reading shows ${facts.limit !== undefined ? "room in that limit" : "usage credits"} again or it resets${resetText(facts, timeZone)}`;

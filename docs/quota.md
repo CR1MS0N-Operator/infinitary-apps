@@ -375,10 +375,11 @@ The fact lives on the account's registry row (`cutOff`, additive: a row an older
   30 and 60 minutes by hold count with jitter and capping a provider's `Retry-After` at an hour.
   Two models of one account opening for 429 within the same 10 minutes holds the whole account,
   and a typed quota cut-off holds the whole account as well.
-  A held model is left out of routing and the active `model-slots` choices without deleting the setting,
-  counts as no room for work choosing an account (`AccountPool.heldModels`),
-  and holds its crew lanes (`docs/inbox.md`,
-  "A lane on a withheld account").
+  A held model holds its crew lanes (`docs/inbox.md`,
+  "A lane on a withheld account"),
+  holds the first mate's seat when that model is the seat's model (`Flagship.pause`),
+  and is left out of helper conversations' account choosing (`AccountPool.heldModels`).
+  Routing and the crew spawn and move pools do not read route holds.
   At a hold's end a single half-open probe attempt goes first (`ModelHoldBook.probeGate`);
   an answer clears the hold early, and a repeated 429 or 410 reopens it.
 - **Clearing, only when a fact changes** (owner Q1 a: never an automatic attempt).
