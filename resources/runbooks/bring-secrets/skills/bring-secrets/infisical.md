@@ -18,7 +18,7 @@ Say in your report what happened at each step.
 3. Infisical has no names-only list command: `infisical secrets-manager secrets get` and `infisical secrets-manager secrets export` both print values in every format.
    Never run them in your own shell, and never run `infisical user get token` or `infisical login --plain`.
    Ask the captain for the secret names, project ID, environment slug (such as `prod`) and folder path (usually `/`), or read them in the captain's Infisical page.
-   `infisical profile list` and `infisical profile current` are the only Infisical commands to run in your shell.
+   `infisical --version`, `infisical profile list` and `infisical profile current` are the only Infisical commands to run in your shell.
    `profile current` shows a linked project, environment and path when the folder is linked; pass the flags explicitly anyway, because a bring does not run in your folder.
 4. For the kept machine identity route, check whether Secrets already keeps its credentials: `infinitary-secrets-axi list`.
    If they are missing, ask the captain once to keep both: `infinitary-secrets-axi ask --secrets '[{"name":"Infisical universal auth client ID"},{"name":"Infisical universal auth client secret"}]' --reason 'Sign in to your Infisical project with its machine identity' --id infisical-identity`.
@@ -55,7 +55,7 @@ Replace `proj_abc123`, `prod`, `/`, the secret names and the place with the capt
 The CLI reads `INFISICAL_UNIVERSAL_AUTH_CLIENT_ID` and `INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET` only to log in and print a token; `secrets get` and `secrets export` authenticate with `INFISICAL_TOKEN` or a saved profile.
 So each bring runs a short `/bin/sh` program: it logs in to print the token into `INFISICAL_TOKEN`, removes the two client variables, then runs the read.
 The token never reaches standard output, the arguments or your shell; only the secret's value does.
-These commands need `/bin/sh`, so use this route on macOS and Linux; on Windows, use the logged-in route.
+A bring binds a command by its exact file name, so neither route works on Windows yet (neither `infisical` nor `/bin/sh` resolves there). On Windows, stop and report that Infisical bringing is unavailable.
 
 Replace `https://app.infisical.com` with the instance's base address, such as `https://eu.infisical.com` or the self-hosted address; the CLI adds `/api` itself.
 Replace the two references in `uses` with the kept references of the client ID and client secret, and replace `proj_abc123`, `prod`, `/`, the secret names and the place with the captain's values.
