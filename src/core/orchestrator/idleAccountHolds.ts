@@ -34,6 +34,8 @@ export type AccountServeability = {
     accountId: string,
     model: string,
   ): { since: number; resetsAt: number; limit?: string } | undefined;
+  /** The half-open probe fence at a turn attempt (`ModelHoldBook.probeGate`). */
+  probeGate?(accountId: string, model: string): { ok: true } | { ok: false; until: number };
   /** Record a 429 or 410 failure on the shared breaker (`ModelHoldBook.recordFailure`). */
   recordFailure?(
     accountId: string,

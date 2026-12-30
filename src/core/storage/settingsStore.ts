@@ -132,6 +132,8 @@ const firstmateMovedFromSchema = z.object({
   accountId: z.string(),
   class: z.enum(["signed_out", "no_headroom", "refused", "client", "unavailable"]),
   offered: z.boolean().optional(),
+  /** The model the seat left on an automatic move, checked before offering the way back. */
+  model: z.string().optional(),
 });
 
 /** A check of existing tasks kept across a restart (`getTagCheck`). */

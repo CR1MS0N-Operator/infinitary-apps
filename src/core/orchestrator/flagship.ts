@@ -240,11 +240,21 @@ export class Flagship {
     return usedOn(this.options.vault.limitedToSync?.(accountId), null);
   }
 
-  /** The best eligible account of a provider on All projects, by headroom at pin time. */
-  deriveForProvider(providerId: string): string | undefined {
-    const candidates = this.options.vault
-      .list(providerId)
-      .filter((account) => this.isEligible(account.id) && this.onAllProjects(account.id));
+  /**
+   * The best eligible account of a provider on All projects, by headroom at
+   * pin time. With `forModel`, an account that is not paused and holds neither
+   * that model nor the whole account.
+   */
+  deriveForProvider(providerId: string, forModel?: string): string | undefined {
+    const candidates = this.options.vault.list(providerId).filter((account) => {
+      if (!this.isEligible(account.id) || !this.onAllProjects(account.id)) return false;
+      if (forModel === undefined) return true;
+      if (this.pause(account.id)) return false;
+      if (this.options.vault.breaker?.routeHeld(account.id, forModel)) return false;
+      if (this.options.vault.modelHolds?.held(account.id, forModel)) return false;
+      if (this.options.vault.breaker?.accountHeld(account.id)) return false;
+      return true;
+    });
     if (candidates.length === 0) return undefined;
     const measured = candidates
       .map((account) => ({ account, headroom: this.headroom(account.id) }))
@@ -457,6 +467,11 @@ export class Flagship {
     );
   }
 
+  /** The half-open probe fence at a first-mate turn attempt (`BreakerVault.probeGate`). */
+  probeGate(accountId: string, model: string): { ok: true } | { ok: false; until: number } {
+    return this.options.vault.breaker?.probeGate(accountId, model) ?? { ok: true };
+  }
+
   /** A model's listed rates, undefined when its runtime is unknown. */
   modelCost(ref: {
     provider: string;
@@ -466,7 +481,7 @@ export class Flagship {
   }
 
   /** Whether at least one eligible, unpaused account can serve this model outside its holds. */
-  modelHeldAnywhere(provider: string, model: string): boolean {
+  modelServableAnywhere(provider: string, model: string): boolean {
     return this.options.vault.list(provider).some((account) => {
       if (!this.isEligible(account.id)) return false;
       if (this.pause(account.id)) return false;

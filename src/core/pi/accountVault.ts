@@ -1272,7 +1272,7 @@ export class AccountVault {
         .map((account) =>
           this.pi.refreshCatalog({ accountId: account.id, providerId: account.providerId }),
         ),
-    ).then(() => undefined);
+    ).then(() => this.breaker.retireListedDeprecated());
   }
 
   rename(accountId: string, label: string): void {

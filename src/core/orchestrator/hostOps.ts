@@ -356,6 +356,30 @@ export class HostOps {
       case "decline-move-back":
         this.core.hooks().declineMoveBack?.();
         return {};
+      case "decline-fallback-ask":
+        this.core.hooks().declineFallbackAsk?.();
+        return {};
+      case "decline-crew-fallback":
+        if (effect.arg) this.core.turns.declineCrewFallback(effect.arg);
+        return {};
+      case "move-task-to": {
+        const [taskId, ...rest] = effect.arg?.split(":") ?? [];
+        const model = rest.join(":");
+        if (!taskId || !model) return {};
+        void this.core.moves
+          .requestMove(taskId, { by: "captain", model })
+          .then((answer) => {
+            if (answer.ok) this.core.cards.hostCards.withdrawCrewFallbackAskCard(taskId, "moved");
+            else
+              this.core.options.broadcastEvent({
+                type: "firstmate_note",
+                text: answer.text,
+                taskId,
+              });
+          })
+          .catch((error) => this.couldNotMove(taskId, error));
+        return {};
+      }
       case "decline-offer":
         this.declineOffer?.(effect.arg);
         return {};

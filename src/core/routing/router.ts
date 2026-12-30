@@ -982,6 +982,11 @@ export class Router {
     return this.options.slots?.namedOfferings(model) ?? [];
   }
 
+  /** Every model Pi can serve right now on this Mac (`options.availableModels`). */
+  availableModels(): PiModelRef[] {
+    return this.options.availableModels();
+  }
+
   /** The slots one resolved offering sits in; empty with no slot record or when it is off. */
   slotsOf(ref: PiModelRef): Slot[] {
     return this.options.slots?.slotsOf(ref) ?? [];

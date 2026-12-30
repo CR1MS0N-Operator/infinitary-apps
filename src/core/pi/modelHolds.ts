@@ -174,7 +174,7 @@ export function routeFailure(
     const rateModels = Object.entries(row.routeHolds).filter(
       ([, entry]) =>
         entry.reason === "rate_limit" &&
-        entry.strikes >= 1 &&
+        entry.strikes >= ROUTE_FAILURE_STRIKES &&
         now - (entry.lastStrikeAt ?? entry.since) <= RATE_WINDOW_MS,
     );
     if (rateModels.length >= 2) {
@@ -414,13 +414,36 @@ export class ModelHoldBook {
     return true;
   }
 
+  /**
+   * The half-open probe fence at a turn attempt: after a rate-limit hold
+   * lapses, one attempt on the account and model goes through until its lease
+   * ends or an answer clears the hold; the other lanes wait at the lease's end.
+   */
+  probeGate(accountId: string, model: string): { ok: true } | { ok: false; until: number } {
+    const row = this.rows.row(accountId);
+    if (!row) return { ok: true };
+    const now = this.rows.now();
+    const hold = row.routeHolds?.[model];
+    if (!hold) return { ok: true };
+    const open = hold.reason === "deprecated" || hold.strikes >= ROUTE_FAILURE_STRIKES;
+    if (!open) return { ok: true };
+    if (hold.until > now || hold.reason === "deprecated") return { ok: false, until: hold.until };
+    if (hold.probeUntil !== undefined && hold.probeUntil > now)
+      return { ok: false, until: hold.probeUntil };
+    row.routeHolds = {
+      ...row.routeHolds,
+      [model]: { ...hold, probeUntil: now + PROBE_LEASE_MS },
+    };
+    this.rows.save();
+    return { ok: true };
+  }
+
   /** The route hold standing on one model of the account. */
   routeHeld(accountId: string, model: string): RouteHold | undefined {
     const row = this.rows.row(accountId);
     return row ? routeStanding(row, model, this.rows.now()) : undefined;
   }
 
-  /** The model ids of the account the shared breaker holds now (or quarantines as deprecated). */
   /** Every model of the account held now: a spent allowance or the shared breaker's route hold. */
   heldModels(accountId: string): string[] {
     return [
@@ -431,6 +454,7 @@ export class ModelHoldBook {
     ];
   }
 
+  /** The model ids of the account the shared breaker holds now (or quarantines as deprecated). */
   routeHeldModels(accountId: string): string[] {
     const row = this.rows.row(accountId);
     if (!row) return [];

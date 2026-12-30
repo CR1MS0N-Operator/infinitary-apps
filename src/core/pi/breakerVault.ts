@@ -10,6 +10,10 @@ export type CustomLimitRefusedListener = (
 export type BreakerVaultHost = {
   modelHolds: ModelHoldBook;
   cutOff?(accountId: string): { class: string; since: number; resetsAt?: number } | undefined;
+  availableModelsByAccount(): readonly {
+    accountId: string;
+    models: readonly { id: string }[];
+  }[];
   piModelRuntimes(): readonly {
     getAvailableSnapshot(): readonly {
       provider: string;
@@ -65,6 +69,18 @@ export class BreakerVault {
     failure: RouteFailure,
   ): { opened: "model" | "account" | null; until?: number } {
     return this.host.modelHolds.recordFailure(accountId, failure);
+  }
+
+  /** The half-open probe fence at a turn attempt (`ModelHoldBook.probeGate`). */
+  probeGate(accountId: string, model: string): { ok: true } | { ok: false; until: number } {
+    return this.host.modelHolds.probeGate(accountId, model);
+  }
+
+  /** A catalog refresh that still lists a model retires its 410 quarantine. */
+  retireListedDeprecated(): void {
+    for (const account of this.host.availableModelsByAccount())
+      for (const model of account.models)
+        this.host.modelHolds.retireDeprecated(account.accountId, model.id);
   }
 
   /** A model's listed rates, from its Pi runtime when loaded. */

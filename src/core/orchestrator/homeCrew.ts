@@ -423,6 +423,7 @@ export function startHomeCrew({
     crewSpeed: (model) => slots.speed(model),
     persistentOffered: (accountId, model) => slots.offersPersistent(accountId, model),
     modelName: (model) => slots.nameOf(model),
+    modelCost: (model) => vault.breaker.modelCost(model),
     personalResourcesEnabled: () => settings.getPersonalResourcesEnabled(),
     policyOf: (taskId) => taskPolicy(later.port(), tasks.get(taskId)?.deviceId ?? null),
     computerPolicyOf: (taskId) =>
@@ -544,6 +545,7 @@ export function startHomeCrew({
           : undefined;
       },
       recordFailure: (accountId, failure) => vault.breaker.recordRouteFailure(accountId, failure),
+      probeGate: (accountId, model) => vault.breaker.probeGate(accountId, model),
       providerName: (accountId) => {
         const providerId = vault.get(accountId)?.providerId;
         return (providerId && catalogEntry(providerId)?.name) || providerId || "the provider";

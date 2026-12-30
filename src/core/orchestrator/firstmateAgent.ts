@@ -529,10 +529,9 @@ export class FirstmateAgent {
           kept,
         );
       },
-      moveFlagship: (target) => {
-        void this.seat.moveFlagship(target);
-      },
+      moveFlagship: (target) => void this.seat.moveFlagship(target),
       declineMoveBack: () => this.seat.declineMoveBack(),
+      declineFallbackAsk: () => this.seat.breaker.declineFallbackAsk(),
       tryAgain: (arg) => this.seat.tryAgain(arg),
       keepGoingOnCredits: (accountId) => this.seat.keepGoingOnCredits(accountId),
       redeemSavedReset: (accountKey) => this.options.redeemSavedReset?.(accountKey) ?? "sign-in",

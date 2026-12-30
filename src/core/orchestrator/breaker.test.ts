@@ -8,10 +8,12 @@
  */
 import { describe, expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
+import { BreakerVault } from "../pi/breakerVault";
 import {
   ModelHoldBook as Book,
   DEPRECATED_HOLD_UNTIL,
   type ModelHoldBook,
+  PROBE_LEASE_MS,
   RETRY_AFTER_CAP_MS,
   ROUTE_FAILURE_STRIKES,
   type RouteFailure,
@@ -203,5 +205,56 @@ describe("shared breaker", () => {
     };
     expect(backoff.next_attempt_at).toBe(START + 90_000);
     expect(row.next_attempt_at).toBeGreaterThan(backoff.next_attempt_at);
+  });
+
+  it("does not roll up the account from one opened hold plus one stray strike (R10)", () => {
+    // Intent: SCR-1596, two models must both open for the 300s hold to hold the whole account.
+    const { book } = setup({ acct_a: {} });
+    for (let i = 0; i < 3; i += 1) book.recordFailure("acct_a", rateLimit("model-a"), HALF);
+    expect(book.routeHeld("acct_a", "model-a")).toBeDefined();
+    book.recordFailure("acct_a", rateLimit("model-b"), HALF);
+    expect(book.accountHeld("acct_a")).toBeUndefined();
+  });
+
+  it("fences a lapsed hold with one probe lease and keeps a 410 quarantined until retirement (R3)", () => {
+    // Intent: SCR-1596, no lane releases before until except the single half-open probe,
+    // and a 410 quarantine lifts only on a catalog refresh still listing the model.
+    const { book, clock } = setup({ acct_a: {} }, { now: START });
+    for (let i = 0; i < 3; i += 1) book.recordFailure("acct_a", rateLimit("model-a"), HALF);
+    expect(book.probeGate("acct_a", "model-a")).toEqual({ ok: false, until: START + 60_000 });
+    clock.now = START + 60_000;
+    expect(book.probeGate("acct_a", "model-a")).toEqual({ ok: true });
+    expect(book.probeGate("acct_a", "model-a")).toEqual({
+      ok: false,
+      until: START + 60_000 + PROBE_LEASE_MS,
+    });
+    clock.now = START + 60_000 + PROBE_LEASE_MS;
+    expect(book.probeGate("acct_a", "model-a")).toEqual({ ok: true });
+
+    const { book: quarantined } = setup({ acct_a: {} });
+    quarantined.recordFailure(
+      "acct_a",
+      {
+        model: "muse-ember-1.1-free",
+        reason: "deprecated",
+        evidence: "410 ModelDeprecated",
+        status: 410,
+      },
+      HALF,
+    );
+    expect(quarantined.probeGate("acct_a", "muse-ember-1.1-free")).toEqual({
+      ok: false,
+      until: DEPRECATED_HOLD_UNTIL,
+    });
+    const vault = new BreakerVault({
+      modelHolds: quarantined,
+      availableModelsByAccount: () => [
+        { accountId: "acct_a", models: [{ id: "muse-ember-1.1-free" }] },
+      ],
+      piModelRuntimes: () => [],
+    });
+    vault.retireListedDeprecated();
+    expect(quarantined.routeHeld("acct_a", "muse-ember-1.1-free")).toBeUndefined();
+    expect(quarantined.probeGate("acct_a", "muse-ember-1.1-free")).toEqual({ ok: true });
   });
 });

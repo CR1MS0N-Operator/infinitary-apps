@@ -34,6 +34,7 @@ import { computerOfTask, openTasksOn, tellConnectionBack } from "./crewConnectio
 import type { CrewCore } from "./crewCore";
 import { servesDirections } from "./crewDirections";
 import { leavesTaskAsItWas } from "./crewFacts";
+import { CrewFallback } from "./crewFallback";
 import { handedFold } from "./crewFolds";
 import { CrewLane } from "./crewLane";
 import { CrewRenewals } from "./crewRenewals";
@@ -42,6 +43,7 @@ import { handServedFacts } from "./crewServedFacts";
 import { CrewServing } from "./crewServing";
 import { isSignInFailure } from "./crewTurnSignIn";
 import { updatePauseLine } from "./crewUpdates";
+import { breakerFailureReason } from "./fallbackGate";
 import { HeldWords } from "./heldWords";
 import { type BriefPart, briefText } from "./intentBrief";
 import { checkBackAskOnce } from "./jobWakes";
@@ -113,6 +115,7 @@ export class CrewTurns {
   private readonly sorting: ReportSorting;
   private readonly renewals: CrewRenewals;
   private readonly serving: CrewServing;
+  private readonly fallback: CrewFallback;
   private readonly lane: CrewLane;
 
   constructor(private readonly core: CrewCore) {
@@ -120,6 +123,7 @@ export class CrewTurns {
     this.renewals = new CrewRenewals(core);
     this.serving = new CrewServing(core);
     this.lane = new CrewLane(core, this.renewals);
+    this.fallback = new CrewFallback(core);
   }
 
   /**
@@ -217,6 +221,17 @@ export class CrewTurns {
     if (boundLeftOut(this.core, task.id, task.accountId) || approvalLeftOut(this.core, task)) {
       this.core.options.inbox.reparkUndelivered(inboxIds);
       return releaseLeftOut(this.core, task);
+    }
+    // The one half-open probe on a lapsed breaker hold: another attempt in
+    // its lease waits at the lease's end instead of releasing together.
+    const heldModel = task.session?.modelRef();
+    const gate =
+      task.accountId && heldModel
+        ? this.core.facts.serveability()?.probeGate?.(task.accountId, heldModel.id)
+        : undefined;
+    if (gate && !gate.ok) {
+      this.core.options.inbox.holds.postpone(inboxIds, gate.until);
+      return;
     }
     // A new conversation hears why first, on this turn, even when the row
     // was queued after the message it rides.
@@ -951,25 +966,26 @@ export class CrewTurns {
       task.accountId &&
       this.core.facts.machineOf(task.id) === LOCAL_MACHINE_ID
     ) {
-      const model = task.session?.modelRef()?.id;
-      const reason =
-        status === 410 ||
-        (/mode\s*deprecated|deprecated/i.test(providerError) && status === undefined)
-          ? "deprecated"
-          : status === 429 ||
-              /\b429\b|rate.?limit|limiting requests|too many requests/i.test(providerError)
-            ? "rate_limit"
-            : undefined;
+      const model = task.session?.modelRef();
+      const reason = breakerFailureReason(providerError, status);
       if (model && reason) {
         const serveability = this.core.facts.serveability();
         const opened = serveability?.recordFailure?.(task.accountId, {
-          model,
+          model: model.id,
           reason,
           evidence: providerError.slice(0, 200),
           ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
           ...(status !== undefined ? { status } : {}),
         });
-        heldUntil = opened?.until ?? serveability?.modelHeld?.(task.accountId, model)?.resetsAt;
+        heldUntil = opened?.until ?? serveability?.modelHeld?.(task.accountId, model.id)?.resetsAt;
+        if (opened?.opened)
+          this.fallback.afterHold({
+            taskId: task.id,
+            accountId: task.accountId,
+            model,
+            reason,
+            ...(heldUntil !== undefined ? { holdUntil: heldUntil } : {}),
+          });
       }
     }
     task.lastTurnError = undefined;
@@ -1666,6 +1682,11 @@ export class CrewTurns {
   /** A crew hold's Resume (`CrewRenewals.resumeRefused`). */
   resumeRefused(accountKey: string): Promise<void> {
     return this.renewals.resumeRefused(accountKey);
+  }
+
+  /** A crewmate's fallback move-ask card Keep waiting (`CrewFallback.decline`). */
+  declineCrewFallback(taskId: string): void {
+    this.fallback.decline(taskId);
   }
 
   /**

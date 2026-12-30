@@ -168,16 +168,16 @@ export function otherModelFor(
 
 /**
  * Ordered fallback candidates for a held first-mate model (same slot ladder as
- * the automatic pick), leaving out models `held` still holds and `current`.
+ * the automatic pick), leaving out models `held` still holds. The current
+ * model stays when another account of its provider can serve it unheld: the
+ * same model on another account is not a model change and comes first.
  */
 export function fallbackCandidates(
   options: ModelPickOptions,
   current: ModelRef,
   held: (model: ModelRef) => boolean,
 ): ModelRef[] {
-  const pool = firstmateCandidates(options).filter(
-    (model) => !held(model) && !(model.provider === current.provider && model.id === current.id),
-  );
+  const pool = firstmateCandidates(options).filter((model) => !held(model));
   const poolKeys = new Set(pool.map((model) => `${model.provider}/${model.id}`));
   const catalog = options.quotaModels()?.models ?? [];
   const ordered: ModelRef[] = [];
@@ -188,6 +188,8 @@ export function fallbackCandidates(
     seen.add(key);
     ordered.push(model);
   };
+  const same = pool.find((model) => model.provider === current.provider && model.id === current.id);
+  if (same) add(same);
   const reads = (model: ModelRef) => options.readsPictures?.(model) !== false;
   for (const bucket of ["high", "medium", "premium", "low"] as const) {
     const inSlot: ModelRef[] = [];

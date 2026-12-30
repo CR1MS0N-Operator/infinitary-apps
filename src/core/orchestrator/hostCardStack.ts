@@ -16,6 +16,8 @@ import {
   authDecisionCard,
   claudeBypassThereCard,
   claudeBypassWithheldCard,
+  crewFallbackAskCard,
+  crewFallbackAskCardId,
   FIRSTMATE_DOWN_CARD_IDS,
   FIRSTMATE_FAILURE_CARD_ID,
   FIRSTMATE_FALLBACK_ASK_CARD_ID,
@@ -250,6 +252,23 @@ export class HostCardStack {
   /** The move-ask card answered or the fallback moved: take it down. */
   withdrawFallbackAskCard(reason: string): void {
     this.withdrawHostCard(FIRSTMATE_FALLBACK_ASK_CARD_ID, reason);
+  }
+
+  /** A held crewmate's move-ask card, one per task. */
+  addCrewFallbackAskCard(input: Parameters<typeof crewFallbackAskCard>[0]): void {
+    const id = crewFallbackAskCardId(input.taskId);
+    const existing = this.cards.get(id);
+    const next = crewFallbackAskCard(input);
+    if (existing && sameFailureCard(existing, next)) return;
+    this.put(
+      { ...next, createdAt: existing?.createdAt ?? this.host.now() },
+      { revise: existing !== undefined },
+    );
+  }
+
+  /** The crewmate's move-ask card moved, kept waiting, or its hold ended: take it down. */
+  withdrawCrewFallbackAskCard(taskId: string, reason: string): void {
+    this.withdrawHostCard(crewFallbackAskCardId(taskId), reason);
   }
 
   /** The failure card once its lane is stuck at its provider (`firstmateRefusedCard`), in the same place. */

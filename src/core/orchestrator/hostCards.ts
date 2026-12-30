@@ -55,6 +55,11 @@ export const FIRSTMATE_QUIET_CARD_ID = "card-fm-quiet";
 export const FIRSTMATE_FAILURE_CARD_ID = "card-fm-turn-failure";
 /** The move-ask card raised when a held model's only fallback fails the cost/slot gate. */
 export const FIRSTMATE_FALLBACK_ASK_CARD_ID = "card-fm-fallback-ask";
+
+/** The crewmate's move-ask card for a held task whose fallback fails the gate. */
+export function crewFallbackAskCardId(taskId: string): string {
+  return `card-crew-fallback-ask-${taskId}`;
+}
 /** The first mate's own sign-in card, raised when its turn fails for want of a sign-in. */
 export const FIRSTMATE_SIGN_IN_CARD_ID = "card-fm-auth";
 /**
@@ -857,15 +862,23 @@ export function firstmateQuietCard(body: string, turnId?: string): HostCard {
  * The move-ask card for a held model whose fallback is gated (costlier, lower
  * slot, or unknown price or slot): the captain chooses whether to move.
  */
+function fallbackBodyHtml(body: string): string {
+  return body
+    .split("\n\n")
+    .map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`)
+    .join("");
+}
+
 export function firstmateFallbackAskCard(input: {
   question: string;
+  body?: string;
   to: { provider: string; id: string; name?: string };
 }): HostCard {
   return hostCard({
     id: FIRSTMATE_FALLBACK_ASK_CARD_ID,
     title: m.firstFallbackCardTitle(),
     meta: FIRSTMATE_CARD_META,
-    body: `<p>${escapeHtml(input.question)}</p>`,
+    body: fallbackBodyHtml(input.body ?? input.question),
     actions: [
       {
         id: "move-flagship",
@@ -879,10 +892,59 @@ export function firstmateFallbackAskCard(input: {
         },
       },
       {
+        id: "decline-fallback-ask",
+        label: m.cardCreditsKeepWaiting(),
+        variant: "secondary",
+        declines: true,
+        effect: { kind: "host", op: "decline-fallback-ask" },
+      },
+      {
         id: "open-settings",
         label: m.shellCallOpenSettings(),
         variant: "secondary",
         effect: { kind: "open", target: "subscriptions" },
+      },
+    ],
+  });
+}
+
+/**
+ * The crewmate's move-ask card for a held task whose fallback fails the cost
+ * or slot gate: Move to the named target, or Keep waiting. The body names both
+ * models with their rates and slots, the remaining healthy candidates, and the
+ * hold the lane waits out.
+ */
+export function crewFallbackAskCard(input: {
+  taskId: string;
+  title: string;
+  question: string;
+  body: string;
+  to: { provider: string; id: string; name?: string };
+}): HostCard {
+  return hostCard({
+    id: crewFallbackAskCardId(input.taskId),
+    taskId: input.taskId,
+    title: input.title,
+    meta: m.cardSpentStartMeta(),
+    body: fallbackBodyHtml(input.body),
+    actions: [
+      {
+        id: "move-task-to",
+        label: moveLabel(input.to.name ?? input.to.id),
+        variant: "primary",
+        default: true,
+        effect: {
+          kind: "host",
+          op: "move-task-to",
+          arg: `${input.taskId}:${input.to.provider}/${input.to.id}`,
+        },
+      },
+      {
+        id: "keep-waiting",
+        label: m.cardCreditsKeepWaiting(),
+        variant: "secondary",
+        declines: true,
+        effect: { kind: "host", op: "decline-crew-fallback", arg: input.taskId },
       },
     ],
   });

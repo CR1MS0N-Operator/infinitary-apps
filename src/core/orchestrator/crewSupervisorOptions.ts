@@ -162,6 +162,8 @@ export type FirstmateHooks = {
   moveFlagship?: (target: string) => void;
   /** The move-back card's "Stay on <current provider>": clears the pending way back. */
   declineMoveBack?: () => void;
+  /** The fallback move-ask card's "Keep waiting": withdraws it until a new hold. */
+  declineFallbackAsk?: () => void;
   /**
    * A pause card's "Try again": a refusal clears and the lane drains once;
    * on a spent allowance it rechecks, or attempts once when its argument
@@ -1190,6 +1192,11 @@ export type CrewSupervisorOptions = {
   persistentOffered?: (accountId: string, model: { provider: string; id: string }) => boolean;
   /** A model by the name Settings → Models gives it (`ModelSlots.nameOf`); its id when absent. */
   modelName?: (model: { provider: string; id: string }) => string;
+  /** A model's listed rates, undefined when unknown (`BreakerVault.modelCost`). */
+  modelCost?: (model: {
+    provider: string;
+    id: string;
+  }) => import("./fallbackGate").ModelRates | undefined;
   /** One card's thread, whole, after any message lands on it (phase 1). */
   broadcastThread?: (thread: CardThread) => void;
 };

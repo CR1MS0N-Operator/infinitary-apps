@@ -1381,7 +1381,12 @@ The app's own sign-in to the host a project lives on - GitHub, for now - is a SI
 ### 16.8 A paused seat (W1 S9, 2026-09-26)
 
 A cut-off is a designed path, never a retry into a wall (the owner's rider on W1).
-Every class reaches the seat through the one admission ladder, the same for a Pi seat and a Claude seat (the owner's Q5 a), and every move asks (answer 1): nothing moves or retries until the captain clicks.
+Every class reaches the seat through the one admission ladder,
+the same for a Pi seat and a Claude seat (the owner's Q5 a),
+and every move asks (answer 1):
+nothing moves or retries until the captain clicks,
+except an allowed 410 or 429 fallback that the shared breaker announces instead (`docs/quota.md`,
+"The shared breaker").
 
 - **The class is a typed fact.**
   `Flagship.pause(accountId)` reads the account the vault holds - gone or paused is `unavailable`; a standing refusal is `refused`, read before the connection, since signing in again does not clear it; a proven sign-out or a standing `signed_out` cut-off is `signed_out`; a missing or outdated client is `client`; a standing spent allowance (with its reset) or a zero reading is `no_headroom`, except a zero reading on an account that keeps going on credits (`docs/quota.md` "Keep going on credits") or one the captain tried past its reading (`AccountRecord.goesByAnswers`); a hold on the first mate's own model (`docs/quota.md`, "A hold on one model") is `no_headroom` naming that model - and `undefined` when it can serve.

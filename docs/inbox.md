@@ -37,6 +37,11 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   then every 15 min,
   forever (`INBOX_BACKOFF_MS`).
   Nothing is ever parked for a provider failure; the row is delivered on the first attempt after the provider answers.
+  A 429 or 410 that opens the shared breaker's hold on the model instead waits the lane until the hold's end:
+  its `turn_failed` releases the row with `dueAt` at that end,
+  the lane is held on the held model (`AccountServeability.modelHeld`),
+  and at the hold's end one half-open probe lane goes first (`ModelHoldBook.probeGate`),
+  the other lanes waiting at the probe's lease end.
   A crewmate's client the system had no room to start (`ClientStartShortage`, `docs/claude-client.md`, "The client's process") takes the same retry: no model read its rows, and the task stays open.
   The captain's guidance marks are read in the order of their marks, whatever wraps them - pictures, a tracked answer's request or its cancellation (`guidanceMarkOf`) - and whatever their row order: a marked row waits behind a lower mark the conversation has not taken - one waiting out its backoff, spent, stuck at its provider, or carried by a native steer the session has not read yet, one still being sent (`CrewSteer.steering`) or one a computer that runs work answered undelivered, whose rows go back only at the turn's end (`CrewTurn.carriesUnread`) - both in the sweep (`CrewFacts.deliverableRows`) and as a new steer is recorded (`CrewFacts.markedBehind`), so a crewmate never declares a newer mark first; unmarked rows go on as before.
   One delivery takes what one prompt or steer carries as a prefix of that order, and the rest stays due for the next: the pending selection's 50 rows, the pictures one model request takes (`oneRequestOfRows`, below), and, for a computer that runs work, the rows' words and base64 pictures up to its link's 64 MiB frame less the room the order's envelope keeps (`SESSION_ORDER_ROOM`); a session on this Mac takes no frame limit.
@@ -218,13 +223,32 @@ A plan can leave out a model its account lists, so the first mate's own model, t
   A wake that arrives meanwhile joins the kept rows (`FirstmateLane.drainInbox`).
 - Its failure card says so (`firstmateRefusedCard`) and offers "Move to <model>" beside Retry:
   the app's pick among the other models of the same account that the account has neither refused nor holds (`FirstmateRefusals.raiseCard`).
+  A 410 or 429 breaker failure on the model opens the shared breaker's hold instead,
+  so an allowed fallback moves by itself before this count and a gated one raises the move-ask card (`docs/quota.md`,
+  "The shared breaker").
   With none left it offers Open settings beside Retry.
   Where the app itself refused what the model sent, the card names the rule in place of the provider's words,
   and with no other model it says that Retry asks the same one once more, since the model is there to answer.
 - A conversation that itself breaks a custom connection's rule goes on once in a fresh one first,
   as a full conversation does ([runaway hardening](firstmate-runaway-hardening.md)),
   since nobody else can restart the first mate's.
-- Only a press changes the model.
+- Only a press or an allowed 410/429 fallback changes the model.
+  On a 410 or 429 breaker hold the host moves an allowed candidate itself:
+  same provider,
+  no more expensive on any listed rate,
+  no lower slot,
+  and both price and slot known,
+  announcing the old and new model,
+  why it was held,
+  when the hold ends,
+  and both models' rates and slots in the feed and the record (`FirstmateBreaker.fallbackAfterHold`,
+  `fallbackGate.ts`).
+  A costlier,
+  lower-slot or unknown-price or unknown-slot candidate raises the move-ask card instead,
+  naming both models' rates and slots,
+  the other healthy candidates and the hold (`firstmateFallbackAskCard`);
+  a cross-provider candidate keeps its own press.
+  A timed-hold move offers the way back by card once its hold clears, never for a deprecated model.
   Move keeps the first mate on the same account, a restart included (`FirstmateSeat.moveFlagship`),
   serves the kept messages there at once and starts a count of its own,
   as another model or account chosen in Settings does (`FirstmateRefusals.leave`).
@@ -613,6 +637,11 @@ The cut-off contract on crew lanes (W1 S8; `docs/quota.md`, "Typed cut-offs"): a
   No new gate kind: the `quota-reset` gate clears only queued rows, and the lane predicate needs no sweep branch.
 - **A model held for usage credits holds the lanes on that model.**
   While a hold on one model stands on the account (`docs/quota.md`, "A hold on one model"), the same predicate holds each task lane whose routed model is that one (`AccountServeability.modelHeld`, over `AccountVault.modelHolds`, or the row a computer that runs work said of its own account, `docs/helper.md` "Its own sign-ins"), as a spent allowance until its reset, on every path above; lanes on the account's other models go on.
+  The shared breaker's route hold on one model (`docs/quota.md`,
+  "The shared breaker"),
+  including a 410 quarantine and a 429 hold,
+  holds the lanes on that model the same way,
+  and an allowed 410/429 fallback moves a task to another model before the lane waits (`CrewFallback.afterHold`).
 - **A computer out of reach holds its lanes the same way.**
   A task whose crewmate runs on a computer that runs work is held while that computer is out of reach or back and not yet caught up (`CrewFacts.outOfReach`, read inside the same `laneHeld`), on every path above; a steer to its running turn answers `recorded-held` too, and goes into that turn once it is back (`docs/helper.md`, "The home's side").
   The boot's `resetInFlight` leaves such a task's in-flight rows in flight, because its turn went on there; once that computer is back and caught up, a row no turn there took goes back on the lane.
@@ -649,8 +678,10 @@ The cut-off contract on crew lanes (W1 S8; `docs/quota.md`, "Typed cut-offs"): a
   A hold on one model goes out the same way, once per held model, with `model` in both wakes' facts and the model beside the account in their once-names (`<account>#<model>`), naming only the tasks on that model; its end - at its reset, or when a reading shows usage credits again - makes those lanes' kept rows due and delivers them.
 - **When it runs.**
   On every tick, when a turn records a cut-off, when the vault records or clears one (`AccountVault.onCutOffChange`), and when a computer that runs work says anything new of its sign-ins (`DeviceSignIns`), so a held lane goes on the moment a fact changes rather than at the next tick.
-- **Nothing moves a crewmate to another model on its own.**
-  The first mate decides any re-routing with its own tools:
+- **Only an allowed 410/429 fallback moves a crewmate to another model on its own.**
+  On a 410 or 429 breaker hold the host moves an allowed candidate through `TaskMoves.requestMove` and announces it in the feed and task record (`CrewFallback.afterHold`),
+  and a gated one raises the crewmate's move-ask card;
+  the first mate decides every other re-routing with its own tools:
   a follow-up on another model for a refused or lost sign-in,
   and for a spent allowance `update_task unstick move`,
   which carries the started task on in place at its own level (`docs/task-record.md`,

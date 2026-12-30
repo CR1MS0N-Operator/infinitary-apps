@@ -683,7 +683,7 @@ export type WakeSeat = { provider: string; model: string };
 export type SeatMover = "captain" | "app";
 
 /** Why the seat left where it was, beyond who chose the move. */
-export type SeatMoveReason = SeatPauseClass | "crew_only" | "instructions";
+export type SeatMoveReason = SeatPauseClass | "rate_limit" | "crew_only" | "instructions";
 
 /** The welcome wake's words for a captain new to cards; a scripted stand-in recognizes them. */
 export const WELCOME_WAKE_WORDS = "has never seen a card";
@@ -998,6 +998,8 @@ const SEAT_LEFT_WORDS: Record<Exclude<SeatMoveReason, "instructions">, string> =
   refused: "had stopped answering",
   client: `could not run on ${HERE.this}`,
   unavailable: "was no longer available",
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  rate_limit: "was rate-limited",
   // i18n-exempt: a wake served to the first mate, never shown to a person
   crew_only: "now runs crewmates only",
 };

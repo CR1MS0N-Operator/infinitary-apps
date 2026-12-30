@@ -103,6 +103,23 @@ export class LaneHolds {
   }
 
   /**
+   * Postpone the rows until `until` without spending an attempt or counting a
+   * failure: the lane waits for the one half-open probe another lane holds.
+   */
+  postpone(ids: number[], until: number): void {
+    this.changed();
+    if (ids.length === 0) return;
+    const now = this.now();
+    this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown
+        `UPDATE inbox SET delivered_at = NULL, attempts = MAX(attempts - 1, 0), next_attempt_at = ?
+         WHERE id IN (${placeholders(ids)})`,
+      )
+      .run(Math.max(until, now), ...ids);
+  }
+
+  /**
    * The lane is stuck at its provider (docs/inbox.md, "Stuck at its
    * provider"): every row still waiting on it stops being attempted and is
    * kept, until an answer - a steer, a fresh conversation or another model

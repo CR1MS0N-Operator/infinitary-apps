@@ -1530,6 +1530,45 @@ describe("Retry on the Firstmate failure card (W1 S9 re-review R1)", () => {
   });
 });
 
+describe("an automatic fallback move on the seat (SCR-1596 review R4)", () => {
+  it("records the app as the mover with the rate-limit reason, never the captain", async () => {
+    // Intent: SCR-1596 review R4: an automatic move wakes the seat as the app's own move on a rate limit.
+    const t = await claudeLoginSeat({ codex: 60 });
+    await t.agent.converse("hello");
+    const claude = t.sessions[0] as FakeSession;
+    claude.emitTurnEnd("Done.");
+    claude.resolveNextPrompt();
+    await tick();
+    const seat = (
+      t.agent as unknown as {
+        seat: {
+          moveFlagship: (
+            target: string,
+            automatic?: {
+              reason: "rate_limit" | "deprecated";
+              recordLine: string;
+              holdUntil?: number;
+            },
+          ) => Promise<void>;
+        };
+      }
+    ).seat;
+    await seat.moveFlagship("openai-codex/gpt-5.5", {
+      reason: "rate_limit",
+      recordLine: "fallback anthropic-claude/claude-opus -> openai-codex/gpt-5.5: rate_limit",
+    });
+    await tick();
+    expect(t.ledger.at(-1)?.reasons).toEqual([
+      "seat fallback",
+      "fallback anthropic-claude/claude-opus -> openai-codex/gpt-5.5: rate_limit",
+    ]);
+    const codex = t.sessions[1] as FakeSession;
+    expect(codex?.prompts[0]).toContain(
+      "The app moved your seat by itself, not on the captain's word: you now answer on Codex (gpt-5.5); before, you answered on Claude (claude-opus), which was rate-limited.",
+    );
+  });
+});
+
 describe("a quit while the seat attaches: nothing it started writes after the quit", () => {
   // The bug: a Linux test run found a phone fixture's scratch folder put back
   // after its cleanup, holding firstmate/home and firstmate/sessions. The core's

@@ -961,7 +961,7 @@ export class FirstmateSeat {
   }
 
   private async admitSession(initial: ModelSession): Promise<ModelSession | undefined> {
-    if (this.runawayRefused) return undefined;
+    if (this.runawayRefused || !this.breaker.probeGate().ok) return undefined;
     let session = initial;
     // The client starts again on the same conversation at the coming prompt.
     if (this.summaryPoint.moved()) void session.detach();
@@ -1322,7 +1322,9 @@ export class FirstmateSeat {
       );
       return;
     }
-    const back = !flagship.pause(movedFrom.accountId);
+    const back =
+      !flagship.pause(movedFrom.accountId) &&
+      !(movedFrom.model && flagship.modelHeld(movedFrom.accountId, movedFrom.model));
     if (back && !movedFrom.offered) {
       const label = flagship.labelOf(movedFrom.accountId) ?? movedFrom.accountId;
       const providerName = flagship.providerNameOf(movedFrom.providerId);
@@ -1540,7 +1542,7 @@ export class FirstmateSeat {
    */
   async moveFlagship(
     target: string,
-    automatic?: { reason: "rate_limit" | "deprecated"; recordLine: string },
+    automatic?: { reason: "rate_limit" | "deprecated"; recordLine: string; holdUntil?: number },
   ): Promise<void> {
     // Provider ids hold no slash; model ids may (`deepseek/deepseek-v4-pro`).
     const slash = target.indexOf("/");
@@ -1567,20 +1569,17 @@ export class FirstmateSeat {
       fromAccount !== undefined &&
       flagship?.providerOf(fromAccount) === providerId &&
       flagship.isEligible(fromAccount);
-    const accountId = stays ? fromAccount : flagship?.deriveForProvider(providerId);
+    const accountId =
+      stays && !automatic
+        ? fromAccount
+        : flagship?.deriveForProvider(providerId, automatic ? model.id : undefined);
+    // No account of the provider can serve the target outside its holds: the
+    // held model waits out its cooldown rather than moving onto a held account.
+    if (automatic && accountId === undefined) return;
     const fromProvider =
       (fromAccount ? flagship?.providerOf(fromAccount) : undefined) ?? this.boundSeat?.provider;
     const pause = fromAccount ? flagship?.pause(fromAccount) : undefined;
-    const movedFrom = this.options.settings.getFirstmateMovedFrom();
-    if (movedFrom?.providerId === providerId) {
-      this.options.settings.setFirstmateMovedFrom(null);
-    } else if (fromAccount && fromProvider && fromProvider !== providerId && pause) {
-      this.options.settings.setFirstmateMovedFrom({
-        providerId: fromProvider,
-        accountId: fromAccount,
-        class: pause.class,
-      });
-    }
+    this.breaker.rememberMovedFrom(providerId, automatic, fromAccount, fromProvider);
     flagship?.record(automatic ? "fallback" : "moved", accountId ?? null, [
       ...(automatic
         ? [automatic.recordLine]
@@ -1598,20 +1597,21 @@ export class FirstmateSeat {
         fromIdentity: this.boundSeat.identity,
         by: automatic ? "app" : "captain",
         ...(automatic
-          ? { reason: automatic.reason === "deprecated" ? "unavailable" : "no_headroom" }
+          ? { reason: automatic.reason === "deprecated" ? "unavailable" : "rate_limit" }
           : pause
             ? { reason: pause.class }
             : {}),
       };
     }
-    this.captainChoseWaitingMove();
+    // An automatic move stays the app's own; a captain's click chose the move.
+    if (!automatic) this.captainChoseWaitingMove();
     this.paused = undefined;
     this.options.supervisor.cards.hostCards.withdrawFirstmatePauseCards("moved");
     this.options.supervisor.cards.hostCards.withdrawHostCard(FIRSTMATE_MOVE_BACK_CARD_ID, "moved");
+    this.breaker.clearAsk();
     this.withdrawPicturesCard("moved");
     this.options.settings.setFirstmateBinding(model, accountId ?? null);
-    // Rows held for the account the seat leaves (a spent allowance's reset)
-    // are due on the seat it goes to.
+    // Rows held for the account the seat leaves are due on the seat it goes to.
     this.options.inbox.holds.endOutage(FIRSTMATE_RECIPIENT);
     // A running turn's end, or the turn an attach in flight is for, passes
     // admission next, which re-opens on this model.
