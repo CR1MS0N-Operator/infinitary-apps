@@ -64,7 +64,10 @@ export function startHomeSessionFactories({
         runBash: (input) => jobs.run(input),
         speedCapabilities: (accountId, id) =>
           accountId ? served.speeds(accountId, id) : undefined,
-        onServedSpeed: (accountId, id, speed) => served.noteServedSpeed(accountId, id, speed),
+        onServedSpeed: (accountId, id, speed) => {
+          served.noteServedSpeed(accountId, id, speed);
+          vault.breaker.noteAnswered(accountId, id);
+        },
         onServedPaid: homeQuota.noteServedPaid,
         persistentOffered: (accountId, id) =>
           accountId ? served.persistent(accountId, id) : false,

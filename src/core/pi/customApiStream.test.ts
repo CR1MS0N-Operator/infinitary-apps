@@ -79,4 +79,44 @@ describe("the words a custom connection's failed turn records", () => {
     expect(words).toBe("The server could not complete the request.");
     expect(isProviderRefusal(words)).toBe(false);
   });
+
+  it("carries a 429's Retry-After and status beside its words for the shared breaker", async () => {
+    // Intent: upstream issue #3699, a custom provider's 429 wait reaches the breaker typed.
+    expect(
+      await turnFailed(
+        new CustomApiError("rate-limit", 429, undefined, undefined, undefined, 120_000),
+      ),
+    ).toEqual({
+      type: "turn_failed",
+      taskId: "task-1",
+      error: "The server is limiting requests. Try again later.",
+      retryAfterMs: 120_000,
+      status: 429,
+    });
+  });
+
+  it("carries a 410's status beside its words so a retired model is quarantined", async () => {
+    // Intent: upstream issue #3699, a custom provider's 410 retires the model typed.
+    expect(await turnFailed(new CustomApiError("server", 410))).toEqual({
+      type: "turn_failed",
+      taskId: "task-1",
+      error: "The server refused the request (410).",
+      status: 410,
+    });
+  });
+
+  it("hands the connection owner the failed turn's model and error", async () => {
+    // Intent: upstream issue #3699, a custom 429 records its hold against the model that answered.
+    const seen: { category: string; model: string }[] = [];
+    const stream = customApiStream(
+      async () => {
+        throw new CustomApiError("rate-limit", 429, undefined, undefined, undefined, 5_000);
+      },
+      (error, modelId) => seen.push({ category: error.category, model: modelId }),
+    );
+    for await (const _event of stream(model, normalizeContext({ messages: [] }), {})) {
+      // Drain the stream to let the failed turn report itself.
+    }
+    expect(seen).toEqual([{ category: "rate-limit", model: model.id }]);
+  });
 });

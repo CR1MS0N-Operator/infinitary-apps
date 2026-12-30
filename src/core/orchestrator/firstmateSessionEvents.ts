@@ -216,6 +216,8 @@ export class FirstmateSessionEvents {
       this.host.turn.failed = true;
       this.host.turn.contextOverflow = event.contextOverflow === true;
       this.host.turn.replyRefused = event.replyRefused;
+      this.host.turn.retryAfterMs = event.retryAfterMs;
+      this.host.turn.status = event.status;
       this.limitCut = firstmateTimeLimitCut(event.error) ?? this.limitCut;
       if (event.cutOff && this.host.seat.boundAccountId) {
         this.host.options.noteCutOff?.(this.host.seat.boundAccountId, event.cutOff);

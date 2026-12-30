@@ -14,6 +14,7 @@ import {
   type FlagshipVaultView,
 } from "../../src/core/orchestrator/flagship";
 import { appPathsFor } from "../../src/core/paths";
+import type { BreakerVault } from "../../src/core/pi/breakerVault";
 import type { ModelRuntime } from "../../src/core/pi/types";
 import type { ModelSession, SessionFactory, SessionSpec } from "../../src/core/session/session";
 import { CardStore } from "../../src/core/storage/cardStore";
@@ -106,6 +107,8 @@ export function setupWithFlagship(options: {
   scheduler?: Parameters<typeof createTrackedAgent>[0]["scheduler"];
   /** The first mate's side of a usage ledger: a real one's records (`firstmateUsage`) replace `usages`. */
   usage?: Partial<ReturnType<typeof firstmateUsage>>;
+  /** The shared breaker's view, when the test reads its account and model holds. */
+  breaker?: BreakerVault;
 }) {
   const realClaude = typeof options.claudeSeat === "object" ? options.claudeSeat : undefined;
   const paths = appPathsFor(realClaude?.userData ?? scratchDir("infinitary-agent-"));
@@ -211,6 +214,7 @@ export function setupWithFlagship(options: {
     binding: (accountId) => ({
       via: find(accountId)?.providerId === "anthropic-claude" ? "default-login" : "pi-runtime",
     }),
+    ...(options.breaker ? { breaker: options.breaker } : {}),
   };
   const flagshipOptions: FlagshipOptions = {
     vault,
@@ -295,6 +299,7 @@ export function setupWithFlagship(options: {
   });
   return {
     agent,
+    flagship,
     paths,
     settings,
     events,

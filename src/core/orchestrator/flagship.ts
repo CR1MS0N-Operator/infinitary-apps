@@ -23,6 +23,7 @@ import { allowanceSpent, boundsNothing } from "@shared/quotaSignals";
 import { usedOn } from "../../shared/accountUseOn";
 import { CUT_OFF_REFUSED, CUT_OFF_SIGNED_OUT } from "../accounts/credentialHealth";
 import { claudeModelName } from "../claude/claudeModels";
+import type { BreakerVault } from "../pi/breakerVault";
 import type { ModelRuntime } from "../pi/types";
 import { effectiveFromProvider, heldReadingNote, limitingResetOf } from "../quota/catalog";
 import { SessionBinder } from "../session/binding";
@@ -91,6 +92,8 @@ export type FlagshipVaultView = {
   cutOff(accountId: string): { class: CutOffClass; resetsAt?: number } | undefined;
   /** A spent allowance held on one model of the account (`AccountVault.modelHolds`). */
   modelHolds?: { held(accountId: string, model: string): { resetsAt: number } | undefined };
+  /** The shared breaker's holds, failures, answers and model snapshots (`AccountVault.breaker`). */
+  breaker?: BreakerVault;
   /** The captain's "Try again" on a refusal; answers whether one stood. */
   tryAgain(accountId: string): boolean;
   /** The captain's "Try again" on a spent allowance a recheck saw unchanged (`AccountVault`). */
@@ -389,6 +392,11 @@ export class Flagship {
         ...(cutOff.resetsAt !== undefined ? { resetsAt: cutOff.resetsAt } : {}),
       };
     }
+    // The shared breaker's account-wide hold (a rolled-up 429 or a typed quota
+    // hold) pauses the seat until its reset.
+    const heldAccount = vault.breaker?.accountHeld(accountId);
+    if (heldAccount?.resetsAt !== undefined)
+      return { class: "no_headroom", resetsAt: heldAccount.resetsAt };
     // A credits-only model refused on its own: the account serves its
     // other models, so only a seat on that one waits.
     const model = this.options.settings.getFirstmateModel?.();
@@ -397,6 +405,11 @@ export class Flagship {
         ? vault.modelHolds?.held(accountId, model.id)
         : undefined;
     if (model && held) return { class: "no_headroom", resetsAt: held.resetsAt, model: model.id };
+    const route =
+      model && model.provider === account.providerId
+        ? vault.breaker?.routeHeld(accountId, model.id)
+        : undefined;
+    if (model && route) return { class: "no_headroom", resetsAt: route.until, model: model.id };
     // An account that keeps going on credits answers past a spent
     // allowance, and so does one the captain tried past its reading; only
     // the provider's own refusal (the cut-off above) stops either.
@@ -405,9 +418,47 @@ export class Flagship {
     return allowanceSpent(effective) ? { class: "no_headroom" } : undefined;
   }
 
-  /** Whether a credits-only model's spent allowance holds `model` on the account. */
+  /** Whether a credits-only model's spent allowance or a breaker hold on `model` holds it. */
   modelHeld(accountId: string, model: string): boolean {
-    return this.options.vault.modelHolds?.held(accountId, model) !== undefined;
+    return (
+      this.options.vault.modelHolds?.held(accountId, model) !== undefined ||
+      this.options.vault.breaker?.routeHeld(accountId, model) !== undefined ||
+      this.options.vault.breaker?.accountHeld(accountId) !== undefined
+    );
+  }
+
+  /** Record a 429 or 410 failure on the shared breaker. */
+  recordRouteFailure(
+    accountId: string,
+    failure: {
+      model: string;
+      reason: "rate_limit" | "deprecated" | "quota" | "server";
+      evidence: string;
+      retryAfterMs?: number;
+      resetsAt?: number;
+      status?: number;
+    },
+  ): { opened: "model" | "account" | null; until?: number } | undefined {
+    return this.options.vault.breaker?.recordRouteFailure(accountId, failure);
+  }
+
+  /** An answered turn on the account and model clears its hold early. */
+  noteAnswered(accountId: string, model: string): void {
+    this.options.vault.breaker?.noteAnswered(accountId, model);
+  }
+
+  /** The reset a hold on this account and model last until, if one stands. */
+  modelHeldUntil(accountId: string, model: string): number | undefined {
+    return (
+      this.options.vault.breaker?.routeHeld(accountId, model)?.until ??
+      this.options.vault.modelHolds?.held(accountId, model)?.resetsAt ??
+      this.options.vault.breaker?.accountHeld(accountId)?.resetsAt
+    );
+  }
+
+  /** The half-open probe fence at a first-mate turn attempt (`BreakerVault.probeGate`). */
+  probeGate(accountId: string, model: string): { ok: true } | { ok: false; until: number } {
+    return this.options.vault.breaker?.probeGate(accountId, model) ?? { ok: true };
   }
 
   /**

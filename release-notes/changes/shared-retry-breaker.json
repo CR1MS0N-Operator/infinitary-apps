@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "shared-retry-breaker",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Your first mate and crewmates wait out a provider limit instead of retrying in a loop",
+      "body": "When a provider says a model is rate-limited or no longer offered, the app now waits out a cooldown instead of retrying in a loop. A model is held after three rate-limit failures in ten minutes, or at once when the provider retires it, with a wait capped at an hour. An answered turn clears the hold early, and one trial attempt goes first when the wait ends. The first mate and crewmates pause on a held model until then.",
+      "noPicture": "The change is the absence of repeated retry attempts while a model is held; no single lasting screen shows it.",
+      "noDocsSite": "No docs-site page describes retry waits or model holds.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

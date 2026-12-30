@@ -130,6 +130,7 @@ export const LEDGER: Ledger = {
       stands("link", "a turn on another computer is confirmed by asking that computer, which answers over the connection", 1),
       stands("one record", BRANCH_HOME, 1),
       stands("owns", "a cut-off is recorded on the computer whose own sign-in met it, which keeps that account", 1),
+      stands("owns", "a provider failure on another computer is recorded on that computer's own account breaker, which keeps the sign-in that met it", 1),
     ],
     "src/core/orchestrator/crewUpdates.ts": [
       stands("one record", "each computer saves the turns that run on it; the home's crew picks its own turns from the task record it holds", 3),
@@ -521,6 +522,7 @@ export const LEDGER: Ledger = {
       },
       reads: {
         "src/core/accounts/homeAccountUpkeep.ts": [stands("owns", OWN_WIRING, 1)],
+        "src/core/session/homeSessionFactories.ts": [stands("owns", OWN_WIRING, 1)],
         "src/core/dispatcher.ts": [
           stands("owns", SETTINGS_ROWS, 4),
           stands(

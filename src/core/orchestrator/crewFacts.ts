@@ -1363,6 +1363,8 @@ export function serveabilityOf(options: CrewSupervisorOptions): AccountServeabil
     },
     known: (account) => machines?.knows(account) ?? true,
     movesByItself: (taskId, account) => here?.movesByItself?.(taskId, account) ?? false,
+    probeGate: (account, model) => here?.probeGate?.(account, model) ?? { ok: true },
+    recordFailure: (account, failure) => here?.recordFailure?.(account, failure),
   };
 }
 

@@ -362,6 +362,25 @@ The fact lives on the account's registry row (`cutOff`, additive: a row an older
   Such a hold keeps its group's name (`AccountView.modelHolds[].limit`), the first mate hears the group's limit rather than usage credits, and a later usage report ends it early once every limit of that group has room.
   The hold keeps the extra usage left the reading showed, and ends at its reset, when a later reading shows more extra usage left (so Recheck allowance ends it once extra usage has room again), when the store names another login, or on the captain's "Try <provider> again".
   The first mate's seat pauses while its own model is held (`Flagship.pause`), and its card offers to move it to another model of the same provider (`docs/architecture.md` §16.8).
+- **The shared breaker's route holds.**
+  A 429 or 410 on one model of an account opens the shared breaker's hold on that model (`ModelHoldBook`,
+  `src/core/pi/modelHolds.ts`,
+  behind `AccountVault.breaker`),
+  distinct from a usage hold above:
+  a 410 opens immediately and quarantines the model until a catalog refresh still lists it (`ModelHoldBook.retireDeprecated`),
+  and a 429 opens after three strikes within 10 minutes,
+  ramping the hold 1,
+  5,
+  15,
+  30 and 60 minutes by hold count with jitter and capping a provider's `Retry-After` at an hour.
+  Two models of one account opening for 429 within the same 10 minutes holds the whole account,
+  and a typed quota cut-off holds the whole account as well.
+  A held model is left out of routing and the active `model-slots` choices without deleting the setting,
+  counts as no room for work choosing an account (`AccountPool.heldModels`),
+  and holds its crew lanes (`docs/inbox.md`,
+  "A lane on a withheld account").
+  At a hold's end a single half-open probe attempt goes first (`ModelHoldBook.probeGate`);
+  an answer clears the hold early, and a repeated 429 or 410 reopens it.
 - **Clearing, only when a fact changes** (owner Q1 a: never an automatic attempt).
   Each fact carries the stamp it was seen under (`CredentialStamp`): which login the store holds (a digest of the account and organisation the client's config names), when the credential was last written (the plain-file store's modification time, else the Keychain item's), and the client's version, projected from the shared store result by `claudeCredentialStamp` and never carrying a token.
   Its existing digest and file-first modification-date format stay compatible with saved refusals and records of pasted-code logins; neither needs a second reader.

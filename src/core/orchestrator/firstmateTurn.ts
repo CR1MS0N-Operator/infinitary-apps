@@ -68,6 +68,10 @@ export type FirstmateTurn = {
   refusal?: { words: string; inARow: number; stopsAt: number; ofConversation: boolean };
   /** That cut-off paused the seat: the ladder's card speaks for it. */
   pausing: boolean;
+  /** The provider's Retry-After beside a 429 failure. */
+  retryAfterMs?: number;
+  /** The HTTP status beside a provider failure. */
+  status?: number;
   /** The captain's live words the running turn carries on no inbox row. */
   liveCaptain?: AcceptedSteer;
   /** The captain interrupted the turn, and what it was doing then: it takes in and runs nothing more. */
@@ -92,6 +96,8 @@ export function beginTurn(turn: FirstmateTurn): void {
     cutOff: undefined,
     refusal: undefined,
     pausing: false,
+    retryAfterMs: undefined,
+    status: undefined,
     interrupted: undefined,
   } satisfies Partial<FirstmateTurn>);
   turn.read.clear();
@@ -139,6 +145,8 @@ export type TurnEnd =
         replyRefused: ReplyRefused | undefined;
         pausing: boolean;
         recoverContext: boolean;
+        retryAfterMs: number | undefined;
+        status: number | undefined;
       };
     };
 
@@ -183,6 +191,8 @@ export function endedTurn(
       replyRefused: threw ? undefined : turn.replyRefused,
       pausing: turn.cutOff !== undefined && turn.pausing,
       recoverContext,
+      retryAfterMs: turn.retryAfterMs,
+      status: turn.status,
     },
   };
 }

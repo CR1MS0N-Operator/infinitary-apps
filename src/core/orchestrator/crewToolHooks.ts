@@ -1135,6 +1135,8 @@ export class CrewToolHooks {
         task.lastTurnWindowTooSmall = event.windowTooSmall;
         task.lastTurnRefused = event.refused;
         task.lastTurnServerReason = event.serverReason;
+        task.lastTurnRetryAfterMs = event.retryAfterMs;
+        task.lastTurnStatus = event.status;
         task.lastTurnReplyRefused = event.replyRefused;
         task.lastTurnBypassWithheld = event.bypassWithheld;
         task.lastTurnCut = event.cut;

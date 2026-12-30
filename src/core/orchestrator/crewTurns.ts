@@ -18,6 +18,7 @@ import { computerBehind } from "../connection/contractChanges";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { capWithOverflow } from "../overflow";
 import { crewmateHandoverDir } from "../paths";
+import { breakerFailureReason } from "../pi/modelHolds";
 import { NotOpenThere, UseOnRefusal } from "../placed/crewMachines";
 import { localYesRefusalOf } from "../policy/localYes";
 import { ClientStartShortage, LOCAL_MACHINE_ID, StoppedBeforeStartError } from "../session/session";
@@ -225,6 +226,17 @@ export class CrewTurns {
     if (boundLeftOut(this.core, task.id, task.accountId) || approvalLeftOut(this.core, task)) {
       this.core.options.inbox.reparkUndelivered(inboxIds);
       return releaseLeftOut(this.core, task);
+    }
+    // The one half-open probe on a lapsed breaker hold: another attempt in
+    // its lease waits at the lease's end instead of releasing together.
+    const heldModel = task.session?.modelRef();
+    const gate =
+      task.accountId && heldModel && this.core.facts.machineOf(task.id) === LOCAL_MACHINE_ID
+        ? this.core.facts.serveability()?.probeGate?.(task.accountId, heldModel.id)
+        : undefined;
+    if (gate && !gate.ok) {
+      this.core.options.inbox.holds.postpone(inboxIds, gate.until);
+      return;
     }
     // A new conversation hears why first, on this turn, even when the row
     // was queued after the message it rides.
@@ -500,6 +512,8 @@ export class CrewTurns {
     task.lastTurnStartShortage = undefined;
     task.lastTurnRefused = undefined;
     task.lastTurnServerReason = undefined;
+    task.lastTurnRetryAfterMs = undefined;
+    task.lastTurnStatus = undefined;
     task.lastTurnReplyRefused = undefined;
     task.retryFoldSteered = undefined;
     task.heardRows = undefined;
@@ -933,6 +947,8 @@ export class CrewTurns {
     const modelRefused = providerError !== undefined ? task.lastTurnRefused : undefined;
     const bypassWithheld = providerError !== undefined ? task.lastTurnBypassWithheld : undefined;
     const serverReason = providerError !== undefined ? task.lastTurnServerReason : undefined;
+    const retryAfterMs = providerError !== undefined ? task.lastTurnRetryAfterMs : undefined;
+    const status = providerError !== undefined ? task.lastTurnStatus : undefined;
     const startShortage = providerError !== undefined ? task.lastTurnStartShortage : undefined;
     const replyRefused = providerError !== undefined ? task.lastTurnReplyRefused : undefined;
     const refusal =
@@ -944,6 +960,28 @@ export class CrewTurns {
             serverReason,
             replyRefused,
           });
+    // The shared breaker counts a turn's 429 or 410 on the model its account
+    // last served, never a computer's own sign-in.
+    let heldUntil: number | undefined;
+    if (
+      providerError &&
+      task.accountId &&
+      this.core.facts.machineOf(task.id) === LOCAL_MACHINE_ID
+    ) {
+      const model = task.session?.modelRef();
+      const reason = breakerFailureReason(providerError, status);
+      if (model && reason) {
+        const serveability = this.core.facts.serveability();
+        const opened = serveability?.recordFailure?.(task.accountId, {
+          model: model.id,
+          reason,
+          evidence: providerError.slice(0, 200),
+          ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
+          ...(status !== undefined ? { status } : {}),
+        });
+        heldUntil = opened?.until ?? serveability?.modelHeld?.(task.accountId, model.id)?.resetsAt;
+      }
+    }
     task.lastTurnError = undefined;
     task.lastTurnCutOff = undefined;
     task.lastTurnContextOverflow = undefined;
@@ -952,6 +990,8 @@ export class CrewTurns {
     task.lastTurnStartShortage = undefined;
     task.lastTurnRefused = undefined;
     task.lastTurnServerReason = undefined;
+    task.lastTurnRetryAfterMs = undefined;
+    task.lastTurnStatus = undefined;
     task.lastTurnReplyRefused = undefined;
     task.lastTurnBypassWithheld = undefined;
     const recoverContext = overflowed && !windowTooSmall && !task.contextRecovered;
@@ -1127,11 +1167,13 @@ export class CrewTurns {
           inFlight,
           cutOff?.class === "no_headroom" && cutOff.resetsAt !== undefined
             ? { notBefore: cutOff.resetsAt }
-            : cutOff
-              ? {}
-              : refusal !== undefined
-                ? { refusal }
-                : {},
+            : heldUntil !== undefined
+              ? { dueAt: heldUntil }
+              : cutOff
+                ? {}
+                : refusal !== undefined
+                  ? { refusal }
+                  : {},
         );
       } else if (tooLong) {
         this.core.watch.releaseTooLong(inFlight, tooLong);

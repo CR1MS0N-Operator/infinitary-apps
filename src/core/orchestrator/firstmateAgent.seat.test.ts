@@ -32,6 +32,8 @@ import {
   tick,
   toolsOf,
 } from "../../../tests/helpers/firstmateHarness";
+import { BreakerVault } from "../pi/breakerVault";
+import { DEPRECATED_HOLD_UNTIL, ModelHoldBook, PROBE_LEASE_MS, type Row } from "../pi/modelHolds";
 import type { ModelRuntime } from "../pi/types";
 import { compactionNow } from "../session/compaction";
 import { FIRSTMATE_RECIPIENT, type InboxStore } from "../storage/inboxStore";
@@ -1594,5 +1596,124 @@ describe("a quit while the seat attaches: nothing it started writes after the qu
     expect(session.prompts).toEqual([]);
     expect(f.agent.sessionFile()).toBeNull();
     expect(f.cards()).toEqual([]);
+  });
+});
+
+function breakerOver(rows: Record<string, Row>, now: () => number = Date.now) {
+  const book = new ModelHoldBook({
+    row: (accountId) => (rows[accountId] ??= {}),
+    save: () => {},
+    changed: () => {},
+    now,
+  });
+  const breaker = new BreakerVault({
+    modelHolds: book,
+    cutOff: () => undefined,
+    availableModelsByAccount: () => [],
+  });
+  return { book, breaker };
+}
+
+function seatSetup(breaker: BreakerVault) {
+  const t = setupWithFlagship({
+    claudeSeat: true,
+    accounts: [claudeLogin()],
+    availableModels: [CLAUDE_MODEL],
+    breaker,
+  });
+  t.settings.setFirstmateBinding(CLAUDE_MODEL, CLAUDE_ACCOUNT);
+  t.setHeadroom(CLAUDE_ACCOUNT, 80);
+  return t;
+}
+
+describe("the first mate's seat with the shared breaker", () => {
+  it("holds the seat's account and model on a 410 and waits the lane until the hold ends", async () => {
+    const rows: Record<string, Row> = {};
+    const { book, breaker } = breakerOver(rows);
+    const t = seatSetup(breaker);
+    await t.agent.converse("hello");
+    const seat = t.sessions[0] as FakeSession | undefined;
+    expect(seat).toBeDefined();
+    seat?.emit({
+      type: "turn_failed",
+      taskId: "firstmate",
+      error: "410 ModelDeprecated",
+      status: 410,
+    });
+    seat?.emit({ type: "turn_end", taskId: "firstmate" });
+    seat?.emit({ type: "turn_closed" });
+    seat?.resolveNextPrompt();
+    await tick();
+
+    expect(book.routeHeld(CLAUDE_ACCOUNT, CLAUDE_MODEL.id)).toMatchObject({
+      reason: "deprecated",
+      until: DEPRECATED_HOLD_UNTIL,
+    });
+    const waiting = t.inbox.allFor(FIRSTMATE_RECIPIENT).filter((row) => row.origin === "captain");
+    expect(waiting[0]?.nextAttemptAt).toBe(DEPRECATED_HOLD_UNTIL);
+    expect(t.flagship.pause(CLAUDE_ACCOUNT)).toEqual({
+      class: "no_headroom",
+      resetsAt: DEPRECATED_HOLD_UNTIL,
+      model: CLAUDE_MODEL.id,
+    });
+    expect(t.flagship.probeGate(CLAUDE_ACCOUNT, CLAUDE_MODEL.id)).toEqual({
+      ok: false,
+      until: DEPRECATED_HOLD_UNTIL,
+    });
+  });
+
+  it("lets one probe through after a lapsed hold and clears the hold when the model answers", async () => {
+    const now = Date.now();
+    const rows: Record<string, Row> = {
+      [CLAUDE_ACCOUNT]: {
+        routeHolds: {
+          [CLAUDE_MODEL.id]: {
+            since: now - 60_000,
+            until: now - 1,
+            reason: "rate_limit",
+            strikes: 3,
+            evidence: "status 429",
+          },
+        },
+      },
+    };
+    const { book, breaker } = breakerOver(rows);
+    const t = seatSetup(breaker);
+    // The lapsed hold opens a probe lease for this turn, not another wait.
+    expect(breaker.routeHeld(CLAUDE_ACCOUNT, CLAUDE_MODEL.id)).toBeUndefined();
+    await t.agent.converse("hello");
+    const seat = t.sessions[0] as FakeSession | undefined;
+    expect(seat).toBeDefined();
+    expect(rows[CLAUDE_ACCOUNT]?.routeHolds?.[CLAUDE_MODEL.id]?.probeUntil).toBe(
+      now + PROBE_LEASE_MS,
+    );
+
+    // A turn that answers clears the probe-held strikes from the row.
+    seat?.emitTurnEnd("Done.");
+    seat?.resolveNextPrompt();
+    await tick();
+    expect(book.routeHeld(CLAUDE_ACCOUNT, CLAUDE_MODEL.id)).toBeUndefined();
+    expect(rows[CLAUDE_ACCOUNT]?.routeHolds?.[CLAUDE_MODEL.id]).toBeUndefined();
+  });
+
+  it("leaves the seat unheld for a failure that is not a breaker reason", async () => {
+    const rows: Record<string, Row> = {};
+    const { breaker } = breakerOver(rows);
+    const t = seatSetup(breaker);
+    await t.agent.converse("hello");
+    const seat = t.sessions[0] as FakeSession | undefined;
+    expect(seat).toBeDefined();
+    seat?.emit({
+      type: "turn_failed",
+      taskId: "firstmate",
+      error: "upstream 529",
+      status: 529,
+    });
+    seat?.emit({ type: "turn_end", taskId: "firstmate" });
+    seat?.emit({ type: "turn_closed" });
+    seat?.resolveNextPrompt();
+    await tick();
+    expect(rows[CLAUDE_ACCOUNT]?.routeHolds).toBeUndefined();
+    expect(t.flagship.pause(CLAUDE_ACCOUNT)).toBeUndefined();
   });
 });

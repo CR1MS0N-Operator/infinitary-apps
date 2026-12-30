@@ -54,6 +54,7 @@ export function startHomeAccountCards({
     | "onAllowanceReaderChange"
     | "onCustomLimitRefused"
     | "comingSoonHeld"
+    | "breaker"
   >;
   homeQuota: Pick<HomeQuota, "forgetLogin" | "readerChanged" | "limitRefused">;
   firstmate: Pick<FirstmateAgent, "onCutOffChanged">;
@@ -105,6 +106,18 @@ export function startHomeAccountCards({
   // same store reader; there is no separate focus-time identity check.
   vault.onLoginChange((accountId) => homeQuota.forgetLogin(accountId));
   vault.onAllowanceReaderChange((accountId) => homeQuota.readerChanged(accountId));
-  vault.onCustomLimitRefused((accountId) => homeQuota.limitRefused(accountId));
+  vault.onCustomLimitRefused((accountId, refusal) => {
+    if (refusal) {
+      vault.breaker.recordRouteFailure(accountId, {
+        model: refusal.model,
+        reason: "rate_limit",
+        // i18n-exempt: breaker evidence kept on the account row, a provider status never shown to a person
+        evidence: `status 429${refusal.retryAfterMs !== undefined ? ` retry-after ${refusal.retryAfterMs}ms` : ""}`,
+        ...(refusal.retryAfterMs !== undefined ? { retryAfterMs: refusal.retryAfterMs } : {}),
+        ...(refusal.status !== undefined ? { status: refusal.status } : {}),
+      });
+    }
+    homeQuota.limitRefused(accountId);
+  });
   return { claudeCards, syncClaudeCards, syncSignInAgain };
 }

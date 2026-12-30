@@ -206107,6 +206107,12 @@
                                 "serverReason": {
                                   "type": "string"
                                 },
+                                "retryAfterMs": {
+                                  "type": "number"
+                                },
+                                "status": {
+                                  "type": "number"
+                                },
                                 "replyRefused": {
                                   "type": "object",
                                   "properties": {
@@ -208795,6 +208801,12 @@
                                     },
                                     "serverReason": {
                                       "type": "string"
+                                    },
+                                    "retryAfterMs": {
+                                      "type": "number"
+                                    },
+                                    "status": {
+                                      "type": "number"
                                     },
                                     "replyRefused": {
                                       "type": "object",
@@ -213933,6 +213945,12 @@
               },
               "serverReason": {
                 "type": "string"
+              },
+              "retryAfterMs": {
+                "type": "number"
+              },
+              "status": {
+                "type": "number"
               },
               "replyRefused": {
                 "type": "object",

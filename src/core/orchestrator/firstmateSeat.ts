@@ -28,6 +28,7 @@ import type { FirstmatePaused } from "../storage/settingsStore";
 import { QUIT_SETTLE_MS } from "./crewRuntime";
 import type { BeginDecision } from "./decisionCapture";
 import type { FirstmateAgentOptions } from "./firstmateAgent";
+import { FirstmateBreaker } from "./firstmateBreaker";
 import {
   crewOnlyFirstmate,
   deriveModelForProvider,
@@ -187,6 +188,7 @@ export class FirstmateSeat {
     | undefined;
 
   readonly refusals: FirstmateRefusals;
+  readonly breaker: FirstmateBreaker;
 
   constructor(
     private readonly options: FirstmateAgentOptions,
@@ -198,6 +200,7 @@ export class FirstmateSeat {
     );
     this.localSeat = options.localOrchestrator;
     this.refusals = new FirstmateRefusals(options, this);
+    this.breaker = new FirstmateBreaker(options, this);
     this.summaryPoint = new SeatSummaryPoint(options.settings);
     this.seats = options.seats ?? {
       pi: createPiSessionFactory({ agentDir: options.paths.piAgentDir }),
@@ -956,7 +959,7 @@ export class FirstmateSeat {
   }
 
   private async admitSession(initial: ModelSession): Promise<ModelSession | undefined> {
-    if (this.runawayRefused) return undefined;
+    if (this.runawayRefused || !this.breaker.probeGate().ok) return undefined;
     let session = initial;
     // The client starts again on the same conversation at the coming prompt.
     if (this.summaryPoint.moved()) void session.detach();

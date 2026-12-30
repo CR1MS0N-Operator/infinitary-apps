@@ -24,7 +24,7 @@ export function customApiStream(
    * Every failed turn the caller did not cancel, with its translated error;
    * local failures arrive too, so the owner picks the classes it acts on.
    */
-  refused?: (error: CustomApiError) => void,
+  refused?: (error: CustomApiError, modelId: string) => void,
 ): StreamFunction<string, SimpleStreamOptions> {
   return (model, context, options) => {
     const stream = createAssistantMessageEventStream();
@@ -51,7 +51,7 @@ export function customApiStream(
         );
       } catch (error) {
         const safe = error instanceof CustomApiError ? error : new CustomApiError("malformed");
-        if (!options?.signal?.aborted) refused?.(safe);
+        if (!options?.signal?.aborted) refused?.(safe, model.id);
         const unknown = Number.NaN;
         const message: AssistantMessage = {
           role: "assistant",
@@ -123,19 +123,61 @@ export function customReplyRefusal(
     if (type === CUSTOM_REPLY_DIAGNOSTIC) return replyRefusedOf(details);
 }
 
+/** The diagnostic a failed turn's message carries the provider's wait and status in, beside the words. */
+const CUSTOM_WAIT_DIAGNOSTIC = "custom_api_wait";
+
+/** The provider's own wait and HTTP status a custom connection's failed turn carries. */
+export function customWaitFacts(message: Pick<AssistantMessage, "diagnostics">): {
+  retryAfterMs?: number;
+  status?: number;
+} {
+  for (const { type, details } of message.diagnostics ?? []) {
+    if (type !== CUSTOM_WAIT_DIAGNOSTIC || !details) continue;
+    const retryAfterMs = Number(details.retryAfterMs);
+    const status = Number(details.status);
+    return {
+      ...(Number.isFinite(retryAfterMs) ? { retryAfterMs } : {}),
+      ...(Number.isFinite(status) ? { status } : {}),
+    };
+  }
+  return {};
+}
+
 /** The typed fact a failed turn's message carries beside its words, if there is one. */
 function turnFacts(error: CustomApiError): Pick<AssistantMessage, "diagnostics"> {
   const carried = (type: string, details: Record<string, string | boolean>) => ({
     diagnostics: [{ type, timestamp: Date.now(), details }],
   });
-  if (error instanceof CustomReplyRefusedError)
-    return carried(CUSTOM_REPLY_DIAGNOSTIC, {
-      rule: error.rule,
-      ...(error.conversation ? { conversation: true } : {}),
-    });
-  return refusedRequest(error) && error.reason
-    ? carried(CUSTOM_REFUSAL_DIAGNOSTIC, { reason: error.reason })
-    : {};
+  // Only a rate-limit or deprecation wait is a fact the breaker reads; other
+  // statuses stay out of the message so existing failure words and shapes hold.
+  const wait: Record<string, string> = {};
+  if (error.retryAfterMs !== undefined) wait.retryAfterMs = String(error.retryAfterMs);
+  const rateOrDeprecated = error.status === 429 || error.status === 410;
+  if (rateOrDeprecated && error.status !== undefined) wait.status = String(error.status);
+  const waitDiagnostic =
+    Object.keys(wait).length > 0
+      ? {
+          type: CUSTOM_WAIT_DIAGNOSTIC,
+          timestamp: Date.now(),
+          details: wait,
+        }
+      : undefined;
+  const base =
+    error instanceof CustomReplyRefusedError
+      ? carried(CUSTOM_REPLY_DIAGNOSTIC, {
+          rule: error.rule,
+          ...(error.conversation ? { conversation: true } : {}),
+        })
+      : refusedRequest(error) && error.reason
+        ? carried(CUSTOM_REFUSAL_DIAGNOSTIC, { reason: error.reason })
+        : {};
+  if (!waitDiagnostic) return base;
+  const existing =
+    (base as { diagnostics?: NonNullable<AssistantMessage["diagnostics"]> }).diagnostics ?? [];
+  return {
+    ...base,
+    diagnostics: [...existing, waitDiagnostic],
+  };
 }
 
 /** A request the server refused with a 4xx no other category names. */

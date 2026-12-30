@@ -3,6 +3,14 @@ import { outside, physical, record } from "./limits-ledger.ts";
 
 /** The part of LIMITS for `src/core`. */
 export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // A provider's Retry-After wait is honoured up to an hour so a dead route
+  // stops retrying for the day.
+  "src/core/pi/modelHolds.ts": {
+    RETRY_AFTER_CAP_MS: record(
+      "a longer Retry-After holds the model for 60 minutes; the next 429 opens with a fresh wait, and a probe or answered turn clears it early",
+    ),
+  },
+
   // A task browser's guard opens each connection to a local server with one
   // line of a secret, a port and an address, under 100 bytes in all
   // (docs/task-browser.md, "Where a page may go").

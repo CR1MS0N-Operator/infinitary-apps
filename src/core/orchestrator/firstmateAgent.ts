@@ -31,6 +31,7 @@ import { AskCapture } from "./askCapture";
 import { CommandWaits, commandStore } from "./commandWaits";
 import { DecisionCapture, type ServedInput } from "./decisionCapture";
 import { feedbackStuck, startFeedbackTask } from "./feedbackStart";
+import { recordTurnFailure, turnFailureRelease } from "./firstmateBreaker";
 import { FirstmateContext } from "./firstmateContext";
 import { FirstmateLane, servedTurn } from "./firstmateLane";
 import { premiumCanServe } from "./firstmateModelPick";
@@ -1489,12 +1490,13 @@ export class FirstmateAgent {
     const failed = end.failure !== undefined;
     const cutOff = end.failure?.cutOff;
     const pausing = end.failure?.pausing ?? false;
+    const heldUntil = recordTurnFailure(this.seat.breaker, end.failure, failed, pausing);
     if (inboxRows && inboxRows.length > 0) {
       const ids = inboxRows.map((row) => row.id);
       if (end.kind === "failed") {
         this.options.inbox.holds.releaseAfterProviderFailure(
           ids,
-          cutOff?.resetsAt !== undefined ? { notBefore: cutOff.resetsAt } : {},
+          turnFailureRelease(cutOff, heldUntil),
         );
       } else if (end.kind === "broke") {
         this.options.inbox.release(ids);
@@ -1539,10 +1541,11 @@ export class FirstmateAgent {
         this.options.inbox.markDelivered(ids);
         this.options.inbox.holds.releaseAfterProviderFailure(
           ids,
-          cutOff?.resetsAt !== undefined ? { notBefore: cutOff.resetsAt } : {},
+          turnFailureRelease(cutOff, heldUntil),
         );
       }
     } else {
+      this.seat.breaker.noteAnswered();
       this.options.supervisor.cards.hostCards.withdrawHostCard(
         FIRSTMATE_FAILURE_CARD_ID,
         "recovered",

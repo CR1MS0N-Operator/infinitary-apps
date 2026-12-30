@@ -176,7 +176,9 @@ type Live = {
 export class CustomApiAccountOwner {
   private readonly drafts = new Map<string, Draft>();
   private readonly live = new Map<string, Live>();
-  private readonly limitListeners = new Set<(accountId: string) => void>();
+  private readonly limitListeners = new Set<
+    (accountId: string, refusal?: { model: string; retryAfterMs?: number; status?: number }) => void
+  >();
   private keptValues: CustomKeptValues | undefined;
   /** A saved connection could not be read, so what it keeps in Secrets is not known. */
   private unread = false;
@@ -900,7 +902,12 @@ export class CustomApiAccountOwner {
    * (docs/custom-api.md, "An allowance reader"). A model check's refusal is
    * not a turn and calls nothing.
    */
-  onLimitRefused(listener: (accountId: string) => void): () => void {
+  onLimitRefused(
+    listener: (
+      accountId: string,
+      refusal?: { model: string; retryAfterMs?: number; status?: number },
+    ) => void,
+  ): () => void {
     this.limitListeners.add(listener);
     return () => this.limitListeners.delete(listener);
   }
@@ -1286,9 +1293,14 @@ export class CustomApiAccountOwner {
             throw error;
           }
         },
-        (error) => {
+        (error, modelId) => {
           if (error.category !== "rate-limit") return;
-          for (const listener of this.limitListeners) listener(live.ref.accountId);
+          const refusal = {
+            model: modelId,
+            ...(error.retryAfterMs !== undefined ? { retryAfterMs: error.retryAfterMs } : {}),
+            ...(error.status !== undefined ? { status: error.status } : {}),
+          };
+          for (const listener of this.limitListeners) listener(live.ref.accountId, refusal);
         },
       ),
       models: input.models
