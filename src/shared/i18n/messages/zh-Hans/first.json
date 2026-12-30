@@ -8,5 +8,15 @@
   "firstCrewmateNowWatch": "不必盯着看",
   "firstCrewmateNowWorks": "船员在工作",
   "firstCrewmatePutAway": "你可以收起这张卡片。工作会继续进行，同时你也可以让我做别的事。",
-  "firstCrewmateTitle": "一位船员已接手"
+  "firstCrewmateTitle": "一位船员已接手",
+  "firstFallbackAsk": "{from} 已被搁置。是否切换到 {to}（{why}）？",
+  "firstFallbackCardTitle": "大副需要新的模型",
+  "firstFallbackCostsMore": "费用更高",
+  "firstFallbackDeprecated": "不再提供",
+  "firstFallbackLowerSlot": "位于更低的档位",
+  "firstFallbackMoved": "大副已从 {from} 切换到 {to}。原因：{why}。",
+  "firstFallbackOtherProvider": "属于其他提供商",
+  "firstFallbackRateLimited": "触发速率限制",
+  "firstFallbackUnknownPrice": "价格未知",
+  "firstFallbackUnknownSlot": "档位未知"
 }

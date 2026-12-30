@@ -8,5 +8,15 @@
   "firstCrewmateNowWatch": "No hace falta vigilarlo",
   "firstCrewmateNowWorks": "Un tripulante trabaja",
   "firstCrewmatePutAway": "Puedes guardar esta tarjeta. El trabajo sigue, y mientras tanto puedes pedirme otra cosa.",
-  "firstCrewmateTitle": "Un tripulante se encarga"
+  "firstCrewmateTitle": "Un tripulante se encarga",
+  "firstFallbackAsk": "{from} está retenido. ¿Mover a {to}, que {why}?",
+  "firstFallbackCardTitle": "Tu primer oficial necesita un modelo nuevo",
+  "firstFallbackCostsMore": "cuesta más",
+  "firstFallbackDeprecated": "ya no se ofrece",
+  "firstFallbackLowerSlot": "está en una franja inferior",
+  "firstFallbackMoved": "El primer oficial pasó de {from} a {to}: {why}.",
+  "firstFallbackOtherProvider": "está en otro proveedor",
+  "firstFallbackRateLimited": "limitado por velocidad",
+  "firstFallbackUnknownPrice": "no tiene un precio conocido",
+  "firstFallbackUnknownSlot": "no tiene una franja conocida"
 }

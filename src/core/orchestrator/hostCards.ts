@@ -863,7 +863,7 @@ export function firstmateFallbackAskCard(input: {
 }): HostCard {
   return hostCard({
     id: FIRSTMATE_FALLBACK_ASK_CARD_ID,
-    title: "Your first mate needs a new model",
+    title: m.firstFallbackCardTitle(),
     meta: FIRSTMATE_CARD_META,
     body: `<p>${escapeHtml(input.question)}</p>`,
     actions: [
@@ -880,7 +880,7 @@ export function firstmateFallbackAskCard(input: {
       },
       {
         id: "open-settings",
-        label: "Open settings",
+        label: m.shellCallOpenSettings(),
         variant: "secondary",
         effect: { kind: "open", target: "subscriptions" },
       },

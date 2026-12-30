@@ -8,5 +8,15 @@
   "firstCrewmateNowWatch": "Không cần theo dõi",
   "firstCrewmateNowWorks": "Một thủy thủ đang làm",
   "firstCrewmatePutAway": "Bạn có thể cất thẻ này đi. Công việc vẫn tiếp tục, và trong lúc đó bạn có thể nhờ tôi việc khác.",
-  "firstCrewmateTitle": "Một thủy thủ đang xử lý"
+  "firstCrewmateTitle": "Một thủy thủ đang xử lý",
+  "firstFallbackAsk": "{from} đang bị giữ. Chuyển sang {to}? ({why})",
+  "firstFallbackCardTitle": "Thuyền phó cần một mô hình mới",
+  "firstFallbackCostsMore": "tốn kém hơn",
+  "firstFallbackDeprecated": "không còn được cung cấp",
+  "firstFallbackLowerSlot": "ở bậc thấp hơn",
+  "firstFallbackMoved": "Thuyền phó đã chuyển từ {from} sang {to}. Lý do: {why}.",
+  "firstFallbackOtherProvider": "ở nhà cung cấp khác",
+  "firstFallbackRateLimited": "giới hạn tần suất",
+  "firstFallbackUnknownPrice": "không rõ giá",
+  "firstFallbackUnknownSlot": "không rõ bậc"
 }

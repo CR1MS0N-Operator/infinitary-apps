@@ -8,5 +8,15 @@
   "firstCrewmateNowWatch": "Следить не нужно",
   "firstCrewmateNowWorks": "Член экипажа работает",
   "firstCrewmatePutAway": "Эту карточку можно убрать. Работа продолжается, а вы тем временем можете попросить меня о чём-то ещё.",
-  "firstCrewmateTitle": "Член экипажа взялся за дело"
+  "firstCrewmateTitle": "Член экипажа взялся за дело",
+  "firstFallbackAsk": "{from} удерживается. Перейти на {to}? ({why})",
+  "firstFallbackCardTitle": "Старпому нужна новая модель",
+  "firstFallbackCostsMore": "дороже",
+  "firstFallbackDeprecated": "больше не предлагается",
+  "firstFallbackLowerSlot": "на более низкой ступени",
+  "firstFallbackMoved": "Старпом перешёл с {from} на {to}. Причина: {why}.",
+  "firstFallbackOtherProvider": "у другого провайдера",
+  "firstFallbackRateLimited": "ограничение частоты",
+  "firstFallbackUnknownPrice": "цена неизвестна",
+  "firstFallbackUnknownSlot": "ступень неизвестна"
 }

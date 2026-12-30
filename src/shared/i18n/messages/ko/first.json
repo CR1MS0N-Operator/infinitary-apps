@@ -8,5 +8,15 @@
   "firstCrewmateNowWatch": "지켜볼 필요 없어요",
   "firstCrewmateNowWorks": "선원이 일하는 중",
   "firstCrewmatePutAway": "이 카드는 치워도 돼요. 작업은 계속되고, 그동안 다른 일을 맡겨도 돼요.",
-  "firstCrewmateTitle": "선원이 맡았어요"
+  "firstCrewmateTitle": "선원이 맡았어요",
+  "firstFallbackAsk": "{from}이(가) 보류 중입니다. {to}(으)로 이동할까요? ({why})",
+  "firstFallbackCardTitle": "일등항해사에게 새 모델이 필요합니다",
+  "firstFallbackCostsMore": "비용이 더 높음",
+  "firstFallbackDeprecated": "더 이상 제공되지 않음",
+  "firstFallbackLowerSlot": "더 낮은 슬롯",
+  "firstFallbackMoved": "일등항해사가 {from}에서 {to}(으)로 이동했습니다. 이유: {why}.",
+  "firstFallbackOtherProvider": "다른 제공자",
+  "firstFallbackRateLimited": "속도 제한",
+  "firstFallbackUnknownPrice": "알 수 없는 가격",
+  "firstFallbackUnknownSlot": "알 수 없는 슬롯"
 }

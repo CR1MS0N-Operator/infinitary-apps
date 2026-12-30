@@ -111,6 +111,7 @@ export function startHomeAccountCards({
       vault.breaker.recordRouteFailure(accountId, {
         model: refusal.model,
         reason: "rate_limit",
+        // i18n-exempt: breaker evidence kept on the account row, a provider status never shown to a person
         evidence: `status 429${refusal.retryAfterMs !== undefined ? ` retry-after ${refusal.retryAfterMs}ms` : ""}`,
         ...(refusal.retryAfterMs !== undefined ? { retryAfterMs: refusal.retryAfterMs } : {}),
         ...(refusal.status !== undefined ? { status: refusal.status } : {}),

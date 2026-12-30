@@ -8,5 +8,15 @@
   "firstCrewmateNowWatch": "見守る必要はありません",
   "firstCrewmateNowWorks": "乗組員が作業中",
   "firstCrewmatePutAway": "このカードはしまって大丈夫です。作業は続きますし、その間にほかのことを頼むこともできます。",
-  "firstCrewmateTitle": "乗組員が取りかかりました"
+  "firstCrewmateTitle": "乗組員が取りかかりました",
+  "firstFallbackAsk": "{from} は保留中です。{to} に移動しますか（{why}）。",
+  "firstFallbackCardTitle": "一等航海士に新しいモデルが必要です",
+  "firstFallbackCostsMore": "費用が高い",
+  "firstFallbackDeprecated": "提供終了",
+  "firstFallbackLowerSlot": "下位のスロット",
+  "firstFallbackMoved": "一等航海士は {from} から {to} に移動しました。理由: {why}。",
+  "firstFallbackOtherProvider": "別のプロバイダー",
+  "firstFallbackRateLimited": "レート制限",
+  "firstFallbackUnknownPrice": "価格不明",
+  "firstFallbackUnknownSlot": "スロット不明"
 }

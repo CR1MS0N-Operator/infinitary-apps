@@ -8,5 +8,15 @@
   "firstCrewmateNowWatch": "لا داعي لمراقبته",
   "firstCrewmateNowWorks": "فرد من الطاقم يعمل",
   "firstCrewmatePutAway": "يمكنك إخفاء هذه البطاقة. يستمر العمل، ويمكنك أن تطلب مني شيئًا آخر في الأثناء.",
-  "firstCrewmateTitle": "أحد أفراد الطاقم يتولى الأمر"
+  "firstCrewmateTitle": "أحد أفراد الطاقم يتولى الأمر",
+  "firstFallbackAsk": "{from} معلّق. الانتقال إلى {to}؟ ({why})",
+  "firstFallbackCardTitle": "نائب القبطان يحتاج إلى طراز جديد",
+  "firstFallbackCostsMore": "أكثر تكلفة",
+  "firstFallbackDeprecated": "لم يعد متاحًا",
+  "firstFallbackLowerSlot": "في فئة أدنى",
+  "firstFallbackMoved": "انتقل نائب القبطان من {from} إلى {to}. السبب: {why}.",
+  "firstFallbackOtherProvider": "لدى مزوّد آخر",
+  "firstFallbackRateLimited": "تحديد المعدل",
+  "firstFallbackUnknownPrice": "سعر غير معروف",
+  "firstFallbackUnknownSlot": "فئة غير معروفة"
 }

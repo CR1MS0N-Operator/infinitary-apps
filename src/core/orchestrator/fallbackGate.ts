@@ -1,3 +1,4 @@
+import * as m from "@shared/i18n/messages.generated";
 import type { Slot } from "@shared/modelSlots";
 
 /**
@@ -101,9 +102,9 @@ export function fallbackAnnouncement(
   to: { provider: string; id: string },
   reason: "rate_limit" | "deprecated",
 ): { feedLine: string; recordLine: string } {
-  const why = reason === "deprecated" ? "no longer offered" : "rate-limited";
+  const why = reason === "deprecated" ? m.firstFallbackDeprecated() : m.firstFallbackRateLimited();
   return {
-    feedLine: `Firstmate moved from ${from.id} to ${to.id} because the previous model was ${why}.`,
+    feedLine: m.firstFallbackMoved({ from: from.id, to: to.id, why }),
     recordLine: `fallback ${from.provider}/${from.id} -> ${to.provider}/${to.id}: ${reason}`,
   };
 }
@@ -116,13 +117,13 @@ export function fallbackAskQuestion(
 ): string {
   const why =
     reason === "costlier"
-      ? "costs more"
+      ? m.firstFallbackCostsMore()
       : reason === "lower-slot"
-        ? "sits at a lower slot"
+        ? m.firstFallbackLowerSlot()
         : reason === "unknown-slot"
-          ? "has no known slot"
+          ? m.firstFallbackUnknownSlot()
           : reason === "cross-provider"
-            ? "is on another provider"
-            : "has no known price";
-  return `${from.id} is held. Move to ${to.id}, which ${why}?`;
+            ? m.firstFallbackOtherProvider()
+            : m.firstFallbackUnknownPrice();
+  return m.firstFallbackAsk({ from: from.id, to: to.id, why });
 }
