@@ -1421,7 +1421,7 @@ export class FirstmateAgent {
     this.turn.error = message;
     this.turn.failureKind ??= turnFailureReason(message, false);
     this.seat.noteRunaway(message);
-    this.seat.raiseSessionFailureCard(message);
+    // Failed turns write their one card at the turn's end (`closeTurn`).
   }
 
   private endTurn(
@@ -1640,7 +1640,8 @@ export class FirstmateAgent {
     );
     this.running = false;
     this.lane.turnEnded();
-    this.seat.refusals.turnEnded(session, end);
+    const refusedStuck = this.seat.refusals.turnEnded(session, end);
+    this.seat.showTurnFailure(end, { stuck: refusedStuck });
     const tookIn = this.steers.redeliverUndeliveredSteers(session);
     if (recoverContext) this.seat.detach();
     this.quiet.clear();

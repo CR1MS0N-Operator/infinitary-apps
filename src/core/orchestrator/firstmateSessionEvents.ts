@@ -12,7 +12,7 @@ import type { FirstmateContext } from "./firstmateContext";
 import { servedTurn } from "./firstmateLane";
 import type { FirstmateQuiet } from "./firstmateQuiet";
 import { type FirstmateSeat, formatFlagshipError } from "./firstmateSeat";
-import { conversationSpent, type FirstmateTurn, turnFailureReason } from "./firstmateTurn";
+import { type FirstmateTurn, turnFailureReason } from "./firstmateTurn";
 import { firstmateTimeLimitCut } from "./seat";
 import type { HeldRead } from "./turnSources";
 import type { TurnTimeLimit } from "./turnWakes";
@@ -210,9 +210,9 @@ export class FirstmateSessionEvents {
     }
     if (event.type === "turn_failed") {
       // A provider-failed turn resolves instead of throwing, so runTurn's
-      // catch never sees it - this is that failure's only path to a card
-      // (auth decision or retryable error). The flag also tells runTurn to
-      // release the inbox batch it delivered.
+      // catch never sees it. The flag tells runTurn to release the inbox
+      // batch; the failure is kept on the turn and its one card is written at
+      // turn end (FirstmateSeat.showTurnFailure), one revision per turn.
       this.host.turn.failed = true;
       this.host.turn.contextOverflow = event.contextOverflow === true;
       this.host.turn.replyRefused = event.replyRefused;
@@ -246,9 +246,6 @@ export class FirstmateSessionEvents {
       if (event.cutOff && this.host.seat.pausesOnCutOff()) {
         this.host.turn.pausing = pausing;
         if (this.host.turn.pausing) return;
-      }
-      if (!conversationSpent(this.host.turn) || this.host.contextRecoveryAttempted()) {
-        this.host.seat.raiseSessionFailureCard(event.error);
       }
     } else if (event.type === "turn_end" || event.type === "tool_end") {
       if (event.type === "turn_end" && !this.host.turn.failed && !this.host.turn.interrupted) {

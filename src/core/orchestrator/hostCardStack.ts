@@ -1,6 +1,16 @@
 import type { Card } from "@shared/cards";
 import type { ClaudeAccessSource } from "@shared/claudeAccess";
 import type { CardServiceHost } from "./cardStackTypes";
+import {
+  FAILURE_CARD_THROTTLE_MS,
+  type FailureClass,
+  type FailureHints,
+  failureClassOf,
+  failureRank,
+  isEscalation,
+  roundQuotaCountdown,
+  sameFailureCard,
+} from "./failureCardPolicy";
 import { isWaitingSignInCard } from "./forgeSignInWaits";
 import {
   authDecisionCard,
@@ -219,21 +229,61 @@ export class HostCardStack {
    * (a provider outage across several turns) revises it in place rather
    * than stacking copies.
    */
-  addFirstmateFailureCard(body: string): void {
-    this.putFailureCard(firstmateFailureCard(body));
+  addFirstmateFailureCard(body: string, hints: FailureHints = {}): void {
+    const card = firstmateFailureCard(body);
+    this.putFailureCard(card, failureClassOf(body, hints));
   }
 
   /** The failure card once its lane is stuck at its provider (`firstmateRefusedCard`), in the same place. */
   addFirstmateRefusedCard(input: Parameters<typeof firstmateRefusedCard>[0]): void {
-    this.putFailureCard(firstmateRefusedCard(input));
+    this.putFailureCard(firstmateRefusedCard(input), "refused-stuck");
   }
 
-  private putFailureCard(card: ReturnType<typeof firstmateFailureCard>): void {
+  /** What the standing failure card was written as, and when per class, for the throttle. */
+  private failureCardState:
+    | { writes: Map<FailureClass, number>; rank: number; count: number }
+    | undefined;
+
+  /**
+   * One writer for the failure card (`card-fm-turn-failure`): an identical
+   * raise adds no revision, each failure class rewrites at most once per
+   * ten-minute tick, and a class that escalates (stuck, sign-in, no healthy
+   * model, a runaway stop) or a recovery writes at once.
+   */
+  private putFailureCard(card: ReturnType<typeof firstmateFailureCard>, key: FailureClass): void {
     const existing = this.cards.get(FIRSTMATE_FAILURE_CARD_ID);
+    const now = this.host.now();
+    const next = { ...card, body: roundQuotaCountdown(card.body) };
+    const rank = failureRank(key);
+    if (existing) {
+      if (sameFailureCard(existing, next)) {
+        if (this.failureCardState) this.failureCardState.count += 1;
+        return;
+      }
+      const shownRank = this.failureCardState?.rank ?? failureRank(failureClassOf(existing.body));
+      if (rank < shownRank) return;
+      const state = this.failureCardState;
+      const lastWrite = state?.writes.get(key);
+      const escalate = isEscalation(key) || rank > shownRank;
+      if (
+        state &&
+        !escalate &&
+        lastWrite !== undefined &&
+        now - lastWrite < FAILURE_CARD_THROTTLE_MS
+      ) {
+        state.count += 1;
+        return;
+      }
+    }
     this.put(
-      { ...card, createdAt: existing?.createdAt ?? this.host.now() },
+      { ...next, createdAt: existing?.createdAt ?? now },
       { revise: existing !== undefined },
     );
+    const writes = new Map(
+      existing && this.failureCardState ? this.failureCardState.writes : undefined,
+    );
+    writes.set(key, now);
+    this.failureCardState = { writes, rank, count: 0 };
   }
 
   /**

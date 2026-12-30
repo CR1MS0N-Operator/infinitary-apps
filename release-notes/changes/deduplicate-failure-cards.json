@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "deduplicate-failure-cards",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Your first mate's failure card stops rewriting itself on every tick",
+      "body": "When a provider limit or failure repeats, the first mate's card keeps one update per kind of failure every ten minutes. A countdown now rounds up to a ten-minute step. A new kind of failure, a stuck or sign-in problem, or a recovery still shows at once.",
+      "noPicture": "The change is the absence of repeated failure-card updates; no lasting screen shows it.",
+      "noDocsSite": "No docs-site page describes the first mate's failure card or its update timing.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

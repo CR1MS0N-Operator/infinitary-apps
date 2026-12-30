@@ -25,6 +25,7 @@ import { attachmentPath } from "../attachments";
 import { inSeatCommands } from "../axi/appToolWords";
 import { IntegrationSettingsStore, IntegrationsService } from "../integrations";
 import { initOverflowDir, type MessageFile, withPastedFiles } from "../overflow";
+import { CardStore } from "../storage/cardStore";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { ANSWER_NOTICE_TITLE, ANSWER_ONLY_REFUSAL } from "./answerDelivery";
 import { ANSWER_MISSING_OPENING } from "./captainWakes";
@@ -888,6 +889,22 @@ describe("FirstmateAgent answer delivery", () => {
       expect(states(f)).toEqual(["covered"]);
     },
   );
+
+  it("writes the failure card once at the turn's end, not on the turn_failed event", async () => {
+    // Intent: issue #3700, one writer owns the failure card for a failed turn.
+    const f = setup({ silent: true });
+    await f.agent.converse("hello");
+    f.session.emitTurnFailed("Connection error.");
+    await tick();
+    expect(f.supervisor.cards.get("card-fm-turn-failure")).toBeUndefined();
+    f.session.resolveNextPrompt();
+    await vi.waitFor(() => expect(f.agent.isBusy()).toBe(false));
+    const offers = new CardStore(f.db)
+      .observations("card-fm-turn-failure")
+      .filter((observation) => observation.kind === "offer");
+    expect(offers).toHaveLength(1);
+    expect(f.supervisor.cards.get("card-fm-turn-failure")?.body).toContain("Connection error.");
+  });
 
   it("holds a message a failed turn read and judges it when a turn serves it again", async () => {
     const f = setup({ silent: true });

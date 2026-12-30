@@ -66,29 +66,29 @@ export class FirstmateRefusals {
     };
   }
 
-  /** After the ended turn's rows went back to the lane: `holdStuck` keeps the rows that wait there. */
-  turnEnded(session: ModelSession, end: TurnEnd): void {
+  /** After the ended turn's rows went back to the lane: `holdStuck` keeps the rows that wait there. Answers whether the lane is stuck and its card is owed. */
+  turnEnded(session: ModelSession, end: TurnEnd): boolean {
     const model = session.modelRef();
     if (end.kind === "clean") {
       if (model) this.models.answered(this.host.refusalAccount(model), model.id);
-      return;
+      return false;
     }
-    const { refusal, error, replyRefused } = end.failure;
+    const { refusal } = end.failure;
     if (!refusal) {
       this.inbox.laneRefusals.set(FIRSTMATE_RECIPIENT);
-      return;
+      return false;
     }
     if (model && !refusal.ofConversation)
       this.models.note(this.host.refusalAccount(model), model.id);
     // The next turn asks the model or account just chosen, which refused nothing yet.
     if (this.host.choiceWaits()) {
       this.inbox.holds.endOutage(FIRSTMATE_RECIPIENT);
-      return;
+      return false;
     }
     this.inbox.laneRefusals.set(FIRSTMATE_RECIPIENT, refusal);
-    if (refusal.inARow < refusal.stopsAt) return;
+    if (refusal.inARow < refusal.stopsAt) return false;
     this.inbox.holds.holdStuck(FIRSTMATE_RECIPIENT);
-    this.raiseCard(error ?? "", replyRefused);
+    return true;
   }
 
   /** Retry makes the lane due now and keeps a count of refusals, so one stuck at its provider gets one try. */
@@ -110,11 +110,11 @@ export class FirstmateRefusals {
   }
 
   /**
-   * The failure card once the lane is stuck: it offers another model of the
-   * seat's account that the account has neither refused nor holds, which only
-   * the captain's press moves to.
+   * The refused failure card, written once by the turn-end writer: it offers
+   * another model of the seat's account that the account has neither refused
+   * nor holds, which only the captain's press moves to.
    */
-  private raiseCard(error: string, replyRefused: ReplyRefused | undefined): void {
+  raiseStuckCard(error: string, replyRefused: ReplyRefused | undefined): void {
     const { options } = this;
     const seat = this.host.refusedSeat();
     if (!seat) return;

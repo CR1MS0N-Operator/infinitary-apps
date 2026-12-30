@@ -38,6 +38,7 @@ import {
 } from "./firstmateModelPick";
 import { FirstmateRefusals, type RefusedSeat } from "./firstmateRefusals";
 import type { FirstmateSeatHost } from "./firstmateSeatHost";
+import type { TurnEnd } from "./firstmateTurn";
 import {
   creditsOfferSentence,
   FIRSTMATE_MOVE_BACK_CARD_ID,
@@ -1650,6 +1651,22 @@ export class FirstmateSeat {
   }
 
   /**
+   * The one writer of the failure card at a turn's end (`FirstmateAgent.closeTurn`):
+   * a pausing cut-off or the conversation's first recovery writes none; a
+   * stuck lane shows the refused card, else the session failure card.
+   */
+  showTurnFailure(end: TurnEnd, options: { stuck: boolean }): void {
+    if (end.kind === "clean") return;
+    const failure = end.failure;
+    if (failure.pausing || failure.recoverContext) return;
+    if (options.stuck) {
+      this.refusals.raiseStuckCard(failure.error ?? "", failure.replyRefused);
+      return;
+    }
+    this.raiseSessionFailureCard(failure.error ?? "");
+  }
+
+  /**
    * The sign-in card's body, in product words from what the host knows - the
    * seat's provider and connection - and never the failure's own text: Pi's
    * adds its terminal sign-in instructions and paths into the app's files.
@@ -1747,7 +1764,9 @@ export class FirstmateSeat {
     const body = this.runawayRefused
       ? `${message}\n\nFirstmate will not try again until you press Retry.`
       : message;
-    this.options.supervisor.cards.hostCards.addFirstmateFailureCard(body);
+    this.options.supervisor.cards.hostCards.addFirstmateFailureCard(body, {
+      runStop: this.runawayRefused,
+    });
   }
 
   /**
