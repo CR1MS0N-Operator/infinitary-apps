@@ -5,7 +5,6 @@ import {
   bestSlot,
   chooseFallback,
   type FallbackCandidate,
-  type FallbackRefusal,
   fallbackAnnouncement,
   fallbackAskBody,
   fallbackRefusalWhy,
@@ -97,7 +96,7 @@ export class CrewFallback {
         )
         .then((answer) => {
           if (!answer.ok) {
-            this.ask(taskId, handle, from, choice.to, "unknown-price", candidates, holdUntil);
+            this.ask(taskId, from, choice.to, answer.text, candidates, holdUntil);
             return;
           }
           this.core.options.broadcastEvent({
@@ -113,7 +112,13 @@ export class CrewFallback {
     if (choice.kind === "ask") {
       const key = keyOf(choice.to);
       if (this.declined.get(taskId) === key) return "none";
-      this.ask(taskId, handle, from, choice.to, choice.reason, candidates, holdUntil);
+      const question = m.firstFallbackCrewAsk({
+        task: handle,
+        from: from.name ?? from.id,
+        to: choice.to.name ?? choice.to.id,
+        why: fallbackRefusalWhy(choice.reason),
+      });
+      this.ask(taskId, from, choice.to, question, candidates, holdUntil);
       this.pending.set(taskId, key);
       return "asked";
     }
@@ -122,19 +127,12 @@ export class CrewFallback {
 
   private ask(
     taskId: string,
-    handle: string,
     from: FallbackCandidate,
     to: FallbackCandidate,
-    reason: FallbackRefusal,
+    question: string,
     candidates: readonly FallbackCandidate[],
     holdUntil?: number,
   ): void {
-    const question = m.firstFallbackCrewAsk({
-      task: handle,
-      from: from.name ?? from.id,
-      to: to.name ?? to.id,
-      why: fallbackRefusalWhy(reason),
-    });
     const others = candidates.filter(
       (candidate) => !(candidate.provider === to.provider && candidate.id === to.id),
     );

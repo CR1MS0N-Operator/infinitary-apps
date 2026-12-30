@@ -459,6 +459,39 @@ describe("automatic fallback gate", () => {
         holdUntil,
       }),
     ).toBe("none");
+
+    // Intent: SCR-1596 review R14: a refused crew move names the refusal's words, not unknown price.
+    const refused = vi.fn(async () => ({
+      ok: false,
+      text: "T-t3 could not move: its project does not allow that model.",
+    }));
+    const refusing = new CrewFallback({
+      ...fetchCore([deepseek, qwenFree]),
+      moves: { requestMove: refused },
+    } as never);
+    expect(
+      refusing.afterHold({
+        taskId: "t3",
+        accountId: "acct_a",
+        model: { provider: deepseek.provider, id: deepseek.id },
+        reason: "rate_limit",
+        holdUntil,
+      }),
+    ).toBe("moved");
+    expect(refused).toHaveBeenCalledWith("t3", {
+      by: "firstmate",
+      model: "custom/qwen4-35b",
+    });
+    await vi.waitFor(() => expect(cards.has(crewFallbackAskCardId("t3"))).toBe(true));
+    const refusedCard = cards.get(crewFallbackAskCardId("t3"));
+    expect(refusedCard?.body).toContain(
+      "T-t3 could not move: its project does not allow that model.",
+    );
+    expect(refusedCard?.body).not.toContain("has no known price");
+    expect(refusedCard?.actions.map((action) => action.id)).toEqual([
+      "move-task-to",
+      "keep-waiting",
+    ]);
     cards.dispose();
   });
 });
