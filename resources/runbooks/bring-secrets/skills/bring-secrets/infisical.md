@@ -82,7 +82,13 @@ Universal Auth login with `--plain` stores no profile, so this route leaves an e
 A `reads: "value"` bring has no such problem and returns the whole value.
 So bring a secret whose value contains an apostrophe on its own with `reads: "value"` and leave its name out of the whole-environment `secrets` list.
 Ask the captain whether any value in the folder may hold an apostrophe, or read that name alone instead.
-Other characters, including newlines, `$`, backticks, double quotes and backslashes, come through `dotenv-eval` as `lines` unchanged.
+Other characters, including a `$` that is not a `${NAME}` secret reference, newlines, backticks, double quotes and backslashes, come through `dotenv-eval` as `lines` unchanged.
+
+## Secret references
+
+A `${NAME}` inside a value is an Infisical secret reference.
+`secrets get` and `secrets export` expand it to that name's current value when Infisical can resolve the name; a reference it cannot resolve stays as written.
+The expanded value is what the bring keeps.
 
 ## The source stays as it is
 
