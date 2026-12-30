@@ -131,6 +131,7 @@ export const LEDGER: Ledger = {
       stands("one record", BRANCH_HOME, 1),
       stands("owns", "a cut-off is recorded on the computer whose own sign-in met it, which keeps that account", 1),
       stands("owns", "a provider failure on another computer is recorded on that computer's own account breaker, which keeps the sign-in that met it", 1),
+      stands("owns", "the half-open probe on a lapsed breaker hold is leased on the computer that runs the turn, which keeps that computer's own lane", 1),
     ],
     "src/core/orchestrator/crewUpdates.ts": [
       stands("one record", "each computer saves the turns that run on it; the home's crew picks its own turns from the task record it holds", 3),
