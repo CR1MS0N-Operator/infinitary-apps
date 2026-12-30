@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "infisical-bring-recipe",
+      "reason": "Adds an Infisical recipe beside the move-secrets skill's other recipes so a crewmate can move Infisical secrets into Secrets without seeing a value; no app screen or behavior changes."
+    }
+  ]
+}

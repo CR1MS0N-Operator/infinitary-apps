@@ -1240,7 +1240,13 @@ describe("runbooks over existing prompt and skill doors", () => {
     const { books } = fixture();
     const skillRoot = join(root, "bring-secrets/skills/bring-secrets");
     const files = readdirSync(skillRoot).sort();
-    expect(files).toEqual(["SKILL.md", "automic-vault.md", "dotenv.md", "keychain.md"]);
+    expect(files).toEqual([
+      "SKILL.md",
+      "automic-vault.md",
+      "dotenv.md",
+      "infisical.md",
+      "keychain.md",
+    ]);
     // Every sentence of the guidance, past the skill's listed name and description.
     const guidance = files.flatMap((file) =>
       readFileSync(join(skillRoot, file), "utf8")
@@ -1294,7 +1300,7 @@ describe("runbooks over existing prompt and skill doors", () => {
         from: JSON.parse(from ?? ""),
       })),
     );
-    expect(examples).toHaveLength(7);
+    expect(examples).toHaveLength(11);
     for (const example of examples) expect(validSecretBring(example)).toBe(true);
     books.set("bring-secrets", false);
     expect(books.crew(look).skills.map((entry) => entry.name)).not.toContain("bring-secrets");

@@ -1,6 +1,6 @@
 ---
 name: bring-secrets
-description: Move secrets the captain keeps in another tool (Automic Vault, a .env file, the macOS Keychain) into Secrets with no agent seeing a value. Read only when your task is such a move.
+description: Move secrets the captain keeps in another tool (Automic Vault, Infisical, a .env file, the macOS Keychain) into Secrets with no agent seeing a value. Read only when your task is such a move.
 ---
 
 # Moving secrets into Secrets
@@ -48,6 +48,7 @@ Your report lists the names kept, with their places and references, the names sk
 Read only the file for the tool you are moving from, beside this one:
 
 - Automic Vault: `automic-vault.md`.
+- Infisical: `infisical.md`.
 - A `.env` file: `dotenv.md`.
 - The macOS Keychain: `keychain.md`.
 

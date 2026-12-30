@@ -523,7 +523,12 @@ The card lint refuses an agent's own card that holds a password field and points
 
 ### Bringing secrets from another tool
 
-A captain who keeps secrets in another tool, such as Automic Vault, a `.env` file or the macOS Keychain, brings them into Secrets without any agent holding a value (INF-4718's plan): the reverse of `inject`.
+A captain who keeps secrets in another tool,
+such as Automic Vault,
+Infisical,
+a `.env` file or the macOS Keychain,
+brings them into Secrets without any agent holding a value (INF-4718's plan):
+the reverse of `inject`.
 A value the crew can make itself, such as a random token, is kept the same way from a generator such as `openssl rand -hex 32`, never asked of the captain; the `ask` and `bring` help both say so.
 A crewmate runs `infinitary-secrets-axi bring --from '<JSON>' --reason '<why>' --id <bring>`, where `--from` names the tool in its own word, the source, how its output holds secrets and the names it wants (`SecretBringRequest`, `bring.ts`).
 The source is a program to run,
@@ -698,7 +703,20 @@ A move starts from the captain's words to the first mate, or from Settings → S
 The drafted ask asks for one crewmate on the first mate's own computer; a captain whose tool is on a computer that runs work names that computer in their words instead, and a bring is offered there too ("A tool on a computer that runs work").
 The first mate's `ask_secret` description says, in one sentence, that secrets already in another tool are never asked for: a crewmate moves them with the `bring-secrets` skill.
 That skill is the built-in runbook Moving secrets in (`resources/runbooks/bring-secrets/`), which holds the skill and nothing else, so no session is served any of its guidance: every crewmate's skill list carries its name and one-sentence description, and a crewmate opens it only when its task is a move.
-The skill holds the rules - never run a command that prints a value, never open a secrets file, names only, one bring per source, the source left untouched - and each tool's recipe is its own file beside it, read only for the tool being moved: Automic Vault (`av list --json` for names, then one `av inject +NAME ... -- /usr/bin/env -0` read as `env0` for the value used everywhere and one per project folder with the project's name as the place), a `.env` file (read as `lines`, its names listed on the card first) and the macOS Keychain (`security find-generic-password ... -w` read as a `value`).
+The skill holds the rules - never run a command that prints a value,
+never open a secrets file,
+names only,
+one bring per source,
+the source left untouched - and each tool's recipe is its own file beside it,
+read only for the tool being moved:
+Automic Vault (`av list --json` for names,
+then one `av inject +NAME ... -- /usr/bin/env -0` read as `env0` for the value used everywhere and one per project folder with the project's name as the place),
+Infisical (`secrets-manager secrets get NAME --plain` read as `value`,
+or `secrets-manager secrets export --format dotenv-eval` read as `lines`,
+from the computer's logged-in CLI profile or through `uses` mapping kept universal-auth client ID and secret references to `INFISICAL_UNIVERSAL_AUTH_CLIENT_ID` and `INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET`,
+with a `/bin/sh` wrapper that logs in with `--plain` and exports the token as `INFISICAL_TOKEN` for the read),
+a `.env` file (read as `lines`,
+its names listed on the card first) and the macOS Keychain (`security find-generic-password ... -w` read as a `value`).
 
 ### Handing a kept secret to a connection
 
