@@ -240,9 +240,7 @@ export class HostCardStack {
   }
 
   /** What the standing failure card was written as, and when per class, for the throttle. */
-  private failureCardState:
-    | { writes: Map<FailureClass, number>; rank: number; count: number }
-    | undefined;
+  private failureCardState: { writes: Map<FailureClass, number>; rank: number } | undefined;
 
   /**
    * One writer for the failure card (`card-fm-turn-failure`): an identical
@@ -256,10 +254,7 @@ export class HostCardStack {
     const next = { ...card, body: roundQuotaCountdown(card.body) };
     const rank = failureRank(key);
     if (existing) {
-      if (sameFailureCard(existing, next)) {
-        if (this.failureCardState) this.failureCardState.count += 1;
-        return;
-      }
+      if (sameFailureCard(existing, next)) return;
       const shownRank = this.failureCardState?.rank ?? failureRank(failureClassOf(existing.body));
       if (rank < shownRank) return;
       const state = this.failureCardState;
@@ -271,7 +266,6 @@ export class HostCardStack {
         lastWrite !== undefined &&
         now - lastWrite < FAILURE_CARD_THROTTLE_MS
       ) {
-        state.count += 1;
         return;
       }
     }
@@ -283,7 +277,7 @@ export class HostCardStack {
       existing && this.failureCardState ? this.failureCardState.writes : undefined,
     );
     writes.set(key, now);
-    this.failureCardState = { writes, rank, count: 0 };
+    this.failureCardState = { writes, rank };
   }
 
   /**
