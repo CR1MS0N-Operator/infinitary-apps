@@ -29,6 +29,8 @@ export type FirstmateTurn = {
   replyRefused?: ReplyRefused;
   /** The running turn's failure text, for the ask it files. */
   error?: string;
+  /** The provider's own failure words before the model name is put in front, for the failure card's kind. */
+  rawError?: string;
   /** The coarse kind of this turn's first failure, for Diagnostics; never its text. */
   failureKind?: TurnFailureReason;
   /** The closing assistant text of the running turn: its reply line, a card-thread answer, a fallback question's answer. */
@@ -81,6 +83,7 @@ export function beginTurn(turn: FirstmateTurn): void {
     contextOverflow: false,
     replyRefused: undefined,
     error: undefined,
+    rawError: undefined,
     failureKind: undefined,
     closingText: undefined,
     delivered: false,
@@ -133,6 +136,7 @@ export type TurnEnd =
       failure: {
         reason: TurnFailureReason;
         error: string | undefined;
+        rawError: string | undefined;
         cutOff: CutOff | undefined;
         /** Absent when something else explains the failure, such as a cut-off or a full conversation. */
         refusal: FirstmateTurn["refusal"];
@@ -175,8 +179,9 @@ export function endedTurn(
   return {
     kind: threw ? "broke" : "failed",
     failure: {
-      reason: turn.failureKind ?? turnFailureReason(turn.error, turn.failed),
+      reason: turn.failureKind ?? turnFailureReason(turn.rawError ?? turn.error, turn.failed),
       error: turn.error,
+      rawError: turn.rawError,
       cutOff: turn.cutOff,
       refusal:
         threw || turn.cutOff || turn.contextOverflow || recoverContext ? undefined : turn.refusal,

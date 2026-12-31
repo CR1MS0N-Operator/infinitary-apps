@@ -3,12 +3,9 @@ import type { ClaudeAccessSource } from "@shared/claudeAccess";
 import type { CardServiceHost } from "./cardStackTypes";
 import {
   FAILURE_CARD_THROTTLE_MS,
-  type FailureClass,
-  type FailureHints,
-  failureClassOf,
-  failureRank,
-  isEscalation,
-  roundQuotaCountdown,
+  type FailureCardFacts,
+  type FailureKind,
+  failureKindOf,
   sameFailureCard,
 } from "./failureCardPolicy";
 import { isWaitingSignInCard } from "./forgeSignInWaits";
@@ -229,40 +226,44 @@ export class HostCardStack {
    * (a provider outage across several turns) revises it in place rather
    * than stacking copies.
    */
-  addFirstmateFailureCard(body: string, hints: FailureHints = {}): void {
+  addFirstmateFailureCard(body: string, facts: FailureCardFacts = {}): void {
     const card = firstmateFailureCard(body);
-    this.putFailureCard(card, failureClassOf(body, hints));
+    this.putFailureCard(card, failureKindOf({ error: body, ...facts }));
   }
 
   /** The failure card once its lane is stuck at its provider (`firstmateRefusedCard`), in the same place. */
-  addFirstmateRefusedCard(input: Parameters<typeof firstmateRefusedCard>[0]): void {
-    this.putFailureCard(firstmateRefusedCard(input), "refused-stuck");
+  addFirstmateRefusedCard(
+    input: Parameters<typeof firstmateRefusedCard>[0],
+    facts: FailureCardFacts = {},
+  ): void {
+    this.putFailureCard(firstmateRefusedCard(input), failureKindOf({ ...facts, stuck: true }));
   }
 
-  /** What the standing failure card was written as, and when per class, for the throttle. */
-  private failureCardState: { writes: Map<FailureClass, number>; rank: number } | undefined;
+  /** What the standing failure card was written as, and when per kind and seat, for the throttle. */
+  private failureCardState: { writes: Map<string, number>; key: string; kind: string } | undefined;
 
   /**
    * One writer for the failure card (`card-fm-turn-failure`): an identical
-   * raise adds no revision, each failure class rewrites at most once per
-   * ten-minute tick, and a class that escalates (stuck, sign-in, no healthy
-   * model, a runaway stop) or a recovery writes at once.
+   * raise adds no revision, each failure kind on one model and account
+   * rewrites at most once per ten minutes, and a kind that escalates (stuck,
+   * sign-in, a runaway stop) or a recovery writes at once. A new failure
+   * replaces a stuck card even when its own kind is still throttled.
    */
-  private putFailureCard(card: ReturnType<typeof firstmateFailureCard>, key: FailureClass): void {
+  private putFailureCard(
+    card: ReturnType<typeof firstmateFailureCard>,
+    failure: FailureKind,
+  ): void {
     const existing = this.cards.get(FIRSTMATE_FAILURE_CARD_ID);
     const now = this.host.now();
-    const next = { ...card, body: roundQuotaCountdown(card.body) };
-    const rank = failureRank(key);
+    const state = this.failureCardState;
     if (existing) {
-      if (sameFailureCard(existing, next)) return;
-      const shownRank = this.failureCardState?.rank ?? failureRank(failureClassOf(existing.body));
-      if (rank < shownRank) return;
-      const state = this.failureCardState;
-      const lastWrite = state?.writes.get(key);
-      const escalate = isEscalation(key) || rank > shownRank;
+      if (sameFailureCard(existing, card) && (!state || state.key === failure.key)) return;
+      const lastWrite = state?.writes.get(failure.key);
+      const leavingStuck = state?.kind === "stuck" && failure.kind !== "stuck";
       if (
         state &&
-        !escalate &&
+        !failure.escalate &&
+        !leavingStuck &&
         lastWrite !== undefined &&
         now - lastWrite < FAILURE_CARD_THROTTLE_MS
       ) {
@@ -270,14 +271,12 @@ export class HostCardStack {
       }
     }
     this.put(
-      { ...next, createdAt: existing?.createdAt ?? now },
+      { ...card, createdAt: existing?.createdAt ?? now },
       { revise: existing !== undefined },
     );
-    const writes = new Map(
-      existing && this.failureCardState ? this.failureCardState.writes : undefined,
-    );
-    writes.set(key, now);
-    this.failureCardState = { writes, rank };
+    const writes = new Map(existing && state ? state.writes : undefined);
+    writes.set(failure.key, now);
+    this.failureCardState = { writes, key: failure.key, kind: failure.kind };
   }
 
   /**

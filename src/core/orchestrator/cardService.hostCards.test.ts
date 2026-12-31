@@ -378,7 +378,7 @@ describe("host cards", () => {
     const { cardStore, make } = setup(undefined, () => clock);
     let cards = make();
     cards.hostCards.addFirstmateFailureCard("<p>The provider refused the turn.</p>");
-    // The failure card is throttled to one rewrite per ten minutes (SCR-1596).
+    // The failure card is throttled to one rewrite per ten minutes (issue #3700).
     clock = 1000 + FAILURE_CARD_THROTTLE_MS;
     cards.hostCards.addFirstmateFailureCard("<p>The provider refused the turn again.</p>");
     expect(face(cards.get(FIRSTMATE_FAILURE_CARD_ID))).toEqual({

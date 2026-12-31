@@ -27,6 +27,7 @@ import { IntegrationSettingsStore, IntegrationsService } from "../integrations";
 import { initOverflowDir, type MessageFile, withPastedFiles } from "../overflow";
 import { CardStore } from "../storage/cardStore";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
+import { LaneHolds } from "../storage/laneHolds";
 import { ANSWER_NOTICE_TITLE, ANSWER_ONLY_REFUSAL } from "./answerDelivery";
 import { ANSWER_MISSING_OPENING } from "./captainWakes";
 import { emoteMark } from "./emoteMarks";
@@ -904,6 +905,40 @@ describe("FirstmateAgent answer delivery", () => {
       .filter((observation) => observation.kind === "offer");
     expect(offers).toHaveLength(1);
     expect(f.supervisor.cards.get("card-fm-turn-failure")?.body).toContain("Connection error.");
+  });
+
+  it("keeps the sign-in card when the provider's 401 words gain the model label", async () => {
+    // Intent: issue #3700, the failed turn's sign_in reason chooses the sign-in card after model labelling.
+    const f = setup({ silent: true });
+    await f.agent.converse("hello");
+    f.session.emitTurnFailed('401: {"message":"Incorrect API key provided"}');
+    f.session.resolveNextPrompt();
+    await vi.waitFor(() => expect(f.agent.isBusy()).toBe(false));
+    expect(f.supervisor.cards.snapshot().map((card) => card.id)).toEqual(["card-fm-auth"]);
+    expect(f.supervisor.cards.get("card-fm-turn-failure")).toBeUndefined();
+  });
+
+  it("shows the failure card when keeping the turn's records throws at its end", async () => {
+    // Intent: issue #3700, the failure card still shows before freeTurn when turn-end bookkeeping throws.
+    const f = setup({ silent: true });
+    await f.agent.converse("hello");
+    const spy = vi
+      .spyOn(LaneHolds.prototype, "releaseAfterProviderFailure")
+      .mockImplementation(() => {
+        throw new Error("database is locked");
+      });
+    try {
+      f.session.emitTurnFailed("Connection error.");
+      f.session.resolveNextPrompt();
+      await vi.waitFor(() => expect(f.agent.isBusy()).toBe(false));
+      expect(f.supervisor.cards.get("card-fm-turn-failure")?.body).toContain("Connection error.");
+      const offers = new CardStore(f.db)
+        .observations("card-fm-turn-failure")
+        .filter((observation) => observation.kind === "offer");
+      expect(offers).toHaveLength(1);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("holds a message a failed turn read and judges it when a turn serves it again", async () => {

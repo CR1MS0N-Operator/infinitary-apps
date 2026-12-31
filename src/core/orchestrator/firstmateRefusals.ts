@@ -130,12 +130,18 @@ export class FirstmateRefusals {
             (account !== undefined && options.flagship?.modelHeld(account, model.id) === true),
         );
     const name = (ref: { provider: string; id: string }) => options.modelName?.(ref) ?? ref.id;
-    options.supervisor.cards.hostCards.addFirstmateRefusedCard({
-      model: name(seat.model),
-      provider: seat.provider,
-      error,
-      ...(replyRefused ? { replyRefused } : {}),
-      ...(other ? { other: { ...other, name: name(other) } } : {}),
-    });
+    options.supervisor.cards.hostCards.addFirstmateRefusedCard(
+      {
+        model: name(seat.model),
+        provider: seat.provider,
+        error,
+        ...(replyRefused ? { replyRefused } : {}),
+        ...(other ? { other: { ...other, name: name(other) } } : {}),
+      },
+      {
+        model: seat.model,
+        ...(account !== undefined ? { account } : {}),
+      },
+    );
   }
 }

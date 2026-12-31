@@ -182,6 +182,8 @@ export class FirstmateAgent {
   private readonly quiet: FirstmateQuiet;
   /** One fresh-conversation recovery until a turn succeeds; never an automatic reset loop. */
   private contextRecoveryAttempted = false;
+  /** Whether this turn's end already wrote its failure card before bookkeeping threw. */
+  private turnFailureCardShown = false;
   private appDispatch?: CoreDispatch;
   /** Which account and model answer, and how the seat pauses, moves and comes back. */
   private readonly seat: FirstmateSeat;
@@ -446,7 +448,6 @@ export class FirstmateAgent {
       decisions: this.decisions,
       quiet: this.quiet,
       running: () => this.running,
-      contextRecoveryAttempted: () => this.contextRecoveryAttempted,
       servedSources: () => this.lane.servedSources,
       appSteer: (input, first) => this.steers.appSteer(input, first),
       steerRead: (sha) => this.ownTurns.steerRead(sha),
@@ -1419,6 +1420,7 @@ export class FirstmateAgent {
     // What a stopped turn's session says of its stop is no failure.
     if (this.turn.interrupted) return;
     this.turn.error = message;
+    this.turn.rawError = message;
     this.turn.failureKind ??= turnFailureReason(message, false);
     this.seat.noteRunaway(message);
     // Failed turns write their one card at the turn's end (`closeTurn`).
@@ -1436,16 +1438,24 @@ export class FirstmateAgent {
       if (this.disposed) this.running = false;
       else {
         const run = this.turn.interrupted;
+        const ended = run ? undefined : endedTurn(this.turn, threw, this.contextRecoveryAttempted);
+        this.turnFailureCardShown = false;
         try {
           if (run) this.stop.close(session, run, inboxRows);
-          else
-            this.closeTurn(
-              session,
-              endedTurn(this.turn, threw, this.contextRecoveryAttempted),
-              inboxRows,
-            );
+          else if (ended) this.closeTurn(session, ended, inboxRows);
         } catch (caught) {
           console.warn("[firstmate] a turn's records could not be kept at its end:", caught);
+          if (ended && !this.turnFailureCardShown) {
+            try {
+              this.seat.showTurnFailure(ended, { stuck: false });
+              this.turnFailureCardShown = true;
+            } catch (cardCaught) {
+              console.warn(
+                "[firstmate] the failure card could not be raised at the turn's end:",
+                cardCaught,
+              );
+            }
+          }
           this.stop.freeTurn(threw || this.turn.failed || run !== undefined, inboxRows);
         }
       }
@@ -1642,6 +1652,7 @@ export class FirstmateAgent {
     this.lane.turnEnded();
     const refusedStuck = this.seat.refusals.turnEnded(session, end);
     this.seat.showTurnFailure(end, { stuck: refusedStuck });
+    this.turnFailureCardShown = true;
     const tookIn = this.steers.redeliverUndeliveredSteers(session);
     if (recoverContext) this.seat.detach();
     this.quiet.clear();

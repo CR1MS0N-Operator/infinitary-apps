@@ -153,13 +153,13 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
 - The first mate has one failure card,
   written once at a turn's end (`FirstmateSeat.showTurnFailure`,
   `HostCardStack.putFailureCard`,
-  classes in `failureCardPolicy.ts`):
+  kinds in `failureCardPolicy.ts`),
+  or when keeping the turn's records throws:
   an identical card adds no revision,
-  quota countdowns round up to a ten-minute tick,
-  each failure class rewrites at most once per ten minutes,
-  and a class that escalates (stuck,
+  remaining time is left out only when comparing two cards and shows as it came,
+  each failure kind on one model and account rewrites at most once per ten minutes,
+  and a kind that escalates (stuck,
   sign-in,
-  no healthy model,
   a runaway stop) or a recovery writes at once.
 
 ## Stuck at its provider

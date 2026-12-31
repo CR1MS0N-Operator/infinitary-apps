@@ -41,7 +41,6 @@ export type FirstmateSessionEventsHost = {
   decisions: DecisionCapture;
   quiet: FirstmateQuiet;
   running(): boolean;
-  contextRecoveryAttempted(): boolean;
   servedSources(): ReadonlyMap<number, HeldRead>;
   appSteer(input: ServedInput, first?: boolean): void;
   /** The session read this text; the running turn holds it, or none runs. */
@@ -236,6 +235,7 @@ export class FirstmateSessionEvents {
       };
       this.host.options.broadcastEvent(labeled);
       this.host.turn.error = labeled.error;
+      this.host.turn.rawError = event.error;
       this.host.turn.failureKind ??= turnFailureReason(event.error, true);
       // A policy that withholds bypass holds every model of the client alike,
       // so its card's own words are the way out, never another model.

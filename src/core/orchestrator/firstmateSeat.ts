@@ -27,6 +27,7 @@ import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { FirstmatePaused } from "../storage/settingsStore";
 import { QUIT_SETTLE_MS } from "./crewRuntime";
 import type { BeginDecision } from "./decisionCapture";
+import type { FailureCardFacts } from "./failureCardPolicy";
 import type { FirstmateAgentOptions } from "./firstmateAgent";
 import {
   crewOnlyFirstmate,
@@ -1632,11 +1633,16 @@ export class FirstmateSeat {
   }
 
   /** Auth-vs-generic dispatch for every failure channel (create, throw, provider). */
-  raiseSessionFailureCard(message: string): void {
+  raiseSessionFailureCard(message: string, facts: FailureCardFacts = {}): void {
+    const raw = facts.error ?? message;
     // The lane serves the words again by itself (`releaseAfterProviderFailure`),
     // so the card would ask the captain for nothing; the feed line tells the cut.
-    if (commandWaitedOn(message) !== undefined) return;
-    if (isAuthFailureMessage(message) || message.includes("No signed-in model")) {
+    if (commandWaitedOn(raw) !== undefined) return;
+    const signIn =
+      facts.reason !== undefined
+        ? facts.reason === "sign_in"
+        : isAuthFailureMessage(raw) || raw.includes("No signed-in model");
+    if (signIn) {
       const account = this.seatAccount();
       const access = account ? this.options.flagship?.accessOf(account) : undefined;
       this.options.supervisor.cards.hostCards.addAuthDecisionCard(
@@ -1647,7 +1653,10 @@ export class FirstmateSeat {
       );
       return;
     }
-    this.raiseTurnFailureCard(formatFlagshipError(this.session?.modelRef(), message));
+    this.raiseTurnFailureCard(formatFlagshipError(this.session?.modelRef(), message), {
+      ...facts,
+      error: raw,
+    });
   }
 
   /**
@@ -1663,7 +1672,13 @@ export class FirstmateSeat {
       this.refusals.raiseStuckCard(failure.error ?? "", failure.replyRefused);
       return;
     }
-    this.raiseSessionFailureCard(failure.error ?? "");
+    this.raiseSessionFailureCard(failure.error ?? "", {
+      error: failure.rawError ?? failure.error ?? "",
+      reason: failure.reason,
+      ...(failure.cutOff ? { cutOff: failure.cutOff } : {}),
+      ...(failure.replyRefused ? { replyRefused: failure.replyRefused } : {}),
+      ...(failure.refusal ? { refusal: failure.refusal } : {}),
+    });
   }
 
   /**
@@ -1757,15 +1772,22 @@ export class FirstmateSeat {
     this.options.supervisor.cards.hostCards.withdrawHostCard(FIRSTMATE_PICTURES_CARD_ID, reason);
   }
 
-  raiseTurnFailureCard(message: string): void {
+  raiseTurnFailureCard(message: string, facts: FailureCardFacts = {}): void {
     // The agent-down set (ruling D6): a host card under a stable id, so
     // repeated failures (a provider outage across several turns) revise
     // one card in place instead of stacking copies.
     const body = this.runawayRefused
       ? `${message}\n\nFirstmate will not try again until you press Retry.`
       : message;
+    const model =
+      facts.model ?? this.session?.modelRef() ?? this.options.settings.getFirstmateModel();
+    const account = facts.account ?? (this.boundLocal ? undefined : this.seatAccount());
     this.options.supervisor.cards.hostCards.addFirstmateFailureCard(body, {
-      runStop: this.runawayRefused,
+      ...facts,
+      error: facts.error ?? message,
+      runStop: this.runawayRefused || facts.runStop === true,
+      ...(model ? { model } : {}),
+      ...(account !== undefined ? { account } : {}),
     });
   }
 
