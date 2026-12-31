@@ -49,6 +49,8 @@ import {
   type FirstmateTurn,
   keptTurn,
   type LateTurn,
+  raiseEndFailureCard,
+  showTurnFailureCard,
   spentConversationWords,
   type TurnEnd,
   turnFailureReason,
@@ -182,8 +184,6 @@ export class FirstmateAgent {
   private readonly quiet: FirstmateQuiet;
   /** One fresh-conversation recovery until a turn succeeds; never an automatic reset loop. */
   private contextRecoveryAttempted = false;
-  /** Whether this turn's end already wrote its failure card before bookkeeping threw. */
-  private turnFailureCardShown = false;
   private appDispatch?: CoreDispatch;
   /** Which account and model answer, and how the seat pauses, moves and comes back. */
   private readonly seat: FirstmateSeat;
@@ -200,6 +200,7 @@ export class FirstmateAgent {
   private readonly turn: FirstmateTurn = {
     failed: false,
     contextOverflow: false,
+    failureCardShown: false,
     delivered: false,
     replyFacts: {},
     pendingReads: [],
@@ -1439,23 +1440,12 @@ export class FirstmateAgent {
       else {
         const run = this.turn.interrupted;
         const ended = run ? undefined : endedTurn(this.turn, threw, this.contextRecoveryAttempted);
-        this.turnFailureCardShown = false;
         try {
           if (run) this.stop.close(session, run, inboxRows);
           else if (ended) this.closeTurn(session, ended, inboxRows);
         } catch (caught) {
           console.warn("[firstmate] a turn's records could not be kept at its end:", caught);
-          if (ended && !this.turnFailureCardShown) {
-            try {
-              this.seat.showTurnFailure(ended, { stuck: false });
-              this.turnFailureCardShown = true;
-            } catch (cardCaught) {
-              console.warn(
-                "[firstmate] the failure card could not be raised at the turn's end:",
-                cardCaught,
-              );
-            }
-          }
+          raiseEndFailureCard(this.seat, this.turn, ended);
           this.stop.freeTurn(threw || this.turn.failed || run !== undefined, inboxRows);
         }
       }
@@ -1651,8 +1641,8 @@ export class FirstmateAgent {
     this.running = false;
     this.lane.turnEnded();
     const refusedStuck = this.seat.refusals.turnEnded(session, end);
-    this.seat.showTurnFailure(end, { stuck: refusedStuck });
-    this.turnFailureCardShown = true;
+    showTurnFailureCard(this.seat, end, { stuck: refusedStuck });
+    this.turn.failureCardShown = true;
     const tookIn = this.steers.redeliverUndeliveredSteers(session);
     if (recoverContext) this.seat.detach();
     this.quiet.clear();

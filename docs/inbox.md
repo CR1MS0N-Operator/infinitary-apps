@@ -151,7 +151,7 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   Any other failed seat turn puts the captain's live and steered words on the lane through the same backoff, so the row is their one copy: the failure card's Retry makes the lane due now instead of re-sending them.
   A model its account keeps refusing stops that retry too ("The first mate stuck on a refused model" below).
 - The first mate has one failure card,
-  written once at a turn's end (`FirstmateSeat.showTurnFailure`,
+  written once at a turn's end (`showTurnFailureCard` in `firstmateTurn.ts`,
   `HostCardStack.putFailureCard`,
   kinds in `failureCardPolicy.ts`),
   or when keeping the turn's records throws:

@@ -211,7 +211,7 @@ export class FirstmateSessionEvents {
       // A provider-failed turn resolves instead of throwing, so runTurn's
       // catch never sees it. The flag tells runTurn to release the inbox
       // batch; the failure is kept on the turn and its one card is written at
-      // turn end (FirstmateSeat.showTurnFailure), one revision per turn.
+      // turn end (showTurnFailureCard), one revision per turn.
       this.host.turn.failed = true;
       this.host.turn.contextOverflow = event.contextOverflow === true;
       this.host.turn.replyRefused = event.replyRefused;

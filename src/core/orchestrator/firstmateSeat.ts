@@ -39,7 +39,6 @@ import {
 } from "./firstmateModelPick";
 import { FirstmateRefusals, type RefusedSeat } from "./firstmateRefusals";
 import type { FirstmateSeatHost } from "./firstmateSeatHost";
-import type { TurnEnd } from "./firstmateTurn";
 import {
   creditsOfferSentence,
   FIRSTMATE_MOVE_BACK_CARD_ID,
@@ -1656,28 +1655,6 @@ export class FirstmateSeat {
     this.raiseTurnFailureCard(formatFlagshipError(this.session?.modelRef(), message), {
       ...facts,
       error: raw,
-    });
-  }
-
-  /**
-   * The one writer of the failure card at a turn's end (`FirstmateAgent.closeTurn`):
-   * a pausing cut-off or the conversation's first recovery writes none; a
-   * stuck lane shows the refused card, else the session failure card.
-   */
-  showTurnFailure(end: TurnEnd, options: { stuck: boolean }): void {
-    if (end.kind === "clean") return;
-    const failure = end.failure;
-    if (failure.pausing || failure.recoverContext) return;
-    if (options.stuck) {
-      this.refusals.raiseStuckCard(failure.error ?? "", failure.replyRefused);
-      return;
-    }
-    this.raiseSessionFailureCard(failure.error ?? "", {
-      error: failure.rawError ?? failure.error ?? "",
-      reason: failure.reason,
-      ...(failure.cutOff ? { cutOff: failure.cutOff } : {}),
-      ...(failure.replyRefused ? { replyRefused: failure.replyRefused } : {}),
-      ...(failure.refusal ? { refusal: failure.refusal } : {}),
     });
   }
 
